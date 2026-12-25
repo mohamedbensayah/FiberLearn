@@ -25,3 +25,5 @@ logs/
 
 # Python package metadata
 *.egg-info/
+
+*.tsbuildinfo

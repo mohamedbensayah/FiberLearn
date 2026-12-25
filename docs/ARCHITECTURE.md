@@ -30,7 +30,8 @@ In desktop mode, the local API binds to 127.0.0.1 only.
 ## Initial API contract
 
 - `GET /api/v1/health` — service health.
-- Future: `/api/v1/calculations/*`, `/api/v1/projects/*`, `/api/v1/lessons/*`.
+- `/api/v1/projects/*` — authenticated per-user projects.
+- Future: `/api/v1/calculations/*`, `/api/v1/lessons/*`.
 
 ## Desktop strategy
 
@@ -38,11 +39,11 @@ Tauri is the desktop shell. The frontend is shared with web. The Python service 
 
 ## Data strategy
 
-Neon PostgreSQL is provisioned for cloud-first project storage. Keep persistence behind repository interfaces. Authentication, authorization, migration automation, and project API integration are still required before project data is served to users.
+Neon PostgreSQL is provisioned for cloud-first project storage. Keep persistence behind repository interfaces. Project routes require a verified Neon Auth token. Migration automation is still required.
 
 
 ## Cloud-first deployment and data status
 
 The production container builds the React application and serves its static assets through FastAPI. Render exposes the service on its assigned `PORT` and routes traffic to the container. The Render Blueprint requires `DATABASE_URL` to be entered as a secret in the service environment.
 
-Neon PostgreSQL hosts the initial `app.projects` and `app.project_revisions` schema. Project ownership is represented by an identity-provider subject, but no identity provider has yet been integrated. The API must not accept an arbitrary owner identifier from an unauthenticated client. Project CRUD remains disabled until verified authentication and authorization are implemented.
+Neon PostgreSQL hosts the `app.projects` and `app.project_revisions` schema. The owner is always the verified token subject; the API never accepts an owner identifier from the client.

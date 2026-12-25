@@ -43,12 +43,7 @@ if sys.version_info < (3, 12):
 print("Using Python", sys.version.split()[0])
 PY
     "$PYTHON" -m venv "$VENV"
-    "$VENV/bin/python" -m pip install --disable-pip-version-check \
-      'fastapi>=0.115,<1.0' \
-      'uvicorn>=0.30,<1.0' \
-      'pydantic>=2.8,<3.0' \
-      'pytest>=8.0' \
-      'httpx>=0.27'
+    "$VENV/bin/python" -m pip install --disable-pip-version-check -e "$API_DIR[dev]"
     echo "Setup complete."
     ;;
   test)

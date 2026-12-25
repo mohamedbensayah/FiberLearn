@@ -4,12 +4,12 @@
 - [x] Product scope and initial architecture
 - [x] Repository scaffold
 - [ ] Confirm maintainers and project governance
-- [ ] Add CI workflows and dependency policies
+- [x] Add CI workflows and dependency policies
 
 ## Milestone 1 — Runnable skeleton
-- [ ] FastAPI health endpoint
-- [ ] React application shell
-- [ ] Arabic/French/English language switching
+- [x] FastAPI health endpoint
+- [x] React application shell
+- [x] Arabic/French/English language switching
 - [ ] RTL/LTR layout tests
 - [ ] Tauri shell prototype
 
@@ -44,12 +44,12 @@
 - [x] Provision Neon PostgreSQL project in Frankfurt
 - [x] Create initial cloud project and revision tables
 - [x] Add Docker build for React + FastAPI single-service hosting
-- [x] Add Render Blueprint configuration (deployment still pending repository connection)
-- [x] Add GitHub Actions CI definition (remote execution pending push)
-- [ ] Connect a GitHub repository and push the source
-- [ ] Connect Render Git deployment credentials and deploy the service
-- [ ] Set `DATABASE_URL` as a Render secret
-- [ ] Integrate verified authentication and project-level authorization
-- [ ] Implement and test authenticated project CRUD and revision APIs
+- [x] Add Render Blueprint configuration
+- [x] Add GitHub Actions CI definition
+- [x] Connect a GitHub repository and push the source
+- [x] Connect Render Git deployment credentials and deploy the service
+- [x] Set `DATABASE_URL` as a Render secret
+- [x] Integrate verified authentication and project-level authorization
+- [x] Implement and test authenticated project CRUD and revision APIs
 - [ ] Add migration execution and backup/restore automation
 - [ ] Verify the public deployment end to end

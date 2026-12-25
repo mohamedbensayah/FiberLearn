@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { authClient } from './auth';
-import type { Design } from './optical';
+import { isDesign, type Design } from './optical';
 import './cloud-projects.css';
 
 type Language = 'en' | 'fr' | 'ar';
@@ -20,7 +20,7 @@ const labels = {
   en: {
     title: 'CLOUD PROJECTS', subtitle: 'Keep this network design in your FiberLearn account.',
     signIn: 'Sign in above to use cloud projects.', refresh: 'Refresh', save: 'Save to cloud',
-    saveChanges: 'Save changes', saveNew: 'Save as new', load: 'Load', empty: 'No cloud projects yet.',
+    saveChanges: 'Save changes to', remove: 'Delete', confirmDelete: 'Delete this cloud project permanently?', deleted: 'Project deleted.', saveNew: 'Save as new', load: 'Load', empty: 'No cloud projects yet.',
     saved: 'Project saved to your account.', loaded: 'Cloud project loaded.',
     failed: 'Cloud storage is unavailable. Please try again.', name: 'Project', revision: 'Revision',
     conflict: 'This project changed elsewhere. Refresh the list and load the latest version before saving.',
@@ -29,7 +29,7 @@ const labels = {
   fr: {
     title: 'PROJETS CLOUD', subtitle: 'Conservez cette conception réseau dans votre compte FiberLearn.',
     signIn: 'Connectez-vous ci-dessus pour utiliser les projets cloud.', refresh: 'Actualiser', save: 'Enregistrer dans le cloud',
-    saveChanges: 'Enregistrer les modifications', saveNew: 'Enregistrer comme nouveau', load: 'Charger',
+    saveChanges: 'Enregistrer les modifications dans', remove: 'Supprimer', confirmDelete: 'Supprimer définitivement ce projet cloud ?', deleted: 'Projet supprimé.', saveNew: 'Enregistrer comme nouveau', load: 'Charger',
     empty: 'Aucun projet cloud pour le moment.', saved: 'Projet enregistré dans votre compte.', loaded: 'Projet cloud chargé.',
     failed: 'Stockage cloud indisponible. Réessayez.', name: 'Projet', revision: 'Révision',
     conflict: 'Ce projet a changé ailleurs. Actualisez la liste et chargez la dernière version avant l’enregistrement.',
@@ -38,7 +38,7 @@ const labels = {
   ar: {
     title: 'المشاريع السحابية', subtitle: 'احتفظ بتصميم الشبكة في حسابك على FiberLearn.',
     signIn: 'سجّل الدخول من الأعلى لاستخدام المشاريع السحابية.', refresh: 'تحديث', save: 'حفظ في السحابة',
-    saveChanges: 'حفظ التعديلات', saveNew: 'حفظ كمشروع جديد', load: 'تحميل',
+    saveChanges: 'حفظ التعديلات في', remove: 'حذف', confirmDelete: 'هل تريد حذف هذا المشروع السحابي نهائياً؟', deleted: 'تم حذف المشروع.', saveNew: 'حفظ كمشروع جديد', load: 'تحميل',
     empty: 'لا توجد مشاريع سحابية بعد.', saved: 'تم حفظ المشروع في حسابك.', loaded: 'تم تحميل المشروع السحابي.',
     failed: 'التخزين السحابي غير متاح. حاول مجدداً.', name: 'المشروع', revision: 'المراجعة',
     conflict: 'تغير المشروع في مكان آخر. حدّث القائمة وحمّل آخر نسخة قبل الحفظ.',
@@ -77,6 +77,7 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
   const [selectedId, setSelectedId] = useState('');
   const [selectedRevision, setSelectedRevision] = useState(0);
   const [busy, setBusy] = useState(false);
+  // selectedId is set only by loading or saving, so "save changes" never targets an unopened project.
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
 
@@ -139,6 +140,7 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
       setSelectedId(saved.id);
       setSelectedRevision(saved.current_revision);
       await refreshProjects();
+      setError(false);
       setMessage(t.saved);
     } catch (reason) {
       const detail = reason instanceof Error ? reason.message : '';
@@ -156,7 +158,7 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
     try {
       const loaded = await apiRequest<ProjectDetails>(`/api/v1/projects/${project.id}`);
       const document = loaded.document as { kind?: string; design?: Design };
-      if (document?.kind !== 'fiberlearn-network-design' || !document.design || !Array.isArray(document.design.nodes)) {
+      if (document?.kind !== 'fiberlearn-network-design' || !isDesign(document.design)) {
         throw new Error('invalid project document');
       }
       onLoad(document.design);
@@ -171,11 +173,28 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
     }
   }
 
-  function selectProject(project: ProjectSummary) {
-    setSelectedId(project.id);
-    setSelectedRevision(project.current_revision);
+  async function deleteProject(project: ProjectSummary) {
+    if (!window.confirm(`${t.confirmDelete}\n${project.name}`)) return;
+    setBusy(true);
     setMessage('');
+    setError(false);
+    try {
+      await apiRequest<void>(`/api/v1/projects/${project.id}`, { method: 'DELETE' });
+      setProjects((current) => current.filter((item) => item.id !== project.id));
+      if (selectedId === project.id) {
+        setSelectedId('');
+        setSelectedRevision(0);
+      }
+      setMessage(t.deleted);
+    } catch {
+      setError(true);
+      setMessage(t.failed);
+    } finally {
+      setBusy(false);
+    }
   }
+
+  const openProject = projects.find((project) => project.id === selectedId);
 
   return (
     <section className="workspace-panel cloud-projects" aria-label={t.title}>
@@ -188,17 +207,18 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
           <div className="cloud-project-list">
             {projects.length === 0 && !busy ? <p className="workspace-note">{t.empty}</p> : projects.map((project) => (
               <div className={`cloud-project-row ${selectedId === project.id ? 'selected' : ''}`} key={project.id}>
-                <button type="button" className="cloud-project-select" onClick={() => selectProject(project)} aria-pressed={selectedId === project.id}>
+                <div className="cloud-project-select">
                   <strong>{project.name}</strong>
                   <span>{t.revision} {project.current_revision} · {project.slug}</span>
-                </button>
+                </div>
                 <button type="button" className="workspace-button secondary" onClick={() => void loadProject(project)} disabled={busy}>{t.load}</button>
+                <button type="button" className="workspace-button secondary" onClick={() => void deleteProject(project)} disabled={busy}>{t.remove}</button>
               </div>
             ))}
           </div>
           <div className="cloud-project-actions">
-            <button type="button" className="workspace-button primary" onClick={() => void saveProject(false)} disabled={busy}>{selectedId ? t.saveChanges : t.save}</button>
-            {selectedId && <button type="button" className="workspace-button secondary" onClick={() => void saveProject(true)} disabled={busy}>{t.saveNew}</button>}
+            <button type="button" className="workspace-button primary" onClick={() => void saveProject(false)} disabled={busy}>{openProject ? `${t.saveChanges} «${openProject.name}»` : t.save}</button>
+            {openProject && <button type="button" className="workspace-button secondary" onClick={() => void saveProject(true)} disabled={busy}>{t.saveNew}</button>}
           </div>
         </>
       )}
