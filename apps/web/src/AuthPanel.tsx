@@ -86,8 +86,22 @@ export default function AuthPanel({ language }: { language: Language }) {
         setPassword('');
         setMessage('');
       }
-    } catch {
-      setMessage(t.failed);
+    } catch (error: unknown) {
+      const authError = error as {
+        message?: string;
+        code?: string;
+        status?: number;
+        error?: { message?: string; code?: string; status?: number };
+      };
+      const status = authError.status ?? authError.error?.status;
+      const code = authError.code ?? authError.error?.code;
+      const detail = authError.message ?? authError.error?.message ?? t.failed;
+
+      setMessage(
+        [status ? `HTTP ${status}` : "", code ?? "", detail]
+          .filter(Boolean)
+          .join(" — "),
+      );
     } finally {
       setBusy(false);
     }

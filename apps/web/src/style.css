@@ -211,3 +211,22 @@ footer { min-height: 75px; border-top: 1px solid var(--line); display: flex; jus
 .auth-signed-in p {
   margin: 0 0 15px;
 }
+
+
+.route-page {
+  min-height: 55vh;
+  padding-top: 90px;
+  padding-bottom: 90px;
+}
+.route-page h1 {
+  margin: 18px 0;
+  font-size: clamp(30px, 5vw, 52px);
+}
+.route-page p {
+  max-width: 650px;
+  margin-bottom: 28px;
+  line-height: 1.8;
+}
+.main-nav a {
+  text-decoration: none;
+}
