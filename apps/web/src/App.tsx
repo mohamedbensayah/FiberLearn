@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import AuthPanel from './AuthPanel';
 import Workspace, { type WorkspacePage } from './Workspace';
 import { Link, useLocation } from 'react-router-dom';
+
+const OpticsLab = lazy(() => import('./OpticsLab'));
 
 type Language = 'en' | 'fr' | 'ar';
 
@@ -143,6 +145,9 @@ function SectionPage({ path, language }: { path: string; language: Language }) {
     '/learning': 'learning', '/network': 'network', '/calculator': 'calculator',
     '/simulator': 'simulator', '/measurements': 'measurements', '/reports': 'reports'
   };
+  if (normalizedPath === '/lab') {
+    return <Suspense fallback={<section className="workspace-page">…</section>}><OpticsLab language={language} /></Suspense>;
+  }
   const page = routePages[normalizedPath];
   if (page && validWorkspacePages.includes(page)) {
     return <Workspace page={page} language={language} />;
@@ -215,6 +220,7 @@ export default function App() {
         <nav id="primary-navigation" className={`main-nav ${menuOpen ? 'open' : ''}`} aria-label="Primary navigation">
           <Link to="/" className={activePath === '/' ? 'active' : undefined} aria-current={activePath === '/' ? 'page' : undefined}>{t.overview}</Link>
           <Link to="/learning" className={activePath === '/learning' ? 'active' : undefined} aria-current={activePath === '/learning' ? 'page' : undefined}>{t.learning}</Link>
+          <Link to="/lab" className={activePath === '/lab' ? 'active' : undefined} aria-current={activePath === '/lab' ? 'page' : undefined}>{language === 'ar' ? 'المختبر' : language === 'fr' ? 'Laboratoire' : 'Optics Lab'}</Link>
           <Link to="/network" className={activePath === '/network' ? 'active' : undefined} aria-current={activePath === '/network' ? 'page' : undefined}>{t.network}</Link>
           <Link to="/calculator" className={activePath === '/calculator' ? 'active' : undefined} aria-current={activePath === '/calculator' ? 'page' : undefined}>{t.calculator}</Link>
           <Link to="/simulator" className={activePath === '/simulator' ? 'active' : undefined} aria-current={activePath === '/simulator' ? 'page' : undefined}>{t.simulator}</Link>
@@ -248,7 +254,7 @@ export default function App() {
           <p>{t.description}</p>
           <div className="hero-actions">
             <Link className="button primary" to="/learning">{t.start} <span>↗</span></Link>
-            <Link className="button secondary" to="/learning">{t.explore}</Link>
+            <Link className="button secondary" to="/lab">{t.explore}</Link>
           </div>
           <div className="hero-meta">
             <span>✦ {t.local}</span>

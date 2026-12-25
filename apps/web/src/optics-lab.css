@@ -1,0 +1,8 @@
+.lab-svg { display: block; width: 100%; max-height: 340px; margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; }
+.lab-svg text { fill: #b9cbe0; font-size: 14px; }
+.lab-medium-one { fill: #12304a; }
+.lab-medium-two { fill: #0b1524; }
+.lab-boundary { stroke: #6f87a5; stroke-width: 2; }
+.lab-normal { stroke: #6f87a5; stroke-dasharray: 5 6; }
+.lab-ray { stroke: var(--cyan); stroke-width: 4; stroke-linecap: round; }
+.lab-ray.refracted { stroke: #ffd166; }

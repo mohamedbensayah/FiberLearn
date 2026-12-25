@@ -13,3 +13,6 @@
   .cloud-project-row { align-items: stretch; }
   .cloud-project-row > .workspace-button { align-self: center; }
 }
+.cloud-project-row { flex-wrap: wrap; }
+.cloud-project-history { flex-basis: 100%; max-height: 220px; overflow: auto; margin: 6px 0 0; padding: 0; list-style: none; }
+.cloud-project-history li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 4px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }

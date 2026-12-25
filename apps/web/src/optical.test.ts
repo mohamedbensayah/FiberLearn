@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculateLinkBudget, calculateNetworkBudget, isDesign, type Design } from './optical';
 import { optionOrder } from './quizOrder';
+import { decodeDesign, encodeDesign } from './share';
 
 const design: Design = {
   name: 'test', lengthKm: 10, attenuationDbKm: 0.25, txPowerDbm: -2, rxSensitivityDbm: -27, requiredMarginDb: 3,
@@ -45,5 +46,14 @@ describe('quiz order', () => {
       }
     }
     expect(first.size).toBe(3);
+  });
+});
+
+describe('share links', () => {
+  it('round-trips Arabic text and rejects damaged links', () => {
+    const shared = { ...design, name: 'وصلة FTTH — é' };
+    expect(decodeDesign(encodeDesign(shared)!)).toEqual(shared);
+    expect(decodeDesign('not-a-design')).toBeNull();
+    expect(decodeDesign('')).toBeNull();
   });
 });

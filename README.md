@@ -8,7 +8,7 @@ Open-source Fiber Optics Learning & Simulation Platform.
 
 ## Project status
 
-The web application is an early educational release: multilingual academy, network designer, optical calculator, synthetic fault and OTDR views, reports, authentication and per-user cloud projects. It is not a validated engineering simulator. Verify results against equipment data and standards before using them for engineering decisions.
+The web application is an early educational release: multilingual academy, interactive optics lab, network designer with share links and revision history, optical calculator, synthetic fault and OTDR views, reports, authentication and per-user cloud projects. It is not a validated engineering simulator. Verify results against equipment data and standards before using them for engineering decisions.
 
 ## Stack
 
