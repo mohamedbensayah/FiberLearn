@@ -3,14 +3,14 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Generator
-from typing import Any
+from typing import Annotated, Any
 from uuid import UUID, uuid4
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from pydantic import BaseModel, ConfigDict, Field, field_validator
 from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.auth import require_user
 from app.database import DatabaseUnavailable, connect_database
@@ -296,10 +296,13 @@ def get_project_store() -> Generator[ProjectStore, None, None]:
         ) from None
 
 
+CurrentUser = Annotated[dict[str, str], Depends(require_user)]
+ProjectStoreDependency = Annotated[ProjectStore, Depends(get_project_store)]
+
 @router.get("")
 def list_projects(
-    user: dict[str, str] = Depends(require_user),
-    store: ProjectStore = Depends(get_project_store),
+    user: CurrentUser,
+    store: ProjectStoreDependency,
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=10000),
 ) -> dict[str, Any]:
@@ -313,8 +316,8 @@ def list_projects(
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_project(
     payload: ProjectCreate,
-    user: dict[str, str] = Depends(require_user),
-    store: ProjectStore = Depends(get_project_store),
+    user: CurrentUser,
+    store: ProjectStoreDependency,
 ) -> dict[str, Any]:
     try:
         return store.create_project(user["sub"], payload)
@@ -328,8 +331,8 @@ def create_project(
 @router.get("/{project_id}")
 def get_project(
     project_id: UUID,
-    user: dict[str, str] = Depends(require_user),
-    store: ProjectStore = Depends(get_project_store),
+    user: CurrentUser,
+    store: ProjectStoreDependency,
 ) -> dict[str, Any]:
     project = store.get_project(user["sub"], project_id)
     if project is None:
@@ -341,8 +344,8 @@ def get_project(
 def patch_project(
     project_id: UUID,
     payload: ProjectPatch,
-    user: dict[str, str] = Depends(require_user),
-    store: ProjectStore = Depends(get_project_store),
+    user: CurrentUser,
+    store: ProjectStoreDependency,
 ) -> dict[str, Any]:
     changes = payload.model_dump(exclude_unset=True, exclude_none=True)
     if not {key for key in changes if key != "expected_revision"}:
@@ -370,8 +373,8 @@ def patch_project(
 @router.get("/{project_id}/revisions")
 def get_project_revisions(
     project_id: UUID,
-    user: dict[str, str] = Depends(require_user),
-    store: ProjectStore = Depends(get_project_store),
+    user: CurrentUser,
+    store: ProjectStoreDependency,
 ) -> dict[str, Any]:
     revisions = store.list_revisions(user["sub"], project_id)
     if revisions is None:
@@ -382,8 +385,8 @@ def get_project_revisions(
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_project(
     project_id: UUID,
-    user: dict[str, str] = Depends(require_user),
-    store: ProjectStore = Depends(get_project_store),
+    user: CurrentUser,
+    store: ProjectStoreDependency,
 ) -> Response:
     if not store.delete_project(user["sub"], project_id):
         raise HTTPException(status_code=404, detail="Project not found")

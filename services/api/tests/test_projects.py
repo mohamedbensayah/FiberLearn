@@ -8,7 +8,6 @@ from app.auth import require_user
 from app.main import app
 from app.projects import get_project_store
 
-
 PROJECT_ID = UUID("d3a3b920-8f8b-4ea3-93b5-43d3c00b7a11")
 
 
