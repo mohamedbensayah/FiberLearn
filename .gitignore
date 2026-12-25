@@ -22,3 +22,6 @@ target/
 .venv/
 .run/
 logs/
+
+# Python package metadata
+*.egg-info/
