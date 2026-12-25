@@ -5,7 +5,7 @@
 > **Snapshot date:** 25 December 2026 — updated after cloud-project deployment
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn>
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Latest verified application commit:** `8ed9a28e6b9f78dfbd7a6390386ca8b14f549c2b` (`Fix project API lint and dependency annotations`)
+> **Latest verified application commit:** `7ba7190` (`Fix review findings (#1)`)
 
 ---
 
@@ -266,9 +266,9 @@ Verification boundary:
 - The source was checked against the live Neon schema with read-only SQL `EXPLAIN`; no production data was modified during that check.
 - Do not claim production CRUD is fully end-to-end verified until an actual signed-in user creates, reloads, updates, and deletes a test project on the live service.
 
-### 4.12 Review fixes, 25 December 2026 (branch `fix/review-findings`)
+### 4.12 Review fixes, 25 December 2026 (PR #1, merged as `7ba7190`)
 
-These changes are **not merged or deployed** until the owner pushes the branch and merges it into `main`.
+These changes were merged into `main` on 25 December 2026. GitHub CI passed and Render reported the deployment as successful. The live user journeys have not been exercised.
 
 1. **Cloud data-loss bug:** clicking a project name selected it, and "Save changes" then overwrote it with the unrelated design on screen. A project is now targeted only after it is loaded or saved, and the button shows its name.
 2. **Delete button:** added to each cloud project, with a confirmation dialog.
@@ -284,7 +284,7 @@ These changes are **not merged or deployed** until the owner pushes the branch a
 12. **Tests:** Vitest tests for the link budget, validation and quiz order, run in CI; one API test for the project limit.
 13. **Docs:** README, roadmap and architecture updated to match the code.
 
-Local verification: 4 web tests and 14 API tests passed, Ruff passed, the web build passed, and a headless browser with mocked auth and API checked load/delete, reload persistence and page rendering. GitHub CI and production have not been run for these changes.
+Local verification: 4 web tests and 14 API tests passed, Ruff passed, the web build passed, and a headless browser with mocked auth and API checked load/delete, reload persistence and page rendering. Production behaviour has not been checked in a real browser session.
 
 Still open: revision restore, API rate limiting, migration and backup automation, real signed-in end-to-end test, component tests, further bundle splitting.
 
@@ -342,7 +342,7 @@ This section is deliberately explicit so future assistants do not overstate proj
 2. Project CRUD must derive `owner_subject` only from the verified JWT subject. Never accept a client-supplied owner identifier as authority.
 3. Database migration automation and a documented backup/restore process are not yet confirmed as complete.
 4. Authentication should be verified end to end: registration, sign-in, sign-out, session restore after reload, access-token retrieval, invalid/expired tokens, and protected project endpoints.
-5. README, roadmap and architecture were reconciled on branch `fix/review-findings` (section 4.12).
+5. README, roadmap and architecture were reconciled in PR #1 (section 4.12).
 6. Optical calculations need a dedicated, well-tested domain layer with unit conversions, boundary validation, reference cases, uncertainty handling, and clearly versioned assumptions.
 7. Current fault and measurement views are synthetic educational tools. Realistic instrument workflows and equipment-specific behavior require additional work.
 8. User-level lesson progress is currently local browser state; cloud synchronisation and cross-device learning progress are not confirmed.
@@ -436,7 +436,7 @@ When continuing this project, the assistant should:
 
 ### Compact hand-off prompt
 
- We are continuing FiberLearn, an open-source Arabic/French/English optical-fibre learning and engineering workbench. Read `docs/PROJECT_CONTEXT.md` first, then inspect the current `main` branch and live deployment state rather than assuming this snapshot remains current. The latest verified commit in this snapshot is `8ed9a28` (`Fix project API lint and dependency annotations`). The project includes a React/Vite frontend, FastAPI backend, Neon Managed Auth, Neon PostgreSQL, and Render hosting. The academy is deployed. The Network Designer now has a cloud-project panel and the API implements authenticated project CRUD plus revision metadata. CI passed on this commit for web build and API checks on Python 3.12 and 3.14, and Render reported its deployment as `live`. Important remaining gap: the real signed-in cloud-project lifecycle has not yet been independently verified end to end on production; API tests use a fake store and the Neon schema was inspected read-only. Preserve technical accuracy, secure per-user ownership, and the distinction between synthetic simulations and field measurements. Work in small safe commits, use remote tools to inspect before asking for manual checks, and never overstate implementation, test, or deployment status.
+ We are continuing FiberLearn, an open-source Arabic/French/English optical-fibre learning and engineering workbench. Read `docs/PROJECT_CONTEXT.md` first, then inspect the current `main` branch and live deployment state rather than assuming this snapshot remains current. The latest verified commit in this snapshot is `7ba7190` (`Fix review findings (#1)`; see section 4.12). The project includes a React/Vite frontend, FastAPI backend, Neon Managed Auth, Neon PostgreSQL, and Render hosting. The academy is deployed. The Network Designer now has a cloud-project panel and the API implements authenticated project CRUD plus revision metadata. CI passed on this commit for web build and API checks on Python 3.12 and 3.14, and Render reported its deployment as `live`. Important remaining gap: the real signed-in cloud-project lifecycle has not yet been independently verified end to end on production; API tests use a fake store and the Neon schema was inspected read-only. Preserve technical accuracy, secure per-user ownership, and the distinction between synthetic simulations and field measurements. Work in small safe commits, use remote tools to inspect before asking for manual checks, and never overstate implementation, test, or deployment status.
 
 ## 10. Release checklist for a production-ready claim
 
