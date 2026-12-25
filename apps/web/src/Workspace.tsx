@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { calculateLinkBudget, calculateNetworkBudget, type CalculatorInput, type Design, type NodeKind } from './optical';
 import { FiberAnatomy, FaultTrace, LossWaterfall, NetworkTopology, OtdrExplorer, ReportOverview } from './InteractiveVisuals';
+import LearningAcademy from './LearningAcademy';
 
 type Language = 'en' | 'fr' | 'ar';
 export type WorkspacePage = 'learning' | 'network' | 'calculator' | 'simulator' | 'measurements' | 'reports';
@@ -125,18 +126,13 @@ export default function Workspace({ page, language }: Props) {
   const [calculator, setCalculator] = useState<CalculatorInput>(readSavedCalculator);
   const [design, setDesign] = useState<Design>(readSavedDesign);
   const [message, setMessage] = useState('');
-  const [search, setSearch] = useState('');
-  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [checkedAnswer, setCheckedAnswer] = useState(false);
   const [powerDbm, setPowerDbm] = useState(-10);
   const [fault, setFault] = useState<'clean' | 'bend' | 'dirty' | 'spliceFault' | 'cut'>('clean');
   const [severity, setSeverity] = useState(1);
   const [newNode, setNewNode] = useState<NodeKind>('connector');
-  const [activeLesson, setActiveLesson] = useState<string | null>(null);
   const calc = useMemo(() => calculateLinkBudget(calculator), [calculator]);
   const network = useMemo(() => calculateNetworkBudget(design), [design]);
   const mw = Math.pow(10, powerDbm / 10);
-  const activeLessonContent = t.lessons.find((lesson) => lesson[0] === activeLesson) ?? t.lessons[0];
 
   useEffect(() => {
     try { localStorage.setItem('fiberlearn.calculator.v1', JSON.stringify(calculator)); } catch { /* Storage is optional. */ }
@@ -211,18 +207,7 @@ export default function Workspace({ page, language }: Props) {
       {page === 'learning' && (
         <>
           <FiberAnatomy language={language} />
-          <div className="workspace-toolbar"><input aria-label={t.labels.search} placeholder={t.labels.search} value={search} onChange={(event) => setSearch(event.target.value)} /><span>{t.lessons.length} {t.labels.lessonsCount}</span></div>
-          <div className="lesson-grid">
-            {t.lessons.filter((lesson) => lesson.join(' ').toLowerCase().includes(search.toLowerCase())).map((lesson, index) => (
-              <button type="button" className={`lesson-card ${activeLesson === lesson[0] ? 'active' : ''}`} key={lesson[0]} onClick={() => setActiveLesson(lesson[0])} aria-pressed={activeLesson === lesson[0]}><span className="lesson-index">0{index + 1}</span><h3>{lesson[0]}</h3><p>{lesson[1]}</p></button>
-            ))}
-          </div>
-          <div className="workspace-panel lesson-focus"><div className="eyebrow">{t.labels.basics}</div><h2>{activeLessonContent[0]}</h2><p>{activeLessonContent[1]}</p><span className="lesson-progress">{t.labels.lessons} · {t.lessons.findIndex((lesson) => lesson[0] === activeLessonContent[0]) + 1} / {t.lessons.length}</span></div>
-          <div className="workspace-panel quiz-panel"><div className="eyebrow">{t.labels.quiz}</div><h2>{t.labels.quizQ}</h2>
-            {[t.labels.option1, t.labels.option2, t.labels.option3].map((option, index) => <label className="quiz-option" key={option}><input type="radio" name="fiberlearn-quiz" checked={selectedAnswer === index} onChange={() => { setSelectedAnswer(index); setCheckedAnswer(false); }} />{option}</label>)}
-            <button type="button" className="workspace-button primary" disabled={selectedAnswer === null} onClick={() => setCheckedAnswer(true)}>{t.labels.check}</button>
-            {checkedAnswer && <p className={selectedAnswer === 0 ? 'workspace-success' : 'workspace-warning'}>{selectedAnswer === 0 ? t.labels.correct : t.labels.incorrect} {t.labels.reason}</p>}
-          </div>
+          <LearningAcademy language={language} />
         </>
       )}
 
