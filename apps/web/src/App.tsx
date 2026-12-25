@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import AuthPanel from './AuthPanel';
 
 type Language = 'en' | 'fr' | 'ar';
 
@@ -182,6 +183,8 @@ export default function App() {
           </select>
         </div>
       </header>
+
+      <AuthPanel language={language} />
 
       <section className="hero" id="home">
         <div className="hero-content">

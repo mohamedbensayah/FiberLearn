@@ -1,8 +1,10 @@
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
+from app.auth import require_user
 from app.database import DatabaseUnavailable, check_database_connection
 
 app = FastAPI(
@@ -26,6 +28,11 @@ def database_health() -> dict[str, str]:
             status_code=503,
             detail="Database connection unavailable",
         ) from None
+
+
+@app.get("/api/v1/auth/me", tags=["auth"])
+def current_user(user: Annotated[dict, Depends(require_user)]) -> dict[str, str]:
+    return {"user_id": user["sub"]}
 
 
 # FIBERLEARN_SPA_HOSTING_V1
