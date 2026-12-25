@@ -3,6 +3,8 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
+from app.database import DatabaseUnavailable, check_database_connection
+
 app = FastAPI(
     title="FiberLearn API",
     version="0.1.0",
@@ -15,8 +17,18 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "fiberlearn-api", "version": "0.1.0"}
 
 
+@app.get("/api/v1/health/database", tags=["system"])
+def database_health() -> dict[str, str]:
+    try:
+        return check_database_connection()
+    except DatabaseUnavailable:
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection unavailable",
+        ) from None
+
+
 # FIBERLEARN_SPA_HOSTING_V1
-# In production the Docker image contains the Vite build at this path.
 WEB_DIST = Path(__file__).resolve().parents[3] / "apps" / "web" / "dist"
 
 
@@ -30,7 +42,6 @@ def web_index() -> FileResponse:
 
 @app.get("/{asset_path:path}", include_in_schema=False)
 def web_assets(asset_path: str) -> FileResponse:
-    # API routes are registered above; unknown API routes must not become SPA pages.
     if asset_path == "api" or asset_path.startswith("api/"):
         raise HTTPException(status_code=404, detail="Not Found")
     base = WEB_DIST.resolve()
