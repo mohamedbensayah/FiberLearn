@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AuthPanel from './AuthPanel';
+import Workspace, { type WorkspacePage } from './Workspace';
 import { Link, useLocation } from 'react-router-dom';
 
 type Language = 'en' | 'fr' | 'ar';
@@ -127,48 +128,26 @@ const modules = [
   { icon: '◎', title: 'simulation', description: 'simulationText', tag: 'LABORATORY' }
 ] as const;
 
-const pageContent = {
-  en: {
-    learning: ["Learning Center", "Explore structured lessons covering fiber fundamentals, access networks, optical components and measurements."],
-    network: ["Network Designer", "The network design workspace is being prepared. Topology design tools will be available here."],
-    calculator: ["Optical Calculator", "Optical link-budget and attenuation calculation tools are being prepared."],
-    simulator: ["Fault Simulator", "Educational fault scenarios and optical network simulation are coming soon."],
-    reports: ["Engineering Reports", "Technical reports and project documentation tools are being prepared."],
-    soon: "UNDER DEVELOPMENT", back: "Back to overview", missing: "Page not found"
-  },
-  fr: {
-    learning: ["Centre d’apprentissage", "Découvrez les bases de la fibre, les réseaux d’accès, les composants optiques et les mesures."],
-    network: ["Conception réseau", "L’espace de conception des réseaux est en préparation."],
-    calculator: ["Calculateur optique", "Les outils de calcul du bilan optique et de l’atténuation sont en préparation."],
-    simulator: ["Simulateur de pannes", "Les scénarios pédagogiques et la simulation arrivent bientôt."],
-    reports: ["Rapports techniques", "Les outils de rapports techniques sont en préparation."],
-    soon: "EN DÉVELOPPEMENT", back: "Retour à l’accueil", missing: "Page introuvable"
-  },
-  ar: {
-    learning: ["مركز التعلم", "دروس منظمة حول أساسيات الألياف البصرية وشبكات النفاذ والمكونات والقياسات الضوئية."],
-    network: ["تصميم الشبكات", "مساحة تصميم الشبكات قيد الإعداد، وستتوفر أدوات بناء المخططات قريباً."],
-    calculator: ["الحاسبة الضوئية", "نعمل على تجهيز أدوات حساب ميزانية الوصلة والتوهين الضوئي."],
-    simulator: ["محاكي الأعطال", "سيناريوهات تعليمية ومحاكاة أعطال الشبكات الضوئية قيد التطوير."],
-    reports: ["التقارير الهندسية", "نعمل على تجهيز أدوات التقارير التقنية وتوثيق المشاريع."],
-    soon: "قيد التطوير", back: "العودة إلى الرئيسية", missing: "الصفحة غير موجودة"
-  }
+const moduleRoutes: Record<(typeof modules)[number]['title'], string> = {
+  fundamentals: '/learning', access: '/learning', components: '/learning',
+  measurements: '/measurements', design: '/network', simulation: '/simulator',
 };
 
-function SectionPage({ path, language }: { path: string; language: Language }) {
-  const pages = pageContent[language];
-  const key = path.split("/").filter(Boolean).join("/") as keyof typeof pages;
-  const page = ["learning", "network", "calculator", "simulator", "reports"].includes(key)
-    ? pages[key as "learning" | "network" | "calculator" | "simulator" | "reports"]
-    : null;
+const validWorkspacePages: WorkspacePage[] = [
+  'learning', 'network', 'calculator', 'simulator', 'measurements', 'reports'
+];
 
-  return (
-    <section className="modules-section route-page">
-      <div className="eyebrow">{page ? pages.soon : "404"}</div>
-      <h1>{page ? page[0] : pages.missing}</h1>
-      <p>{page ? page[1] : pages.missing}</p>
-      <Link className="button primary" to="/">{pages.back} ↗</Link>
-    </section>
-  );
+function SectionPage({ path, language }: { path: string; language: Language }) {
+  const key = path.split('/').filter(Boolean).join('/');
+  if (validWorkspacePages.includes(key as WorkspacePage)) {
+    return <Workspace page={key as WorkspacePage} language={language} />;
+  }
+  const missing = {
+    en: { title: 'Page not found', back: 'Back to overview' },
+    fr: { title: 'Page introuvable', back: 'Retour à l’accueil' },
+    ar: { title: 'الصفحة غير موجودة', back: 'العودة إلى الرئيسية' },
+  }[language];
+  return <section className="modules-section route-page"><div className="eyebrow">404</div><h1>{missing.title}</h1><Link className="button primary" to="/">{missing.back}</Link></section>;
 }
 
 export default function App() {
@@ -213,6 +192,9 @@ export default function App() {
           <Link to="/learning">{t.learning}</Link>
           <Link to="/network">{t.network}</Link>
           <Link to="/calculator">{t.calculator}</Link>
+          <Link to="/simulator">{t.simulator}</Link>
+          <Link to="/measurements">{language === 'ar' ? 'القياسات' : language === 'fr' ? 'Mesures' : 'Measurements'}</Link>
+          <Link to="/reports">{t.reports}</Link>
         </nav>
 
         <div className="header-actions">
@@ -285,7 +267,7 @@ export default function App() {
               <div className="module-tag">{module.tag}</div>
               <h3>{t[module.title]}</h3>
               <p>{t[module.description]}</p>
-              <a href="#status" className="card-link" aria-label={t[module.title]}>↗</a>
+              <Link to={moduleRoutes[module.title]} className="card-link" aria-label={t[module.title]}>↗</Link>
             </article>
           ))}
         </div>
