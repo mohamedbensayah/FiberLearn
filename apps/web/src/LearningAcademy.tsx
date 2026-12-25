@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { optionOrder } from './quizOrder';
 
 type Language = 'en' | 'fr' | 'ar';
 type Quiz = { q: string; options: string[]; answer: number; why: string };
@@ -770,7 +771,7 @@ export default function LearningAcademy({ language }: { language: Language }) {
             {active.quiz.map((question, questionIndex) => (
               <fieldset className="academy-question" key={question.q}>
                 <legend><span>{String(questionIndex + 1).padStart(2, '0')}</span>{question.q}</legend>
-                <div className="academy-options">{question.options.map((option, optionIndex) => <label key={option}><input type="radio" name={`academy-${active.id}-${questionIndex}`} checked={currentAnswers[questionIndex] === optionIndex} onChange={() => chooseAnswer(questionIndex, optionIndex)} /><span>{option}</span></label>)}</div>
+                <div className="academy-options">{optionOrder(`${active.id}-${questionIndex}`, question.options.length).map((optionIndex) => { const option = question.options[optionIndex]; return <label key={option}><input type="radio" name={`academy-${active.id}-${questionIndex}`} checked={currentAnswers[questionIndex] === optionIndex} onChange={() => chooseAnswer(questionIndex, optionIndex)} /><span>{option}</span></label>; })}</div>
                 {checked[active.id] && <p className={`academy-explanation ${currentAnswers[questionIndex] === question.answer ? 'good' : 'bad'}`}>{currentAnswers[questionIndex] === question.answer ? locale.passed : locale.retry} {question.why}</p>}
               </fieldset>
             ))}

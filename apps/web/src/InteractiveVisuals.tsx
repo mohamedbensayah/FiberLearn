@@ -183,6 +183,10 @@ export function OtdrExplorer({ language, lengthKm }: { language: Language; lengt
   const nearest = events.reduce((best, item) => Math.abs(item.at - cursor) < Math.abs(best.at - cursor) ? item : best, events[0]);
   const distance = Math.max(0, lengthKm) * cursor / 100;
   const x = cursor * 8.6 + 20;
+  const points = [[20,40],[80,44],[150,48],[190,53],[205,112],[235,115],[360,119],[480,126],[495,161],[525,164],[660,170],[790,177],[810,194],[880,197]];
+  const next = Math.max(1, points.findIndex(([px]) => px >= x));
+  const [[x0, y0], [x1, y1]] = [points[next - 1], points[next]];
+  const y = y0 + (y1 - y0) * (x - x0) / (x1 - x0);
   return (
     <section className="visual-panel otdr-panel" aria-labelledby="otdr-title">
       <div className="visual-heading"><div><span className="visual-kicker">05 / MEASUREMENT LAB</span><h2 id="otdr-title">{t.otdr}</h2><p>{t.otdrText}</p></div><span className="visual-chip">SYNTHETIC TRACE</span></div>
@@ -193,7 +197,7 @@ export function OtdrExplorer({ language, lengthKm }: { language: Language; lengt
         <path d="M20 40 L80 44 L150 48 L190 53 L205 112 L235 115 L360 119 L480 126 L495 161 L525 164 L660 170 L790 177 L810 194 L880 197 L880 210 L20 210 Z" fill="url(#otdr-area)"/>
         <polyline points="20,40 80,44 150,48 190,53 205,112 235,115 360,119 480,126 495,161 525,164 660,170 790,177 810,194 880,197" className="otdr-line"/>
         <line x1={x} x2={x} y1="18" y2="205" className="otdr-cursor"/>
-        <circle cx={x} cy={40 + cursor * 1.48} r="7" className="otdr-cursor-dot"/>
+        <circle cx={x} cy={y} r="7" className="otdr-cursor-dot"/>
         <text x="20" y="224">0 km</text><text x="880" y="224" textAnchor="end">{lengthKm.toFixed(1)} km</text>
       </svg>
       <div className="otdr-controls"><label htmlFor="otdr-cursor">{t.cursor}</label><input id="otdr-cursor" type="range" min="0" max="100" value={cursor} onChange={(event) => setCursor(Number(event.target.value))}/><strong>{distance.toFixed(2)} km</strong></div>

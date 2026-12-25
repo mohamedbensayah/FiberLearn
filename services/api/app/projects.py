@@ -17,6 +17,7 @@ from app.database import DatabaseUnavailable, connect_database
 
 router = APIRouter(prefix="/api/v1/projects", tags=["projects"])
 MAX_DOCUMENT_BYTES = 1_000_000
+MAX_PROJECTS_PER_USER = 100
 
 
 def validate_document_size(document: dict[str, Any]) -> dict[str, Any]:
@@ -114,6 +115,10 @@ class RevisionConflict(Exception):
         self.current_revision = current_revision
 
 
+class ProjectLimitReached(Exception):
+    pass
+
+
 class ProjectStore:
     """Database operations are always scoped to the verified owner subject."""
 
@@ -164,6 +169,12 @@ class ProjectStore:
         return self._public(row, row["current_revision"])
 
     def create_project(self, owner_subject: str, payload: ProjectCreate) -> dict[str, Any]:
+        total = self.connection.execute(
+            "SELECT COUNT(*) AS total FROM app.projects WHERE owner_subject = %s",
+            (owner_subject,),
+        ).fetchone()["total"]
+        if total >= MAX_PROJECTS_PER_USER:
+            raise ProjectLimitReached
         row = self.connection.execute(
             """
             INSERT INTO app.projects
@@ -321,6 +332,11 @@ def create_project(
 ) -> dict[str, Any]:
     try:
         return store.create_project(user["sub"], payload)
+    except ProjectLimitReached:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Project limit reached ({MAX_PROJECTS_PER_USER})",
+        ) from None
     except UniqueViolation:
         raise HTTPException(
             status_code=409,

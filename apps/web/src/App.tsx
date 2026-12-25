@@ -157,12 +157,23 @@ function SectionPage({ path, language }: { path: string; language: Language }) {
 
 export default function App() {
   const location = useLocation();
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem('fiberlearn.language');
+      if (saved === 'en' || saved === 'fr' || saved === 'ar') return saved;
+    } catch { /* Storage is optional. */ }
+    return 'en';
+  });
   const [apiStatus, setApiStatus] = useState<'loading' | 'connected' | 'disconnected'>('loading');
   const [menuOpen, setMenuOpen] = useState(false);
   const activePath = location.pathname.replace(/\/+$/, '') || '/';
   const t = translations[language];
   const rtl = language === 'ar';
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try { localStorage.setItem('fiberlearn.language', language); } catch { /* Storage is optional. */ }
+  }, [language]);
 
   useEffect(() => {
     setMenuOpen(false);

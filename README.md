@@ -8,14 +8,14 @@ Open-source Fiber Optics Learning & Simulation Platform.
 
 ## Project status
 
-This repository is an initial architecture scaffold. It is not yet a validated engineering simulator. Optical calculations and technology models must be implemented with documented assumptions, units, references, and tests before being used for engineering decisions.
+The web application is an early educational release: multilingual academy, network designer, optical calculator, synthetic fault and OTDR views, reports, authentication and per-user cloud projects. It is not a validated engineering simulator. Verify results against equipment data and standards before using them for engineering decisions.
 
-## Planned stack
+## Stack
 
 - Frontend: React + TypeScript + Vite
-- Desktop shell: Tauri
+- Desktop shell: Tauri (not yet packaged)
 - Backend: Python + FastAPI
-- Persistence: Neon PostgreSQL cloud project storage is provisioned; API-level authentication and project CRUD are still pending
+- Persistence: Neon PostgreSQL
 - Testing: Pytest and frontend test tooling
 - CI: GitHub Actions
 
@@ -31,7 +31,7 @@ This repository is an initial architecture scaffold. It is not yet a validated e
 
 ## Development status
 
-The first milestone is the API health endpoint and frontend shell. Do not treat placeholder modules as completed functionality.
+Do not treat placeholder packages as completed functionality.
 
 See [docs/SPECIFICATION.md](docs/SPECIFICATION.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -54,8 +54,8 @@ The API binds to `127.0.0.1:8787` by default. This avoids the `8765` port used b
 Stop it with `bash scripts/dev-api.sh stop`.
 
 
-## Cloud-first deployment status
+## Deployment
 
-The deployment foundation includes a Docker image that builds the React frontend and serves it with FastAPI, a Render Blueprint, GitHub Actions CI, and a Neon PostgreSQL project-storage migration. The Neon database and its initial project/revision tables have been provisioned. The application still needs verified user authentication, authorization on project operations, project CRUD endpoints, migration automation, and a successful Render deployment before it is production-ready.
+A Docker image builds the React frontend and serves it with FastAPI (see `render.yaml`). Set `DATABASE_URL`, `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL` as secrets. Migrations are not yet automated.
 
-For local Web development, run `npm ci && npm run dev` from `apps/web` and run the API with `bash scripts/dev-api.sh start`. The Vite development proxy forwards `/api` to the local API.
+For local Web development, run `npm ci && npm run dev` from `apps/web` and run the API with `bash scripts/dev-api.sh start`. Run web tests with `npm test`. The Vite development proxy forwards `/api` to the local API.

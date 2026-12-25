@@ -6,7 +6,13 @@ from fastapi.testclient import TestClient
 
 from app.auth import require_user
 from app.main import app
-from app.projects import get_project_store
+from app.projects import (
+    MAX_PROJECTS_PER_USER,
+    ProjectCreate,
+    ProjectLimitReached,
+    ProjectStore,
+    get_project_store,
+)
 
 PROJECT_ID = UUID("d3a3b920-8f8b-4ea3-93b5-43d3c00b7a11")
 
@@ -155,3 +161,21 @@ def test_project_document_size_is_limited(project_client) -> None:
         json={"name": "Oversized", "document": {"data": "x" * 1_000_100}},
     )
     assert response.status_code == 422
+
+
+def test_project_limit_is_enforced_before_insert():
+    class Connection:
+        def __init__(self):
+            self.queries = []
+
+        def execute(self, query, params):
+            self.queries.append(query)
+            return self
+
+        def fetchone(self):
+            return {"total": MAX_PROJECTS_PER_USER}
+
+    connection = Connection()
+    with pytest.raises(ProjectLimitReached):
+        ProjectStore(connection).create_project("user-a", ProjectCreate(name="One too many"))
+    assert len(connection.queries) == 1

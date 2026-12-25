@@ -4,7 +4,7 @@
 .cloud-project-list { display: grid; gap: 7px; }
 .cloud-project-row { display: flex; align-items: center; gap: 9px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: rgba(5,14,25,.35); }
 .cloud-project-row.selected { border-color: rgba(69,213,232,.55); background: rgba(69,213,232,.06); }
-.cloud-project-select { display: grid; flex: 1; gap: 4px; min-width: 0; padding: 4px; border: 0; color: inherit; background: transparent; text-align: start; cursor: pointer; }
+.cloud-project-select { display: grid; flex: 1; gap: 4px; min-width: 0; padding: 4px; border: 0; color: inherit; background: transparent; text-align: start; }
 .cloud-project-select strong { overflow: hidden; color: #dff7fc; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .cloud-project-select span { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .cloud-project-actions { display: flex; flex-wrap: wrap; gap: 8px; }

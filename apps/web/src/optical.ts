@@ -93,3 +93,14 @@ export function calculateNetworkBudget(design: Design) {
     requiredMargin, meets: margin >= requiredMargin,
   };
 }
+
+const finite = (value: unknown): boolean => typeof value === 'number' && Number.isFinite(value);
+
+/** Checks untrusted data (storage, imported file, cloud document) before it is used as a design. */
+export function isDesign(value: unknown): value is Design {
+  const design = value as Design | null | undefined;
+  return !!design && typeof design.name === 'string' && Array.isArray(design.nodes)
+    && [design.lengthKm, design.attenuationDbKm, design.txPowerDbm, design.rxSensitivityDbm, design.requiredMarginDb].every(finite)
+    && design.nodes.every((node) => !!node && ['connector', 'splice', 'odf', 'splitter'].includes(node.kind)
+      && finite(node.lossDb) && (node.kind !== 'splitter' || (finite(node.splitRatio) && finite(node.excessLossDb))));
+}

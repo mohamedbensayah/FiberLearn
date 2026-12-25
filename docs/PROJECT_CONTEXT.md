@@ -266,6 +266,28 @@ Verification boundary:
 - The source was checked against the live Neon schema with read-only SQL `EXPLAIN`; no production data was modified during that check.
 - Do not claim production CRUD is fully end-to-end verified until an actual signed-in user creates, reloads, updates, and deletes a test project on the live service.
 
+### 4.12 Review fixes, 25 December 2026 (branch `fix/review-findings`)
+
+These changes are **not merged or deployed** until the owner pushes the branch and merges it into `main`.
+
+1. **Cloud data-loss bug:** clicking a project name selected it, and "Save changes" then overwrote it with the unrelated design on screen. A project is now targeted only after it is loaded or saved, and the button shows its name.
+2. **Delete button:** added to each cloud project, with a confirmation dialog.
+3. **Setup script:** `scripts/dev-api.sh setup` now installs all dependencies from `pyproject.toml` (`psycopg` and `PyJWT` were missing).
+4. **Configuration:** `.env.example` lists the variables the code reads; `render.yaml` declares both Neon Auth variables; `tsconfig.tsbuildinfo` is no longer tracked.
+5. **Persistence:** the network design draft and the chosen language survive a page reload; `<html lang>` follows the language.
+6. **Validation:** designs from browser storage, imported files and cloud documents are checked by `isDesign` in `optical.ts`.
+7. **Quizzes:** option order is shuffled in a stable way (`quizOrder.ts`); before, the third option was never correct.
+8. **Translations:** calculator formula, splitter labels, OTDR table values and the local-storage note.
+9. **Visuals:** the OTDR cursor dot now follows the trace.
+10. **API:** limit of 100 cloud projects per user (HTTP 403).
+11. **Bundle:** the academy loads on demand (main script about 616 kB to 502 kB).
+12. **Tests:** Vitest tests for the link budget, validation and quiz order, run in CI; one API test for the project limit.
+13. **Docs:** README, roadmap and architecture updated to match the code.
+
+Local verification: 4 web tests and 14 API tests passed, Ruff passed, the web build passed, and a headless browser with mocked auth and API checked load/delete, reload persistence and page rendering. GitHub CI and production have not been run for these changes.
+
+Still open: revision restore, API rate limiting, migration and backup automation, real signed-in end-to-end test, component tests, further bundle splitting.
+
 ## 5. Optical engineering rules that must be preserved
 
 These are domain guardrails for future implementation. Add tests and references when extending them.
@@ -320,7 +342,7 @@ This section is deliberately explicit so future assistants do not overstate proj
 2. Project CRUD must derive `owner_subject` only from the verified JWT subject. Never accept a client-supplied owner identifier as authority.
 3. Database migration automation and a documented backup/restore process are not yet confirmed as complete.
 4. Authentication should be verified end to end: registration, sign-in, sign-out, session restore after reload, access-token retrieval, invalid/expired tokens, and protected project endpoints.
-5. The README and roadmap were found to contain stale statements describing authentication, database integration, and deployment as pending even though some of those foundations are already present. Update them carefully to reflect verified reality; do not merely delete all remaining caveats.
+5. README, roadmap and architecture were reconciled on branch `fix/review-findings` (section 4.12).
 6. Optical calculations need a dedicated, well-tested domain layer with unit conversions, boundary validation, reference cases, uncertainty handling, and clearly versioned assumptions.
 7. Current fault and measurement views are synthetic educational tools. Realistic instrument workflows and equipment-specific behavior require additional work.
 8. User-level lesson progress is currently local browser state; cloud synchronisation and cross-device learning progress are not confirmed.
