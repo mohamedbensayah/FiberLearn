@@ -7,7 +7,7 @@ from typing import Annotated, Any
 from uuid import UUID, uuid4
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
 from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -283,6 +283,19 @@ class ProjectStore:
             (project_id,),
         ).fetchall()
 
+    def get_revision(
+        self, owner_subject: str, project_id: UUID, revision: int
+    ) -> dict[str, Any] | None:
+        return self.connection.execute(
+            """
+            SELECT r.revision, r.document, r.schema_version, r.created_at
+            FROM app.project_revisions AS r
+            JOIN app.projects AS p ON p.id = r.project_id
+            WHERE p.id = %s AND p.owner_subject = %s AND r.revision = %s
+            """,
+            (project_id, owner_subject, revision),
+        ).fetchone()
+
     def delete_project(self, owner_subject: str, project_id: UUID) -> bool:
         row = self.connection.execute(
             "DELETE FROM app.projects WHERE id = %s AND owner_subject = %s RETURNING id",
@@ -396,6 +409,19 @@ def get_project_revisions(
     if revisions is None:
         raise HTTPException(status_code=404, detail="Project not found")
     return {"items": revisions}
+
+
+@router.get("/{project_id}/revisions/{revision}")
+def get_project_revision(
+    project_id: UUID,
+    revision: Annotated[int, Path(ge=1, le=2_147_483_647)],
+    user: CurrentUser,
+    store: ProjectStoreDependency,
+) -> dict[str, Any]:
+    found = store.get_revision(user["sub"], project_id, revision)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Revision not found")
+    return found
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)

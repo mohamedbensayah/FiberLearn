@@ -25,6 +25,11 @@ class FakeProjectStore:
         items = [p for p in self.projects.values() if p["owner_subject"] == owner_subject]
         return [self._public(p) for p in items[offset : offset + limit]]
 
+    def get_revision(self, owner_subject: str, project_id: UUID, revision: int) -> dict | None:
+        if self.get_project(owner_subject, project_id) is None or revision != 1:
+            return None
+        return {"revision": 1, "document": {"kind": "test"}, "schema_version": 1}
+
     def get_project(self, owner_subject: str, project_id: UUID) -> dict | None:
         project = self.projects.get(str(project_id))
         if project is None or project["owner_subject"] != owner_subject:
@@ -179,3 +184,13 @@ def test_project_limit_is_enforced_before_insert():
     with pytest.raises(ProjectLimitReached):
         ProjectStore(connection).create_project("user-a", ProjectCreate(name="One too many"))
     assert len(connection.queries) == 1
+
+
+def test_revision_document_is_visible_to_its_owner_only(project_client) -> None:
+    client, _, current_user = project_client
+    project_id = client.post("/api/v1/projects", json={"name": "History"}).json()["id"]
+    url = f"/api/v1/projects/{project_id}/revisions/1"
+    assert client.get(url).json()["document"] == {"kind": "test"}
+    assert client.get(url.replace("/1", "/0")).status_code == 422
+    current_user["sub"] = "user-b"
+    assert client.get(url).status_code == 404

@@ -288,6 +288,19 @@ Local verification: 4 web tests and 14 API tests passed, Ruff passed, the web bu
 
 Still open: revision restore, API rate limiting, migration and backup automation, real signed-in end-to-end test, component tests, further bundle splitting.
 
+### 4.13 Optics Lab, revision restore and share links (25 December 2026)
+
+- **Optics Lab** at `/lab` (`OpticsLab.tsx`, loaded on demand), in Arabic, French and English: Snell refraction and total internal reflection with a ray diagram, NA, acceptance angle, V number, cutoff wavelength, approximate mode count and mode-field diameter (Marcuse, 1.2 to 2.4), and first-order chromatic broadening. Pure equations and validity limits are in `physics.ts`, with tests in `physics.test.ts`.
+- **Revision restore:** `GET /api/v1/projects/{id}/revisions/{revision}` (owner only). The cloud panel shows history; restoring opens the old design, and saving appends a new revision.
+- **Share links:** the designer copies a link holding the design in the URL fragment (`share.ts`), validated on open and applied only after the user confirms. No server storage.
+- **Page metadata:** Open Graph title and description.
+
+Verification before merge: 9 web tests, 15 API tests, Ruff, build, and a headless browser with mocked auth and API (restore, save, share accept/decline, lab values, no horizontal overflow at 390, 900 and 1280 px). Not verified with a real signed-in account.
+
+Database observation (read-only, 25 December 2026): migration `0001` applied, no saved projects yet, Neon history retention is 6 hours, so backups remain a priority.
+
+Ideas not started: PON topology editor with splitter trees, PDF report design, lesson progress sync, offline (PWA) support, instructor mode.
+
 ## 5. Optical engineering rules that must be preserved
 
 These are domain guardrails for future implementation. Add tests and references when extending them.
