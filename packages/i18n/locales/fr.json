@@ -1,0 +1,8 @@
+{
+  "app.name": "FiberLearn",
+  "app.tagline": "Apprendre, concevoir et explorer les systèmes à fibre optique",
+  "nav.learning": "Apprentissage",
+  "nav.calculators": "Calculateurs",
+  "nav.network_designer": "Concepteur de réseau",
+  "nav.simulation": "Laboratoire de simulation"
+}

@@ -1,0 +1,8 @@
+{
+  "app.name": "FiberLearn",
+  "app.tagline": "Learn, design, and explore fiber-optic systems",
+  "nav.learning": "Learning",
+  "nav.calculators": "Calculators",
+  "nav.network_designer": "Network Designer",
+  "nav.simulation": "Simulation Lab"
+}

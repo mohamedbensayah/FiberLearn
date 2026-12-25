@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: fiberlearn
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: FIBERLEARN_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
