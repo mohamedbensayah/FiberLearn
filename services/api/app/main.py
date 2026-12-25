@@ -6,12 +6,14 @@ from fastapi.responses import FileResponse
 
 from app.auth import require_user
 from app.database import DatabaseUnavailable, check_database_connection
+from app.projects import router as projects_router
 
 app = FastAPI(
     title="FiberLearn API",
     version="0.1.0",
     description="API for the FiberLearn learning and simulation platform.",
 )
+app.include_router(projects_router)
 
 
 @app.get("/api/v1/health", tags=["system"])

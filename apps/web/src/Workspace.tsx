@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { calculateLinkBudget, calculateNetworkBudget, type CalculatorInput, type Design, type NodeKind } from './optical';
 import { FiberAnatomy, FaultTrace, LossWaterfall, NetworkTopology, OtdrExplorer, ReportOverview } from './InteractiveVisuals';
 import LearningAcademy from './LearningAcademy';
+import CloudProjectsPanel from './CloudProjectsPanel';
 
 type Language = 'en' | 'fr' | 'ar';
 export type WorkspacePage = 'learning' | 'network' | 'calculator' | 'simulator' | 'measurements' | 'reports';
@@ -241,6 +242,7 @@ export default function Workspace({ page, language }: Props) {
 
       {page === 'network' && (
         <>
+          <CloudProjectsPanel language={language} design={design} onLoad={setDesign} />
           <div className="workspace-panel"><label className="workspace-field"><span>{t.labels.projectName}</span><input value={design.name} onChange={(event) => updateDesign('name', event.target.value)} /></label>
             <div className="workspace-fields three"><label className="workspace-field"><span>{t.labels.distance}</span><input type="number" min="0" step="0.1" value={design.lengthKm} onChange={(event) => updateDesign('lengthKm', Number(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.attenuation}</span><input type="number" min="0" step="0.01" value={design.attenuationDbKm} onChange={(event) => updateDesign('attenuationDbKm', Number(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.tx}</span><input type="number" step="0.1" value={design.txPowerDbm} onChange={(event) => updateDesign('txPowerDbm', Number(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.sensitivity}</span><input type="number" step="0.1" value={design.rxSensitivityDbm} onChange={(event) => updateDesign('rxSensitivityDbm', Number(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.designMargin}</span><input type="number" min="0" step="0.1" value={design.requiredMarginDb} onChange={(event) => updateDesign('requiredMarginDb', Number(event.target.value))} /></label></div>
           </div>

@@ -1,0 +1,208 @@
+import { useEffect, useState } from 'react';
+import { authClient } from './auth';
+import type { Design } from './optical';
+import './cloud-projects.css';
+
+type Language = 'en' | 'fr' | 'ar';
+type ProjectSummary = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  schema_version: number;
+  current_revision: number;
+  updated_at: string;
+};
+type ProjectDetails = ProjectSummary & { document: Record<string, unknown> };
+type Props = { language: Language; design: Design; onLoad: (design: Design) => void };
+
+const labels = {
+  en: {
+    title: 'CLOUD PROJECTS', subtitle: 'Keep this network design in your FiberLearn account.',
+    signIn: 'Sign in above to use cloud projects.', refresh: 'Refresh', save: 'Save to cloud',
+    saveChanges: 'Save changes', saveNew: 'Save as new', load: 'Load', empty: 'No cloud projects yet.',
+    saved: 'Project saved to your account.', loaded: 'Cloud project loaded.',
+    failed: 'Cloud storage is unavailable. Please try again.', name: 'Project', revision: 'Revision',
+    conflict: 'This project changed elsewhere. Refresh the list and load the latest version before saving.',
+    invalid: 'This project does not contain a FiberLearn network design.',
+  },
+  fr: {
+    title: 'PROJETS CLOUD', subtitle: 'Conservez cette conception réseau dans votre compte FiberLearn.',
+    signIn: 'Connectez-vous ci-dessus pour utiliser les projets cloud.', refresh: 'Actualiser', save: 'Enregistrer dans le cloud',
+    saveChanges: 'Enregistrer les modifications', saveNew: 'Enregistrer comme nouveau', load: 'Charger',
+    empty: 'Aucun projet cloud pour le moment.', saved: 'Projet enregistré dans votre compte.', loaded: 'Projet cloud chargé.',
+    failed: 'Stockage cloud indisponible. Réessayez.', name: 'Projet', revision: 'Révision',
+    conflict: 'Ce projet a changé ailleurs. Actualisez la liste et chargez la dernière version avant l’enregistrement.',
+    invalid: 'Ce projet ne contient pas de conception réseau FiberLearn.',
+  },
+  ar: {
+    title: 'المشاريع السحابية', subtitle: 'احتفظ بتصميم الشبكة في حسابك على FiberLearn.',
+    signIn: 'سجّل الدخول من الأعلى لاستخدام المشاريع السحابية.', refresh: 'تحديث', save: 'حفظ في السحابة',
+    saveChanges: 'حفظ التعديلات', saveNew: 'حفظ كمشروع جديد', load: 'تحميل',
+    empty: 'لا توجد مشاريع سحابية بعد.', saved: 'تم حفظ المشروع في حسابك.', loaded: 'تم تحميل المشروع السحابي.',
+    failed: 'التخزين السحابي غير متاح. حاول مجدداً.', name: 'المشروع', revision: 'المراجعة',
+    conflict: 'تغير المشروع في مكان آخر. حدّث القائمة وحمّل آخر نسخة قبل الحفظ.',
+    invalid: 'هذا المشروع لا يحتوي على تصميم شبكة متوافق مع FiberLearn.',
+  },
+};
+
+async function accessToken(): Promise<string> {
+  const { data, error } = await authClient.token();
+  if (error || !data?.token) throw new Error('Authentication token unavailable');
+  return data.token;
+}
+
+async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = await accessToken();
+  const response = await fetch(path, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { detail?: unknown } | null;
+    const detail = typeof payload?.detail === 'string' ? payload.detail : '';
+    throw new Error(detail || `HTTP ${response.status}`);
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+export default function CloudProjectsPanel({ language, design, onLoad }: Props) {
+  const t = labels[language];
+  const { data: session, isPending } = authClient.useSession();
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [selectedRevision, setSelectedRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState(false);
+
+  async function refreshProjects() {
+    setBusy(true);
+    setMessage('');
+    setError(false);
+    try {
+      const response = await apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=50');
+      setProjects(response.items);
+      if (selectedId && !response.items.some((project) => project.id === selectedId)) {
+        setSelectedId('');
+        setSelectedRevision(0);
+      }
+    } catch {
+      setError(true);
+      setMessage(t.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    if (!session?.user) {
+      setProjects([]);
+      setSelectedId('');
+      setSelectedRevision(0);
+      return () => { active = false; };
+    }
+    setBusy(true);
+    void apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=50')
+      .then((response) => { if (active) setProjects(response.items); })
+      .catch(() => { if (active) { setError(true); setMessage(t.failed); } })
+      .finally(() => { if (active) setBusy(false); });
+    return () => { active = false; };
+  }, [session?.user?.id, t.failed]);
+
+  async function saveProject(asNew: boolean) {
+    setBusy(true);
+    setMessage('');
+    setError(false);
+    const payload = {
+      name: design.name.trim() || 'FTTH access link',
+      description: 'FiberLearn optical access network design',
+      document: { kind: 'fiberlearn-network-design', design },
+      schema_version: 1,
+    };
+    try {
+      const selected = projects.find((project) => project.id === selectedId);
+      const saved = selected && !asNew
+        ? await apiRequest<ProjectSummary>(`/api/v1/projects/${selected.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ ...payload, expected_revision: selectedRevision || selected.current_revision }),
+          })
+        : await apiRequest<ProjectSummary>('/api/v1/projects', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+      setSelectedId(saved.id);
+      setSelectedRevision(saved.current_revision);
+      await refreshProjects();
+      setMessage(t.saved);
+    } catch (reason) {
+      const detail = reason instanceof Error ? reason.message : '';
+      setError(true);
+      setMessage(detail.includes('409') || detail.includes('changed') ? t.conflict : t.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadProject(project: ProjectSummary) {
+    setBusy(true);
+    setMessage('');
+    setError(false);
+    try {
+      const loaded = await apiRequest<ProjectDetails>(`/api/v1/projects/${project.id}`);
+      const document = loaded.document as { kind?: string; design?: Design };
+      if (document?.kind !== 'fiberlearn-network-design' || !document.design || !Array.isArray(document.design.nodes)) {
+        throw new Error('invalid project document');
+      }
+      onLoad(document.design);
+      setSelectedId(loaded.id);
+      setSelectedRevision(loaded.current_revision);
+      setMessage(t.loaded);
+    } catch (reason) {
+      setError(true);
+      setMessage(reason instanceof Error && reason.message === 'invalid project document' ? t.invalid : t.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function selectProject(project: ProjectSummary) {
+    setSelectedId(project.id);
+    setSelectedRevision(project.current_revision);
+    setMessage('');
+  }
+
+  return (
+    <section className="workspace-panel cloud-projects" aria-label={t.title}>
+      <div className="cloud-projects-heading">
+        <div><div className="eyebrow">{t.title}</div><p>{t.subtitle}</p></div>
+        {session?.user && <button type="button" className="workspace-button secondary" onClick={() => void refreshProjects()} disabled={busy}>{t.refresh}</button>}
+      </div>
+      {isPending ? <p className="workspace-note">…</p> : !session?.user ? <p className="workspace-note">{t.signIn}</p> : (
+        <>
+          <div className="cloud-project-list">
+            {projects.length === 0 && !busy ? <p className="workspace-note">{t.empty}</p> : projects.map((project) => (
+              <div className={`cloud-project-row ${selectedId === project.id ? 'selected' : ''}`} key={project.id}>
+                <button type="button" className="cloud-project-select" onClick={() => selectProject(project)} aria-pressed={selectedId === project.id}>
+                  <strong>{project.name}</strong>
+                  <span>{t.revision} {project.current_revision} · {project.slug}</span>
+                </button>
+                <button type="button" className="workspace-button secondary" onClick={() => void loadProject(project)} disabled={busy}>{t.load}</button>
+              </div>
+            ))}
+          </div>
+          <div className="cloud-project-actions">
+            <button type="button" className="workspace-button primary" onClick={() => void saveProject(false)} disabled={busy}>{selectedId ? t.saveChanges : t.save}</button>
+            {selectedId && <button type="button" className="workspace-button secondary" onClick={() => void saveProject(true)} disabled={busy}>{t.saveNew}</button>}
+          </div>
+        </>
+      )}
+      {message && <p className={error ? 'workspace-warning' : 'workspace-success'} role="status">{message}</p>}
+    </section>
+  );
+}
