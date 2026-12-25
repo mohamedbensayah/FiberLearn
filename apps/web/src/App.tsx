@@ -138,9 +138,14 @@ const validWorkspacePages: WorkspacePage[] = [
 ];
 
 function SectionPage({ path, language }: { path: string; language: Language }) {
-  const key = path.split('/').filter(Boolean).join('/');
-  if (validWorkspacePages.includes(key as WorkspacePage)) {
-    return <Workspace page={key as WorkspacePage} language={language} />;
+  const normalizedPath = path.replace(/\/+$/, '') || '/';
+  const routePages: Record<string, WorkspacePage> = {
+    '/learning': 'learning', '/network': 'network', '/calculator': 'calculator',
+    '/simulator': 'simulator', '/measurements': 'measurements', '/reports': 'reports'
+  };
+  const page = routePages[normalizedPath];
+  if (page && validWorkspacePages.includes(page)) {
+    return <Workspace page={page} language={language} />;
   }
   const missing = {
     en: { title: 'Page not found', back: 'Back to overview' },
@@ -154,8 +159,14 @@ export default function App() {
   const location = useLocation();
   const [language, setLanguage] = useState<Language>('en');
   const [apiStatus, setApiStatus] = useState<'loading' | 'connected' | 'disconnected'>('loading');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const activePath = location.pathname.replace(/\/+$/, '') || '/';
   const t = translations[language];
   const rtl = language === 'ar';
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     let active = true;
@@ -187,14 +198,17 @@ export default function App() {
           <span>Fiber<span className="brand-light">Learn</span></span>
         </Link>
 
-        <nav className="main-nav">
-          <Link to="/">{t.overview}</Link>
-          <Link to="/learning">{t.learning}</Link>
-          <Link to="/network">{t.network}</Link>
-          <Link to="/calculator">{t.calculator}</Link>
-          <Link to="/simulator">{t.simulator}</Link>
-          <Link to="/measurements">{language === 'ar' ? 'القياسات' : language === 'fr' ? 'Mesures' : 'Measurements'}</Link>
-          <Link to="/reports">{t.reports}</Link>
+        <button type="button" className="menu-toggle" aria-label={language === 'ar' ? 'فتح القائمة' : language === 'fr' ? 'Ouvrir le menu' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((open) => !open)}>
+          <span></span><span></span><span></span>
+        </button>
+        <nav id="primary-navigation" className={`main-nav ${menuOpen ? 'open' : ''}`} aria-label="Primary navigation">
+          <Link to="/" className={activePath === '/' ? 'active' : undefined} aria-current={activePath === '/' ? 'page' : undefined}>{t.overview}</Link>
+          <Link to="/learning" className={activePath === '/learning' ? 'active' : undefined} aria-current={activePath === '/learning' ? 'page' : undefined}>{t.learning}</Link>
+          <Link to="/network" className={activePath === '/network' ? 'active' : undefined} aria-current={activePath === '/network' ? 'page' : undefined}>{t.network}</Link>
+          <Link to="/calculator" className={activePath === '/calculator' ? 'active' : undefined} aria-current={activePath === '/calculator' ? 'page' : undefined}>{t.calculator}</Link>
+          <Link to="/simulator" className={activePath === '/simulator' ? 'active' : undefined} aria-current={activePath === '/simulator' ? 'page' : undefined}>{t.simulator}</Link>
+          <Link to="/measurements" className={activePath === '/measurements' ? 'active' : undefined} aria-current={activePath === '/measurements' ? 'page' : undefined}>{language === 'ar' ? 'القياسات' : language === 'fr' ? 'Mesures' : 'Measurements'}</Link>
+          <Link to="/reports" className={activePath === '/reports' ? 'active' : undefined} aria-current={activePath === '/reports' ? 'page' : undefined}>{t.reports}</Link>
         </nav>
 
         <div className="header-actions">
@@ -214,7 +228,7 @@ export default function App() {
 
       <AuthPanel language={language} />
 
-      {location.pathname === "/" ? (
+      {activePath === "/" ? (
         <>
       <section className="hero" id="home">
         <div className="hero-content">
