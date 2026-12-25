@@ -2,10 +2,10 @@
 
 > **Purpose of this document:** This is the durable hand-off record for anyone (human maintainer or AI assistant) continuing FiberLearn. It records the product's purpose, verified implementation state, technical decisions, outstanding work, and the intended destination. Read this before proposing changes or asking the owner to re-explain the project.
 >
-> **Snapshot date:** 25 December 2026
+> **Snapshot date:** 25 December 2026 — updated after cloud-project deployment
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn>
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Last verified application commit before this document is added:** `6524566228616057fefe947eab7fc08eb922f50e` (`Build engineering academy learning center`)
+> **Latest verified application commit:** `8ed9a28e6b9f78dfbd7a6390386ca8b14f549c2b` (`Fix project API lint and dependency annotations`)
 
 ---
 
@@ -143,7 +143,7 @@ The Network Designer supports an editable educational passive optical path. Exis
 - Calculated fibre, component, ideal splitter-division, excess splitter, total path loss, receive power, and available margin.
 - Local browser save/load and JSON import/export.
 
-At commit `6524566`, local browser storage is the implemented persistence path for this designer. Do not tell users that cloud project save/load is live until the separate Cloud Projects update is verified as merged and deployed.
+The Network Designer now includes `CloudProjectsPanel` (`apps/web/src/CloudProjectsPanel.tsx`), which connects the current design to the authenticated cloud-project API. Signed-in users can create a cloud project, load one, save changes, or save as a new project. The prior local browser save/load and JSON import/export remain available. The API and UI were merged in commit `8b4cb79` and the lint fix was deployed in commit `8ed9a28`. The deployment is confirmed `live`; however, a real signed-in create/load/update/delete workflow against production has not yet been independently exercised. Do not confuse a successful deployment with end-to-end verification.
 
 ### 4.4 Optical Calculator
 
@@ -192,6 +192,9 @@ The FastAPI backend currently includes:
 - `GET /api/v1/health` — application health.
 - `GET /api/v1/health/database` — verifies database connectivity and checks for `app.projects`.
 - `GET /api/v1/auth/me` — protected current-user identity endpoint.
+- `/api/v1/projects` — authenticated project list and create endpoints.
+- `/api/v1/projects/{project_id}` — authenticated project read, update, and delete endpoints.
+- `/api/v1/projects/{project_id}/revisions` — authenticated project revision metadata.
 - Static web app delivery from the built `apps/web/dist` directory, with SPA fallback handling.
 
 Inspect `services/api/app/main.py` and the current route modules before claiming that additional API operations exist.
@@ -208,7 +211,7 @@ The current application schema includes:
 
 Migration `services/api/migrations/0001_cloud_project_storage.sql` creates the schema and these tables. The tables and columns were inspected through Neon and found to exist on the default branch at the snapshot date.
 
-**Important state distinction:** The database tables exist, but at commit `6524566` the API did not yet expose complete project CRUD endpoints. Database provisioning is not the same as implemented application-level cloud storage.
+**Current implementation state:** Authenticated project CRUD endpoints are now implemented in `services/api/app/projects.py` and registered in `services/api/app/main.py`. The UI is integrated into the Network Designer. The Neon schema was inspected and its existing tables/columns match the queries. SQL `EXPLAIN` was run against the production schema for read, create, update, delete, and revision-query shapes; no production rows were written during that inspection. Automated API tests use a fake project store, so they prove route validation/ownership logic but do not by themselves prove a real production database write/read cycle.
 
 ### 4.11 Deployment and CI
 
@@ -230,13 +233,38 @@ The Render environment-variable names were verified as present (values are secre
 - `NEON_AUTH_BASE_URL`
 - `NEON_AUTH_JWKS_URL`
 
-GitHub Actions run `51851925828` for commit `6524566` completed successfully. The following jobs passed:
+The latest verified GitHub Actions run is `51854614145` for commit `8ed9a28e6b9f78dfbd7a6390386ca8b14f549c2b`; it completed with `success`. All three jobs passed:
 
 - `web-build` — `npm ci` and `npm run build`.
-- `api-tests (3.12)` — dependency installation, lint, and tests.
-- `api-tests (3.14)` — dependency installation, lint, and tests.
+- `api-tests (3.12)` — dependency installation, Ruff lint, and API tests.
+- `api-tests (3.14)` — dependency installation, Ruff lint, and API tests.
 
-Render deployment `dep-dcne5gk9v7es73c9hju0` for commit `6524566` reached status `live` at approximately 21:41 UTC on 25 December 2026. This confirms that Render completed the deployment, but always re-check the live service and health endpoint when making a new release.
+Before the fix, the cloud-project commit `8b4cb79` failed CI because Ruff reported `B008` for function-default `Depends(...)` declarations and unsorted imports. Commit `8ed9a28` changed the route dependencies to FastAPI `Annotated` aliases and normalized imports. The owner then ran Ruff and Pytest locally; Ruff passed and all 13 API tests passed.
+
+Render deployment `dep-dcneghjbc2fs73f6teeg` for commit `8ed9a28e6b9f78dfbd7a6390386ca8b14f549c2b` reached status `live` at approximately 22:04 UTC on 25 December 2026. This confirms Render's deployment state for the cloud-project API and UI. An external browser health request was not independently verified in this session, and the real signed-in project CRUD journey remains an outstanding live acceptance check.
+
+#### Cloud Projects API and UI delivered in commits `8b4cb79` and `8ed9a28`
+
+- `GET /api/v1/projects` — list the authenticated user's projects (limit/offset pagination).
+- `POST /api/v1/projects` — create a project and its initial revision.
+- `GET /api/v1/projects/{project_id}` — load one project owned by the authenticated user.
+- `PATCH /api/v1/projects/{project_id}` — update project metadata/document and create the next revision.
+- `GET /api/v1/projects/{project_id}/revisions` — list revision metadata.
+- `DELETE /api/v1/projects/{project_id}` — delete a project owned by the authenticated user.
+
+Security and data rules:
+- The owner subject is obtained only from the verified Neon Auth bearer JWT (`sub`); never accept a client-supplied owner identifier as authority.
+- Every project query/mutation is scoped to that verified subject.
+- Request schemas reject extra fields, trim names/descriptions, validate slugs and schema versions, and cap project JSON documents at 1 MB.
+- Updates use `expected_revision` plus a row lock to detect stale edits and return HTTP 409 rather than silently overwriting newer work.
+- Project updates append revision records; deletes rely on the existing foreign-key cascade for revision cleanup.
+- The browser component gets a token through `authClient.token()` and sends it as a Bearer token to the API.
+- The panel is embedded in the Network Designer and presents sign-in, refresh, create, load, save-changes, and save-as-new actions in Arabic, French, and English.
+
+Verification boundary:
+- API route tests cover authentication requirement, owner isolation, owner-field rejection, revision conflicts, and document-size limits using a fake store.
+- The source was checked against the live Neon schema with read-only SQL `EXPLAIN`; no production data was modified during that check.
+- Do not claim production CRUD is fully end-to-end verified until an actual signed-in user creates, reloads, updates, and deletes a test project on the live service.
 
 ## 5. Optical engineering rules that must be preserved
 
@@ -288,7 +316,7 @@ State the assumptions and avoid applying ideal step-index formulas indiscriminat
 
 This section is deliberately explicit so future assistants do not overstate project readiness.
 
-1. **Cloud Projects UI/API:** A separate implementation package was prepared on 25 December 2026 (`FiberLearn_Cloud_Projects_Update.zip`). It contains an authenticated projects API, a network-designer cloud panel, revision handling, and API tests. At the time this document was prepared, the owner had not yet supplied terminal output confirming that package was applied, committed, pushed, and deployed. Treat this feature as **pending verification**, not as live functionality. The old package's installer expects the repository to be at the academy baseline commit `6524566`; after this context document is committed, that exact-head guard may need to be refreshed before using the package. Never bypass its safety checks; inspect and rebuild the patch against the latest `main` if needed.
+1. **Cloud Projects UI/API:** Implemented and deployed in commits `8b4cb79` and `8ed9a28`. The Network Designer includes a multilingual cloud-project panel; the FastAPI backend exposes authenticated list/create/read/update/revision-list/delete routes. CI passed on the release commit and Render reports the corresponding deployment as `live`. The remaining acceptance gap is an actual signed-in end-to-end project lifecycle against the live Neon-backed service. Do not describe that user journey as verified until it has been exercised.
 2. Project CRUD must derive `owner_subject` only from the verified JWT subject. Never accept a client-supplied owner identifier as authority.
 3. Database migration automation and a documented backup/restore process are not yet confirmed as complete.
 4. Authentication should be verified end to end: registration, sign-in, sign-out, session restore after reload, access-token retrieval, invalid/expired tokens, and protected project endpoints.
@@ -309,18 +337,15 @@ This section is deliberately explicit so future assistants do not overstate proj
 - Reconcile `README.md`, `docs/ROADMAP.md`, and `docs/ARCHITECTURE.md` with actual implemented state.
 - Maintain a short release record with commit SHA, CI run, Render deployment, and verified URL/health status.
 
-### Priority 2 — Complete secure cloud project storage
+### Priority 2 — Harden and end-to-end verify cloud project storage
 
-- Re-check and, if necessary, regenerate the prepared Cloud Projects patch against the latest `main`.
-- Implement create/list/load/update/delete endpoints using verified Neon Auth bearer tokens.
-- Enforce per-user ownership at every query and mutation.
-- Validate JSON document size, schema version, project slug, names, and fields.
-- Use transactions for project updates plus revision insertion.
-- Use optimistic concurrency (expected revision) so newer edits cannot be silently overwritten.
-- Expose a clear save/load/list experience in the Network Designer.
-- Provide explicit API error states, session-expiry handling, and offline/local fallback.
-- Run CI and deploy; then verify the actual signed-in workflow on the live site.
-
+- Exercise a real signed-in create/list/load/update/delete workflow on the live Render service.
+- Verify access-token retrieval, session expiry handling, and useful UI errors for 401, 403/404, 409, and 503 responses.
+- Confirm that a project created by one account is never visible or mutable by another account.
+- Add an end-to-end integration test against a disposable Neon branch or isolated test database rather than writing test data to production.
+- Verify revision metadata and stale-update handling under concurrent browser sessions.
+- Add migration execution, database backup, and restore automation; these are not yet confirmed complete.
+- Document retention, export, and deletion expectations for user-owned project data.
 ### Priority 3 — Make the optical engine trustworthy
 
 - Move core equations and domain types out of React components into a pure optical-engine package.
@@ -389,7 +414,7 @@ When continuing this project, the assistant should:
 
 ### Compact hand-off prompt
 
-> We are continuing FiberLearn, an open-source Arabic/French/English optical-fibre learning and engineering workbench. Read `docs/PROJECT_CONTEXT.md` first. Then inspect the current `main` branch and deployment state; do not assume this snapshot is still current. The deployed academy release at the 25-Dec-2026 snapshot is commit `6524566`. The project includes a React/Vite frontend, FastAPI backend, Neon Managed Auth, Neon PostgreSQL, and Render hosting. Preserve technical accuracy, secure user-level project ownership, and the distinction between synthetic simulations and field measurements. The long-term goal is a rigorous multilingual academy plus network designer, validated optical calculator, fault/measurement lab, cloud project history, and traceable reports. Work in small safe commits, use available remote tools to inspect before asking for manual checks, and never overstate what is implemented or deployed.
+ We are continuing FiberLearn, an open-source Arabic/French/English optical-fibre learning and engineering workbench. Read `docs/PROJECT_CONTEXT.md` first, then inspect the current `main` branch and live deployment state rather than assuming this snapshot remains current. The latest verified commit in this snapshot is `8ed9a28` (`Fix project API lint and dependency annotations`). The project includes a React/Vite frontend, FastAPI backend, Neon Managed Auth, Neon PostgreSQL, and Render hosting. The academy is deployed. The Network Designer now has a cloud-project panel and the API implements authenticated project CRUD plus revision metadata. CI passed on this commit for web build and API checks on Python 3.12 and 3.14, and Render reported its deployment as `live`. Important remaining gap: the real signed-in cloud-project lifecycle has not yet been independently verified end to end on production; API tests use a fake store and the Neon schema was inspected read-only. Preserve technical accuracy, secure per-user ownership, and the distinction between synthetic simulations and field measurements. Work in small safe commits, use remote tools to inspect before asking for manual checks, and never overstate implementation, test, or deployment status.
 
 ## 10. Release checklist for a production-ready claim
 
