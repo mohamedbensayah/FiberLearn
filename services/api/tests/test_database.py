@@ -7,6 +7,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
+from app import limits
 from app.auth import require_user
 from app.database import connect_database
 from app.main import app
@@ -27,7 +28,9 @@ def database(monkeypatch):
 
 
 @pytest.fixture
-def client(database):
+def client(database, monkeypatch):
+    monkeypatch.setattr(limits, "WRITES_PER_WINDOW", 10_000)
+    monkeypatch.setattr(limits, "READS_PER_WINDOW", 10_000)
     with connect_database() as connection:
         migrate(connection)
     user = {"sub": "user-a"}
@@ -114,3 +117,14 @@ def test_another_account_cannot_touch_a_project(client):
     assert api.get(url).json()["name"] == "mine"
     assert api.delete(url).status_code == 204
     assert api.get(url).status_code == 404
+
+
+def test_readiness_follows_the_schema(database, monkeypatch):
+    monkeypatch.setenv("NEON_AUTH_BASE_URL", "https://auth.example/db/auth")
+    monkeypatch.setenv("NEON_AUTH_JWKS_URL", "https://auth.example/jwks.json")
+    api = TestClient(app)
+    before = api.get("/api/v1/health/ready")
+    assert (before.status_code, before.json()["database"]) == (503, "degraded")
+    run_migrations()
+    after = api.get("/api/v1/health/ready")
+    assert (after.status_code, after.json()["status"]) == (200, "ready")

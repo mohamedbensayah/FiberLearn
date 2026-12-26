@@ -34,6 +34,9 @@ with `{"detail": {"message": ..., "current_revision": N}}` when another save has
 already advanced it. Each successful update appends a full document snapshot.
 An account holds at most 100 projects (`403`), enforced under concurrent requests.
 
+Bodies over 1.1 MB receive `413`. Each account may make 120 reads and 30 writes per
+minute; beyond that the API returns `429` with `Retry-After`.
+
 ## Frontend integration
 
 The Network Designer's Cloud Projects panel uses `authClient.token()` and the API

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { authClient } from './auth';
+import { authFailureKind } from './cloudErrors';
 
 type Language = 'en' | 'fr' | 'ar';
 type Mode = 'signin' | 'signup';
@@ -20,6 +21,7 @@ const labels = {
     loading: 'Checking session...',
     working: 'Please wait...',
     failed: 'Authentication failed. Please try again.',
+    credentials: 'Wrong email or password.', exists: 'An account with this email already exists.', busy: 'Too many attempts. Wait a minute and try again.',
     signedOut: 'You have signed out.',
   },
   fr: {
@@ -37,6 +39,7 @@ const labels = {
     loading: 'Vérification de la session...',
     working: 'Veuillez patienter...',
     failed: 'Échec de connexion. Réessayez.',
+    credentials: 'E-mail ou mot de passe incorrect.', exists: 'Un compte existe déjà avec cet e-mail.', busy: 'Trop de tentatives. Patientez une minute puis réessayez.',
     signedOut: 'Vous êtes déconnecté.',
   },
   ar: {
@@ -54,6 +57,7 @@ const labels = {
     loading: 'جارٍ التحقق من الجلسة...',
     working: 'يرجى الانتظار...',
     failed: 'تعذر تسجيل الدخول. حاول مجدداً.',
+    credentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', exists: 'يوجد حساب بهذا البريد الإلكتروني.', busy: 'محاولات كثيرة. انتظر دقيقة ثم حاول مجدداً.',
     signedOut: 'تم تسجيل الخروج.',
   },
 };
@@ -81,27 +85,14 @@ export default function AuthPanel({ language }: { language: Language }) {
           : await authClient.signIn.email({ email, password });
 
       if (result.error) {
-        setMessage(result.error.message || t.failed);
+        setMessage(t[authFailureKind(result.error.status, result.error.code)]);
       } else {
         setPassword('');
         setMessage('');
       }
     } catch (error: unknown) {
-      const authError = error as {
-        message?: string;
-        code?: string;
-        status?: number;
-        error?: { message?: string; code?: string; status?: number };
-      };
-      const status = authError.status ?? authError.error?.status;
-      const code = authError.code ?? authError.error?.code;
-      const detail = authError.message ?? authError.error?.message ?? t.failed;
-
-      setMessage(
-        [status ? `HTTP ${status}` : "", code ?? "", detail]
-          .filter(Boolean)
-          .join(" — "),
-      );
+      const authError = error as { code?: string; status?: number; error?: { code?: string; status?: number } };
+      setMessage(t[authFailureKind(authError.status ?? authError.error?.status, authError.code ?? authError.error?.code)]);
     } finally {
       setBusy(false);
     }
@@ -113,7 +104,7 @@ export default function AuthPanel({ language }: { language: Language }) {
 
     try {
       const result = await authClient.signOut();
-      if (result.error) setMessage(result.error.message || t.failed);
+      if (result.error) setMessage(t.failed);
     } catch {
       setMessage(t.failed);
     } finally {

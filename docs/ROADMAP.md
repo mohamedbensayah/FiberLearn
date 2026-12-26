@@ -38,7 +38,8 @@ topologies are reported.
 - [x] Backend validation of project documents
 - [~] Migrations: runner and tests exist; production run is manual
 - [~] Backup and restore: procedure written (`OPERATIONS.md`), never exercised
-- [ ] API rate limiting
+- [x] Per-account rate limit, request-size limit, readiness check, translated errors
+- [ ] Limit for unauthenticated requests; email verification and password reset
 - [ ] Live test of the full journey with two accounts
 
 Accept when: register to delete works on production and a restore drill has succeeded.

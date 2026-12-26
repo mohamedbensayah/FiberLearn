@@ -10,9 +10,8 @@ from pathlib import Path
 
 import psycopg
 
-from app.database import DatabaseUnavailable, connect_database
+from app.database import MIGRATIONS_DIR, DatabaseUnavailable, connect_database
 
-MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 LOCK_KEY = 4_610_001  # arbitrary, unique to FiberLearn migrations
 
 

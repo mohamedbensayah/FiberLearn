@@ -313,7 +313,9 @@ Ideas not started: PON topology editor with splitter trees, PDF report design, l
 - **Migrations:** `python -m app.migrate`, tested on an empty and an existing schema and under concurrent runs. Not run on production.
 - **CI:** PostgreSQL service for API tests and a container build.
 
-Verification: 47 web tests and 52 API tests passed (including PostgreSQL 16), Ruff passed, the web build passed, and a headless browser checked calculator and designer validation. The cloud panel and sign-in were not exercised in a browser.
+Added the same day (audit sections 4.9 to 4.11): token tests (expired, wrong issuer, wrong algorithm, wrong key, audience), per-account rate limit, 1.1 MB request limit, `/api/v1/health/ready`, logging without secrets, translated cloud and sign-in errors. `/health/database` no longer returns the database name.
+
+Verification: 58 web tests and 74 API tests passed (including PostgreSQL 16), Ruff passed, the web build passed, and a headless browser checked calculator and designer validation. The cloud panel and sign-in were not exercised in a browser.
 
 ## 5. Optical engineering rules that must be preserved
 
@@ -388,7 +390,7 @@ This section is deliberately explicit so future assistants do not overstate proj
 
 - Run register, sign-in, create, edit, restore and delete with two accounts on production.
 - Schedule backups and perform one restore drill (`docs/OPERATIONS.md`).
-- Add API rate limiting and clear messages for expired sessions.
+- Decide on email verification and password reset; remove `localhost` from the production auth origins.
 
 ### Priority 3 — Real PON topology
 

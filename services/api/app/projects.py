@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections.abc import Generator
 from typing import Annotated, Any
@@ -12,11 +13,12 @@ from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.auth import require_user
 from app.database import DatabaseUnavailable, connect_database
 from app.documents import NETWORK_DESIGN_SCHEMA_VERSION, validate_project_document
+from app.limits import limited_user
 
 router = APIRouter(prefix="/api/v1/projects", tags=["projects"])
+logger = logging.getLogger("fiberlearn.projects")
 MAX_DOCUMENT_BYTES = 1_000_000
 MAX_PROJECTS_PER_USER = 100
 
@@ -318,18 +320,21 @@ def get_project_store() -> Generator[ProjectStore, None, None]:
         with connect_database() as connection:
             yield ProjectStore(connection)
     except DatabaseUnavailable:
+        logger.warning("Project storage unavailable: database connection failed")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Project storage is unavailable",
         ) from None
-    except psycopg.Error:
+    except psycopg.Error as exc:
+        # Class and SQLSTATE only: driver messages can echo row data.
+        logger.warning("Project storage error: %s %s", type(exc).__name__, exc.sqlstate)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Project storage is unavailable",
         ) from None
 
 
-CurrentUser = Annotated[dict[str, str], Depends(require_user)]
+CurrentUser = Annotated[dict[str, str], Depends(limited_user)]
 ProjectStoreDependency = Annotated[ProjectStore, Depends(get_project_store)]
 
 @router.get("")

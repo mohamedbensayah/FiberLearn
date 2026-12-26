@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 from typing import Annotated
 
@@ -5,9 +6,12 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 
-from app.auth import require_user
+from app.auth import auth_is_configured, require_user
 from app.database import DatabaseUnavailable, check_database_connection
+from app.limits import RequestSizeLimit
 from app.projects import router as projects_router
+
+logger = logging.getLogger("fiberlearn.health")
 
 app = FastAPI(
     title="FiberLearn API",
@@ -15,6 +19,7 @@ app = FastAPI(
     description="API for the FiberLearn learning and simulation platform.",
 )
 app.include_router(projects_router)
+app.add_middleware(RequestSizeLimit)
 
 
 @app.exception_handler(RequestValidationError)
@@ -34,10 +39,31 @@ def database_health() -> dict[str, str]:
     try:
         return check_database_connection()
     except DatabaseUnavailable:
+        logger.warning("Database health check failed")
         raise HTTPException(
             status_code=503,
             detail="Database connection unavailable",
         ) from None
+
+
+@app.get("/api/v1/health/ready", tags=["system"])
+def readiness() -> JSONResponse:
+    """Ready means cloud projects can work. /health stays a pure liveness check."""
+    try:
+        database = check_database_connection()["status"]
+    except DatabaseUnavailable:
+        database = "unavailable"
+    checks = {
+        "database": database,
+        "auth": "configured" if auth_is_configured() else "not_configured",
+    }
+    ready = checks == {"database": "ok", "auth": "configured"}
+    if not ready:
+        logger.warning("Not ready: %s", checks)
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={"status": "ready" if ready else "not_ready", **checks},
+    )
 
 
 @app.get("/api/v1/auth/me", tags=["auth"])

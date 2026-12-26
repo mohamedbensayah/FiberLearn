@@ -45,12 +45,30 @@ Browser drafts with out-of-range values are reopened for correction but not calc
 
 The owner is always the verified token subject; the API never accepts an owner from the
 client. Every project query is scoped to it and another account receives 404. The JWT
-check verifies signature (EdDSA), issuer, expiry and subject; audience is not checked.
+check verifies signature (EdDSA), issuer, expiry and subject. Audience is checked only
+when `NEON_AUTH_AUDIENCE` is set; it is unset because the `aud` value of a real
+production token has not been confirmed.
 Share links put the design in the URL fragment: anyone holding the link can read it.
+
+## Limits
+
+Request bodies over 1.1 MB receive `413`. Per account and per minute: 120 reads and
+30 writes on project routes, then `429` with `Retry-After`. Counters are in memory
+(one instance). Unauthenticated requests are not rate limited.
+
+## Account features (Neon Auth settings observed 26 December 2026)
+
+- Email and password sign-up is open; email verification is **off**.
+- No password-reset or verification screen exists in the application.
+- `localhost` is still an allowed origin on the production branch.
+- Google and organisation features are enabled in Neon but not used by the application.
 
 ## API contract
 
-- `GET /api/v1/health`, `GET /api/v1/health/database`, `GET /api/v1/auth/me`
+- `GET /api/v1/health`: liveness only (Render health check, so a database outage does
+  not cause a restart loop)
+- `GET /api/v1/health/ready`: database reachable, migrations applied, auth configured
+- `GET /api/v1/health/database`, `GET /api/v1/auth/me`
 - `/api/v1/projects/*`: see `CLOUD_PROJECTS_API.md`
 
 ## Desktop strategy
