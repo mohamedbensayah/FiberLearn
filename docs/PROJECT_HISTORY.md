@@ -570,3 +570,19 @@ This addendum supersedes the older current-state snapshots above; those entries 
 - The same CI job validates `scripts/backup-postgres.sh` syntax with `bash -n`.
 - PR checks passed; the expanded Python environment reported no known vulnerabilities.
 - This validates dependency metadata and shell syntax only. It does not prove that a real external encrypted backup can be uploaded or restored; S3 destination/credentials and an isolated restore drill remain outstanding.
+
+
+## 26 December 2026 — PR #46 full-history secret scanning
+
+- PR #46 adds the official Gitleaks Action v3 to CI and then invokes the pinned Gitleaks binary explicitly with `gitleaks git --log-opts="--all"` after a full-history checkout.
+- The first attempt at the explicit scan failed because a recursive `find /tmp` entered protected runner temp folders; it did not report any secret. The workflow was corrected to use the action's pinned binary path.
+- Successful PR/main scan results: main run `51980790476` passed all six jobs; Gitleaks 8.24.3 scanned **221 commits** across fetched refs and reported `no leaks found`.
+- This does not replace reviewing the GitHub Security/Dependabot alert inventory, credential revocation/rotation for any future alert, or independent penetration testing.
+
+## Current repository snapshot after PR #46
+
+- Current main head: `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46, CI/security only). Application source baseline remains PR #42 commit `59a69d4`.
+- Main CI run `51980790476` passed all six jobs, including expanded Python dependency audit and full-ref Gitleaks.
+- Latest Render live deployment remains `dep-dcnv50h5efls73e7l4b0` for `fb089f3` (PR #45 CI-only); PR #46 changes workflows only. GET smoke run `51979302712` verified both health endpoints with database `ok` and auth `configured`.
+- The repository currently has 47 branches (46 non-main), and `main` has no branch protection. No branches were deleted; the available connector exposes no delete-ref action, and squash-merged branches require individual review before cleanup.
+- Production status remains **NOT READY FOR PRODUCTION** for the acceptance gaps in `FINAL_ACCEPTANCE_REPORT.md`.

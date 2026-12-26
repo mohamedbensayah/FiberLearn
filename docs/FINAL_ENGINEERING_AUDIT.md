@@ -2,7 +2,7 @@
 
 **Audit date:** 26 December 2026  
 **Application-code baseline:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42)  
-**Current main head:** `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only)  
+**Current main head:** `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46, CI/security-only)  
 **Repository:** `mohamedbensayah/FiberLearn`  
 **Product scope:** educational web application and preview desktop packages.
 
@@ -19,7 +19,7 @@ The audit does not assert that every possible code path, production user journey
 ## 1. Verified release and CI evidence
 
 At the current main commit:
-- GitHub Actions main CI run `51975995996` passed all five jobs: web build, API tests on Python 3.12 and 3.14, Docker build, and Python dependency audit.
+- Main CI run `51980790476` passed all six jobs: web build, API tests on Python 3.12 and 3.14, Docker build, Python dependency audit and full-ref Gitleaks scan.
 - Web CI reported **95 tests passed** across seven test files.
 - API CI reported **100 tests passed** on Python 3.12 and **100 tests passed** on Python 3.14. Both jobs used an ephemeral PostgreSQL 18 service and exercised guarded database integration tests against the dedicated loopback `fiberlearn_test` database.
 - API lint reported all checks passed.
@@ -68,7 +68,7 @@ Limitations:
 - Dedicated SMTP and real mailbox delivery/recovery have not been independently accepted.
 - No independent penetration test or production load test was performed.
 - The repository's `main` branch was observed without branch protection. Configure required pull requests/reviews/status checks before production use.
-- A complete Gitleaks scan of the full Git history and a connected GitHub secret-scanning/Dependabot alert review remain unverified.
+- Gitleaks 8.24.3 is enforced in CI with full checkout history and `--log-opts=--all`; the latest main scan covered 221 commits and reported no leaks. The connected GitHub secret-scanning/Dependabot alert inventory remains unverified.
 
 ## 4. Database recovery and backup
 
@@ -78,7 +78,7 @@ The repository also contains an encrypted external backup workflow and script us
 
 ## 5. Deployment and desktop distribution
 
-- Render web service is configured for Docker deploys from `main`, using `/api/v1/health` as a liveness path. Current main head `aa80ad7` is `live` as deployment `dep-dcnutr0m7kps738parkg`; it is documentation-only over application baseline `59a69d4`.
+- Render web service is configured for Docker deploys from `main`, using `/api/v1/health` as a liveness path. Latest deployment `dep-dcnv50h5efls73e7l4b0` is `live` for `fb089f3` (CI-only); current main head `03705f3` changes CI workflows only, over the same application baseline `59a69d4`.
 - GET-only production smoke run `51976859190` returned HTTP 200 for `/api/v1/health` and `/api/v1/health/ready`; readiness reported database `ok` and auth `configured`. This does not prove sign-up, real-user project CRUD, email delivery, or backup recovery.
 - CI builds Linux `.deb` and AppImage packages, and Windows NSIS `.exe` and MSI packages. These are unsigned CI artifacts. macOS builds, signing/notarisation, native secure credential storage, local API sidecar lifecycle, auto-update and complete install/upgrade/uninstall acceptance are not verified.
 
@@ -116,14 +116,23 @@ This is a source-level engineering audit plus CI/deployment evidence, not an exh
 
 ## Current verification addendum — PR #42
 
-The current application-code baseline is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; current main head at the recorded snapshot is `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). PR #45 further widens Python dependency auditing to development/build requirements and checks backup shell syntax. PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
+The current application-code baseline is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; current main head is `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46, CI/security-only). PR #45 widens Python dependency auditing to development/build requirements and checks backup shell syntax. PR #46 adds full-ref Gitleaks history scanning. PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
 
 
 ## Current deployment evidence — 26 December 2026
 
-Render deployment `dep-dcnutr0m7kps738parkg` is live for current main head `aa80ad7` (documentation-only over application baseline `59a69d4`). GET-only smoke run `51976859190` returned HTTP 200 for both liveness and readiness; readiness reported database `ok` and auth `configured`. This is an availability/readiness probe, not end-to-end account acceptance.
+Render deployment `dep-dcnv50h5efls73e7l4b0` is live for `fb089f3` (PR #45 CI-only); current main head `03705f3` is PR #46 CI/security-only over the same application baseline `59a69d4`. GET-only smoke run `51979302712` returned HTTP 200 for liveness and readiness; readiness reported database `ok` and auth `configured`. This is an availability/readiness probe, not end-to-end account acceptance.
 
 
 ## Current main-head verification — PR #43
 
 Documentation synchronization PR #43 produced main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a`. Main CI run `51977235820` passed all five jobs. Render deployed this head as `dep-dcnutr0m7kps738parkg`, status `live`. Since PR #43 changed documentation only, the application-code baseline remains PR #42 commit `59a69d4`; the existing GET-only readiness evidence from run `51976859190` remains tied to that application baseline.
+
+
+## Security scan and repository hygiene — PR #45/#46
+
+- Python dependency audit now installs and audits project runtime dependencies, optional development dependencies and PEP 517 build-system requirements; main CI run `51980790476` passed.
+- The backup script is syntax-checked with `bash -n`; this is not an external backup/restore drill.
+- Gitleaks Action v3 plus an explicit `gitleaks git --log-opts=--all` step scans the full fetched Git history and refs. Main run `51980790476` scanned 221 commits and found no leaks.
+- Main branch protection is still disabled. The repository has 47 branch refs, including 46 non-main branches. No branch was deleted because the available GitHub connector does not expose branch deletion and many refs are diverged by squash-merge history; review individually before manual cleanup.
+- The GitHub Security/Dependabot alert inventory remains outside the connected integration and must be reviewed in the repository Security tab.

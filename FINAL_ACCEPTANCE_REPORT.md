@@ -3,16 +3,17 @@
 **Assessment date:** 26 December 2026  
 **Repository:** https://github.com/mohamedbensayah/FiberLearn  
 **Current application-code baseline:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42)  
-**Current main head after PR #43:** `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (documentation-only)  
+**Current main head after PR #46:** `03705f35d4564f02bd597b14fa79f848e550edc2` (CI/security workflow only)  
+**Latest verified application code baseline:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42; unchanged by PRs #45–#46)  
 **Previous detailed acceptance baseline:** `c1f42ad42c60f236042346c54d94413e7327f9de`  
 **Production URL:** https://fiberlearn-y6m4.onrender.com  
 **Overall decision:** **NOT READY FOR PRODUCTION**
 
 ## 1. Executive decision
 
-The current application-code baseline is `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42); PR #43 adds documentation-only synchronization, producing main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a`. PR #42 closes a PON validation-parity gap: the browser validator rejects splitter cycles or disconnected nodes not reachable from the single OLT. Main application CI run `51975995996` passed all five jobs: 95 web tests, 100 API tests on Python 3.12, 100 on Python 3.14, lint, Docker build, npm audit, and `pip-audit --strict`; the Python audit reported `No known vulnerabilities found`.
+Application code remains at PR #42 baseline `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; PRs #45 and #46 changed CI/security workflows only. PR #42 closes the browser/API PON graph-parity gap. PR #45 expands Python dependency auditing to runtime, development and build dependencies and validates backup-script syntax. PR #46 adds Gitleaks PR scanning and an explicit all-ref/full-history scan. Main CI run `51980790476` passed all six jobs: 95 web tests, 100 API tests on Python 3.12 and 100 on Python 3.14, Docker, npm audit, pip-audit and Gitleaks. The Python audit reported no known vulnerabilities; Gitleaks scanned 221 commits and reported no leaks.
 
-However, production readiness is **not accepted**. Remaining material gates are external encrypted-backup/restore, real mailbox/password authentication with two independent accounts, clean OS install/launch/uninstall, full accessibility/E2E, complete secret/history scanning, independent security/load testing, expert optical review, and branch protection. The new Python dependency audit passed; it does not replace these controls.
+However, production readiness is **not accepted**. Remaining material gates are external encrypted-backup/restore, real mailbox/password authentication with two independent accounts, clean OS install/launch/uninstall, full accessibility/E2E, independent penetration/load testing, expert optical review, GitHub security-alert inventory, branch protection and careful stale-branch cleanup. Full-ref/history Gitleaks scanning and Python dependency audits now pass in CI; they do not replace these other controls.
 
 This report deliberately distinguishes package-build evidence from installation evidence, Neon snapshot restoration from an external encrypted backup, and source-level review from executed acceptance tests. No production records were changed, no production migration was run, and no production restore was attempted.
 
@@ -20,10 +21,10 @@ This report deliberately distinguishes package-build evidence from installation 
 
 | Acceptance area | Status | Evidence / boundary |
 | --- | --- | --- |
-| Latest `main`, PR state and CI | **PASS** | Main head `aa80ad7` (PR #43, documentation-only); application baseline `59a69d4` (PR #42). Main CI #51977235820 passed all five jobs; no open PRs at this check. |
-| API test count discrepancy | **PASS** | Historical counts progressed from 92 to 98 to 99; current application run #51975995996 has 100 API tests on Python 3.12 and 100 on Python 3.14. |
-| Render latest commit deployment | **PASS** | Main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a` is live as deployment `dep-dcnutr0m7kps738parkg`; this is documentation-only over application baseline `59a69d4`. |
-| Direct `/api/v1/health/ready` HTTP check | **PASS — current commit** | GitHub-hosted GET-only smoke run [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) targeted commit `59a69d4`: `/api/v1/health` and `/api/v1/health/ready` both returned HTTP 200; readiness reported database `ok`, auth `configured`. |
+| Latest `main`, PR state and CI | **PASS** | Main head `03705f3` (PR #46, CI/security-only); application code baseline `59a69d4` (PR #42). Main CI #51980790476 passed all six jobs; no open PRs at this check. |
+| API test count progression | **PASS** | Historical suite grew from 92 to 98 to 99 to 100; main run #51980790476 passes the current 100 API tests on Python 3.12 and 100 on Python 3.14. |
+| Render latest deployment | **PASS — application baseline** | Render deployment `dep-dcnv50h5efls73e7l4b0` is `live` for commit `fb089f3` (PR #45 CI-only). PR #46 changes only CI workflows, so the deployed application code is unchanged from the verified baseline. |
+| Direct `/api/v1/health/ready` HTTP check | **PASS — deployed baseline** | GET-only smoke run [#51979302712](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51979302712) identified application baseline `59a69d4` and main head `fb089f3`: both liveness and readiness returned HTTP 200; database `ok`, auth `configured`. PR #46 changed CI only. |
 | Isolated Neon snapshot/restore | **PASS** | Synthetic three-row dataset restored to a separate branch with matching row count and MD5. |
 | Encrypted external S3 backup and restore | **BLOCKED** | `pg_dump`, `age`, `rclone` and an accessible S3 target/credentials were not available here. |
 | Production two-account sign-in/password-reset/email journey | **NOT TESTED** | No production accounts were created and no email was sent. Production email provider is shared and not configured as a dedicated provider. |
@@ -33,10 +34,12 @@ This report deliberately distinguishes package-build evidence from installation 
 | PON/API topology validation | **PASS — shared regression coverage** | PR #36 rejects direct OLT-to-ONT paths; PR #42 rejects detached/unreachable splitter cycles in both browser and API shared fixtures. Current API suite: 100 tests per Python version. |
 | Independent mathematical reference calculations | **PASS — SELECTED CASES** | Hand-computed PON, splitter and optics examples agree with documented equations; not a full standards or instrument validation. |
 | npm dependency audit | **PASS** | Latest CI `npm audit --audit-level=moderate`: zero vulnerabilities. |
-| Python dependency vulnerability audit | **PASS — runtime, development and build scope** | PR #45 expands `pip-audit --strict` to declared runtime dependencies, optional `dev` dependencies and PEP 517 build requirements; the audit reports `No known vulnerabilities found`. A full Git-history secret scan remains separate. |
-| Secret-pattern search | **PASS — LIMITED SEARCH ONLY** | Targeted GitHub code searches returned no matches for common token/private-key patterns; this is not a full secret-scanning service result. |
-| GitHub secret-scanning / Dependabot alert inventory | **BLOCKED** | The connected GitHub integration did not expose the alert inventory. A complete Gitleaks/history scan remains outstanding. |
+| Python dependency vulnerability audit | **PASS — runtime, development and build scope** | `pip-audit --strict` covers declared runtime, optional `dev`, and build-system requirements; main run #51980790476 passed. It does not replace an immutable lockfile or full source review. |
+| Secret-pattern search | **PASS — limited source search** | Prior targeted pattern searches found no matching high-risk tokens; this remains secondary evidence to the full Gitleaks result below. |
+| Gitleaks full-ref/history scan | **PASS** | Main CI #51980790476 ran Gitleaks 8.24.3 after a full-history checkout; explicit `--log-opts=--all` scanned 221 commits across fetched refs and reported `no leaks found`. |
+| GitHub secret-scanning / Dependabot alert inventory | **BLOCKED** | The connected GitHub integration does not expose the Security/Dependabot alert inventory; review it in GitHub's Security tab. |
 | Main branch protection | **NOT CONFIGURED** | The repository's `main` branch was observed with `protected=false`; require PR reviews and successful checks before production use. |
+| Stale branch cleanup | **NOT COMPLETED** | The repository has 47 branch refs (46 non-main). Many refs reflect squash-merged PR work and are not ancestry-identical to `main`; this connector exposes no branch-delete operation. No branches were deleted without per-branch patch verification. |
 | Accessibility and automated E2E | **NOT TESTED** | CI runs Vitest unit tests/build; no browser E2E or automated axe/keyboard/screen-reader acceptance job exists. |
 | Independent penetration/load/field-instrument tests | **NOT TESTED** | No penetration test, load test, calibrated OTDR/power-meter or field measurements were performed. |
 
@@ -44,11 +47,11 @@ This report deliberately distinguishes package-build evidence from installation 
 
 ### Current repository state
 
-- Current main head: `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only); current application-code baseline: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42).
-- No open pull requests were reported after PR #43 merged.
-- PRs #28 through #43 are merged at the recorded main snapshot. PR #36 rejects direct OLT-to-ONT links; PR #42 rejects disconnected/unreachable splitter cycles and adds Python dependency auditing; PR #43 reconciles release documentation. PR #45 adds development/build dependency coverage and backup-script syntax validation to CI.
-- Application-code CI: [#51975995996](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51975995996). Final main-head CI after PR #43: [#51977235820](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51977235820).
-- Both runs passed all five jobs: `web-build`, `api-tests (3.12)`, `api-tests (3.14)`, `container-build`, and `api-security-audit`.
+- Current main head: `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46, CI/security-only); current application baseline: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42).
+- No open pull requests were reported after PR #46 merged.
+- PRs #28 through #46 are merged. PR #42 fixes PON graph parity; PR #45 broadens Python dependency auditing and backup-script syntax validation; PR #46 adds Gitleaks full-ref/history scanning.
+- Main CI run [#51980790476](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51980790476) passed all six jobs: web, API Python 3.12/3.14, Docker, Python dependency audit and Gitleaks.
+- Application verification remains 95 web tests and 100 API tests on each supported Python version. `npm audit` reported zero vulnerabilities; `pip-audit` found no known vulnerabilities; Gitleaks scanned 221 commits across refs and found no leaks.
 
 ### API test-count progression: 92 → 98 → 99 → 100
 
@@ -63,7 +66,7 @@ The discrepancy is explained by actual GitHub Actions job logs, not by an estima
 | [#51968159522](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51968159522) | **99 passed** | **99 passed** | After PR #36 added the direct OLT-to-ONT invalid case. |
 | [#51975995996](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51975995996) | **100 passed** | **100 passed** | After PR #42 added the disconnected/unreachable PON graph regression. |
 
-The earlier counts were valid runs of smaller test suites, not failures. The count rose to 98 with shared PON contract fixtures, 99 after the direct OLT-to-ONT regression, and 100 after the detached/unreachable PON graph regression in PR #42. Latest post-PR-42 main CI reports **95 Vitest tests passed across seven test files**, **100 API tests passed** on each of Python 3.12 and 3.14, and successful lint/Docker jobs. npm audit passed, and the new `pip-audit --strict` job reported no known vulnerabilities.
+The earlier counts were valid runs of smaller test suites, not failures. The count rose to 98 with shared PON contract fixtures, 99 after the direct OLT-to-ONT regression, and 100 after the detached/unreachable PON graph regression in PR #42. Current application CI reports **95 Vitest tests passed across seven test files** and **100 API tests passed** on each of Python 3.12 and 3.14. Main run #51980790476 passed all six jobs including expanded pip-audit and full-ref Gitleaks; npm audit reported zero vulnerabilities, pip-audit no known vulnerabilities, and Gitleaks found no leaks across 221 commits.
 
 ### PR #36 — acceptance finding and correction
 
@@ -81,7 +84,7 @@ Render service configuration was inspected:
 - Branch: `main`; auto-deploy waits for checks to pass.
 - Runtime: Docker, Frankfurt region, one instance, free plan.
 - Configured Render health-check path: `/api/v1/health` (liveness).
-- Historical deployments above were superseded. Current main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a` is live as deployment `dep-dcnutr0m7kps738parkg`; it is a documentation-only commit over application-code baseline `59a69d4`.
+- Current main head `03705f35d4564f02bd597b14fa79f848e550edc2` is CI/security-only (PR #46). The latest Render deployment remains `dep-dcnv50h5efls73e7l4b0`, `live` for commit `fb089f3` (PR #45 CI-only); the deployed application files are unchanged by PR #46.
 
 **Direct readiness result: PASS.**
 
@@ -92,7 +95,7 @@ The container used for source inspection could not resolve the Render hostname, 
 
 The probe asserted both HTTP status codes and JSON fields; the GitHub Actions job completed **success**. No authorization, account action, database write or migration was involved. The probe workflow was temporary and remains on its acceptance branch; it was not merged into the product workflows.
 
-That earlier probe was performed against the then-current application baseline. The latest GET-only probe [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) explicitly identified application commit `59a69d4` and passed both endpoints. The subsequent PR #43 documentation-only main deployment retains the same application code; latest Render state is `aa80ad7` via `dep-dcnutr0m7kps738parkg` (`live`). Render's configured health-check path remains `/api/v1/health`.
+The latest GET-only probe [#51979302712](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51979302712) explicitly identified application baseline `59a69d4` and main head `fb089f3`; both endpoints returned HTTP 200 with database `ok` and auth `configured`. PR #46 changes only CI workflow code, so the live application remains the same. Latest Render deployment is `dep-dcnv50h5efls73e7l4b0` (`live`). Render's configured liveness path remains `/api/v1/health`.
 
 ## 5. Backup and restore acceptance
 
@@ -229,14 +232,14 @@ Verified in source and CI:
 
 Not verified:
 - Independent penetration test, external load test, real multi-user production authorization acceptance, unauthenticated auth-endpoint rate-limit policy, and distributed rate limiting.
-- The connected GitHub tool could not provide Dependabot/secret-scanning alert inventories. Targeted code-search queries for common patterns (private-key headers, GitHub token prefixes, AWS access-key prefix, PostgreSQL URL pattern, and selected secret names) returned no matches. That limited search is **not** a complete secret scan.
+- Targeted code searches for common secret patterns returned no matches (limited evidence only). The subsequent Gitleaks 8.24.3 full-ref/history scan is stronger: main CI #51980790476 scanned 221 commits with `--log-opts=--all` and reported no leaks.
 - `.gitignore` excludes `.env` and `.env.*` while allowing `.env.example`; source includes a security policy. Render environment-variable names were visible (`DATABASE_URL`, `FIBERLEARN_ENV`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`), but secret values were not retrieved or displayed.
-- No CodeQL/Gitleaks/Trivy scan or independent review of the complete repository history was run.
+- No CodeQL or Trivy scan was run. Gitleaks full-ref/history scanning is now enforced in CI; the connected GitHub tool still cannot expose the Security/Dependabot alert inventory.
 
 ### Dependency review
 
 - Latest npm audit in CI: **zero reported vulnerabilities** at moderate-or-higher threshold.
-- Python dependency vulnerability audit: **PASS — declared runtime, development and build dependencies**. PR #45 expands the `pip-audit --strict` environment to all three declared groups. This still does not create a fully locked/reproducible requirements set; Python version ranges remain in use.
+- Python dependency vulnerability audit: **PASS — declared runtime, development and build dependencies**. PR #45 expands `pip-audit --strict` to all three groups; main CI #51980790476 passed. This does not create a fully locked/reproducible requirements set; Python version ranges remain in use.
 
 ## 10. Production safety boundary
 
@@ -253,7 +256,7 @@ The following were deliberately not done:
 1. Run the exact `GET /api/v1/health/ready` probe from a network that can resolve the Render hostname; capture timestamp, HTTP status and response body. Also exercise `/api/v1/health`.
 2. Configure a dedicated SMTP provider and execute sign-up, sign-in, session restoration, sign-out, OTP recovery and password-reset revocation using two controlled test mailboxes and two isolated test accounts. Verify cross-account project access is denied.
 3. Configure the external S3-compatible backup secrets/variables, run the scheduled/manual encrypted backup, verify the object and perform an isolated external `pg_restore` with row-count/hash checks.
-4. Run a complete secret/history scan (e.g. Gitleaks) and review GitHub Dependabot/secret-scanning alerts. Python runtime, development and build dependencies are now audited in CI; the full Git-history secret scan remains separate.
+4. Review GitHub Dependabot/secret-scanning alert inventory in the Security tab; Gitleaks full-ref/history scanning is now enforced in CI and passed across 221 commits. Keep rotating any credentials if GitHub alerts reveal historical exposures.
 5. Add and pass browser E2E tests for the main learner, designer, cloud-project and auth paths; run keyboard, focus, contrast, screen-reader and RTL accessibility acceptance.
 6. Perform clean OS acceptance for Debian and AppImage on a supported Linux desktop, and NSIS/MSI on clean Windows VMs: install, launch, sign-in path where configured, upgrade, uninstall and residual-file review. Sign packages or explicitly document unsigned distribution.
 7. Perform independent domain-expert review of representative optical budgets against vendor/standard reference cases, and validate any measurement workflow before claiming field accuracy.
@@ -278,10 +281,21 @@ The current main build and deployment are green, and selected engineering/snapsh
 - This update does not close real two-account/email acceptance, external encrypted backup/restore, clean desktop OS acceptance, E2E/accessibility, full Gitleaks/history review, independent penetration/load testing, expert optical review, or branch-protection gates.
 
 
-## 14. Current repository and deployment snapshot — PR #43 (26 December 2026)
+## 14. Current repository and deployment snapshot — PR #43 (historical, 26 December 2026)
 
 - Current main head: `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). Application-code baseline remains `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42).
 - Main-head CI run [#51977235820](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51977235820) passed all five jobs.
 - Current Render deployment: `dep-dcnutr0m7kps738parkg`, status `live`, for main head `aa80ad7`. The deployment contains the same application code as baseline `59a69d4` because PR #43 changed documentation only.
 - GET-only health/readiness smoke run [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) had already verified the application baseline `59a69d4`: both endpoints returned HTTP 200; readiness reported database `ok` and auth `configured`.
 - This updated snapshot does not change the production decision: **NOT READY FOR PRODUCTION** until all material acceptance gates above are completed.
+
+
+## 15. Current security and repository snapshot — PRs #45–#46 (26 December 2026)
+
+- Current main head: `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46; CI/security workflow only). Application baseline remains `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42).
+- Main CI [#51980790476](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51980790476) passed all six jobs: `web-build`, API Python 3.12, API Python 3.14, Docker, `api-security-audit`, and `secret-scan`.
+- The application suite remains 95 web tests and 100 API tests per Python version. npm audit reported zero vulnerabilities. The expanded `pip-audit --strict` covers declared runtime, optional development and build-system requirements and reported no known vulnerabilities.
+- Gitleaks 8.24.3 used full checkout history and `--log-opts=--all`; it scanned **221 commits across fetched refs** on main CI and reported **no leaks found**. This is not a substitute for reviewing GitHub's Security/Dependabot alerts or rotating credentials reported there.
+- Main current branch protection remains disabled. The repository currently has **47 branches** (46 non-main). Branch comparison shows extensive divergence from squash-merged histories; no refs were deleted because the connected GitHub actions expose no branch-deletion operation and deleting unreviewed branches could discard unique work. The incomplete `feature/pon-topology` branch remains unmerged.
+- Latest Render deployment is `dep-dcnv50h5efls73e7l4b0`, `live` for `fb089f3` (PR #45 CI-only); PR #46 changed CI only, leaving application files unchanged. GET-only smoke run [#51979302712](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51979302712) verified this deployed application baseline: both health endpoints returned HTTP 200, database `ok`, auth `configured`.
+- Production decision remains **NOT READY FOR PRODUCTION** because the external encrypted backup/restore, live two-account email/auth, clean desktop lifecycle, E2E/accessibility, independent penetration/load, optical expert review, GitHub alert review, branch protection and stale-branch cleanup gates are not complete.
