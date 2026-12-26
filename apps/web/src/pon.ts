@@ -91,6 +91,9 @@ export function validatePonDesign(value: unknown): PonIssue[] {
     if (link.segment === 'feeder' && from.kind !== 'olt') issues.push({ field: `links.${i}.segment`, message: 'Feeder links must start at the OLT.' });
     if (link.segment === 'distribution' && from.kind !== 'splitter') issues.push({ field: `links.${i}.segment`, message: 'Distribution links must start at a splitter.' });
     if (link.segment === 'drop' && to.kind !== 'ont') issues.push({ field: `links.${i}.segment`, message: 'Drop links must terminate at an ONT.' });
+    if (to.kind === 'ont' && link.segment !== 'drop') issues.push({ field: `links.${i}.segment`, message: 'Every ONT must be reached through a drop segment.' });
+    if (to.kind === 'splitter' && link.segment === 'drop') issues.push({ field: `links.${i}.segment`, message: 'Drop segments cannot feed another splitter.' });
+    if (from.kind === 'olt' && to.kind === 'ont') issues.push({ field: `links.${i}`, message: 'PON ONTs must be reached through at least one passive splitter.' });
     const numeric = [
       ['lengthKm', link.lengthKm, 0, 500], ['attenuationDbKm', link.attenuationDbKm, 0, 10],
       ['connectorCount', link.connectorCount, 0, 500], ['connectorLossDb', link.connectorLossDb, 0, 20],
