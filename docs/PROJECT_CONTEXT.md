@@ -544,3 +544,8 @@ PR in progress: `feat/pon-cloud-projects`. The existing owner-scoped cloud proje
 ## 26 December 2026 — PR #22 merged: PON cloud projects
 
 PR #22 (`feat: persist branched PON designs in cloud projects`) is merged to `main` as `7d2a01a41ee5e0974f951a85649e93b9753190e5`. The PR head passed all five checks: web build, API tests/lint on Python 3.12, API tests/lint on Python 3.14, container build, and Linux Tauri shell build. The PR adds the `fiberlearn-branched-pon` schema-v1 document contract and a dedicated cloud panel for PON save/update, load, revision history/open-old-revision, and delete, reusing the authenticated owner-scoped project API. Production Render deployment for this commit is pending at the time of this snapshot; verify the deploy before claiming the PON cloud workflow is live.
+
+
+## 26 December 2026 — Linux desktop package
+
+PR #24 merged as `ea1a41449558663a01ef454a45f0822bbf91254d`. All five CI checks passed, including Tauri Linux Debian bundling and artifact upload. Workflow run `51952210163` produced `FiberLearn_0.1.0_amd64.deb` (3,201,148 bytes; package `fiber-learn`, version `0.1.0`, architecture `amd64`; SHA-256 `8f1903f6f0998f3d98c88b1c529d5da9878a5880a2aca837a43be32c6e854f79`). Package metadata and archive contents were inspected with `dpkg-deb --info` and `--contents`. This confirms a valid Debian package artifact, not a clean-machine install/runtime test or signed release. GitHub Actions artifact expires 25 January 2027. Linux package depends on `libwebkit2gtk-4.1-0` and `libgtk-3-0`.
