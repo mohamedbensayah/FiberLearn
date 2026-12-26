@@ -18,6 +18,7 @@ This release is intended for learning, demonstrations and preliminary engineerin
 - Interactive optics lab for refraction, total internal reflection, numerical aperture, waveguide parameters and chromatic broadening.
 - Linear optical-network designer with local save, JSON import/export and share links.
 - Cloud project storage for signed-in accounts, including project revisions and restore controls.
+- Email one-time-code password recovery through Neon Auth.
 - Educational fault scenarios and illustrative OTDR views using **synthetic data**.
 - Project summaries with JSON, CSV and browser print/save-to-PDF output.
 

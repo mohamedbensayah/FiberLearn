@@ -29,4 +29,4 @@ A manual Neon snapshot-to-branch restore drill completed successfully with match
 
 Branched PON topology modelling, a validated field-grade OTDR workflow, synchronised learning progress, dedicated PDF report design, Tauri desktop installers, a fully audited accessibility/security posture, and an externally scheduled backup system are not part of this release.
 
-The signed-in production journey with two independent accounts remains an acceptance item. Cloud storage should be treated as early access until that test is completed.
+The sign-in, registration and two-account production journey remains an acceptance item. Password recovery is provided through Neon Auth email one-time codes; production email delivery still needs a dedicated SMTP provider and a real mailbox test. Cloud storage should be treated as early access until that acceptance test is completed.

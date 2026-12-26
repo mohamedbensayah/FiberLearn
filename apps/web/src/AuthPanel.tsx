@@ -3,7 +3,7 @@ import { authClient } from './auth';
 import { authFailureKind } from './cloudErrors';
 
 type Language = 'en' | 'fr' | 'ar';
-type Mode = 'signin' | 'signup';
+type Mode = 'signin' | 'signup' | 'forgot' | 'reset';
 
 const labels = {
   en: {
@@ -18,6 +18,16 @@ const labels = {
     welcome: 'Welcome',
     switchSignin: 'Already have an account? Sign in',
     switchSignup: 'New to FiberLearn? Create an account',
+    forgot: 'Forgot password?',
+    forgotInstruction: 'Enter your account email address to request a password-reset code.',
+    sendResetCode: 'Send reset code',
+    resetInstruction: 'Enter the code sent to your email and choose a new password.',
+    otp: 'Email code',
+    newPassword: 'New password',
+    resetPassword: 'Reset password',
+    resetCodeSent: 'If an account exists for this address, a reset code has been sent.',
+    passwordReset: 'Password updated. Sign in with your new password.',
+    backToSignin: 'Back to sign in',
     loading: 'Checking session...',
     working: 'Please wait...',
     failed: 'Authentication failed. Please try again.',
@@ -36,6 +46,16 @@ const labels = {
     welcome: 'Bienvenue',
     switchSignin: 'Déjà inscrit ? Connectez-vous',
     switchSignup: 'Nouveau sur FiberLearn ? Créez un compte',
+    forgot: 'Mot de passe oublié ?',
+    forgotInstruction: 'Saisissez l’adresse e-mail de votre compte pour demander un code de réinitialisation.',
+    sendResetCode: 'Envoyer le code',
+    resetInstruction: 'Saisissez le code reçu par e-mail et choisissez un nouveau mot de passe.',
+    otp: 'Code reçu par e-mail',
+    newPassword: 'Nouveau mot de passe',
+    resetPassword: 'Réinitialiser le mot de passe',
+    resetCodeSent: 'Si un compte existe pour cette adresse, un code de réinitialisation a été envoyé.',
+    passwordReset: 'Mot de passe modifié. Connectez-vous avec le nouveau mot de passe.',
+    backToSignin: 'Retour à la connexion',
     loading: 'Vérification de la session...',
     working: 'Veuillez patienter...',
     failed: 'Échec de connexion. Réessayez.',
@@ -54,9 +74,19 @@ const labels = {
     welcome: 'مرحباً بك',
     switchSignin: 'لديك حساب بالفعل؟ سجّل الدخول',
     switchSignup: 'جديد في FiberLearn؟ أنشئ حساباً',
+    forgot: 'هل نسيت كلمة المرور؟',
+    forgotInstruction: 'أدخل بريد حسابك لطلب رمز استعادة كلمة المرور.',
+    sendResetCode: 'إرسال رمز الاستعادة',
+    resetInstruction: 'أدخل الرمز الذي وصلك عبر البريد واختر كلمة مرور جديدة.',
+    otp: 'رمز البريد الإلكتروني',
+    newPassword: 'كلمة المرور الجديدة',
+    resetPassword: 'إعادة تعيين كلمة المرور',
+    resetCodeSent: 'إذا كان هناك حساب بهذا العنوان، فقد أُرسل رمز الاستعادة.',
+    passwordReset: 'تم تحديث كلمة المرور. سجّل الدخول بكلمتك الجديدة.',
+    backToSignin: 'العودة إلى تسجيل الدخول',
     loading: 'جارٍ التحقق من الجلسة...',
     working: 'يرجى الانتظار...',
-    failed: 'تعذر تسجيل الدخول. حاول مجدداً.',
+    failed: 'تعذر إكمال العملية. حاول مجدداً.',
     credentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', exists: 'يوجد حساب بهذا البريد الإلكتروني.', busy: 'محاولات كثيرة. انتظر دقيقة ثم حاول مجدداً.',
     signedOut: 'تم تسجيل الخروج.',
   },
@@ -70,15 +100,58 @@ export default function AuthPanel({ language }: { language: Language }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [messageSuccess, setMessageSuccess] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  function changeMode(next: Mode) {
+    setMode(next);
+    setMessage('');
+    setMessageSuccess(false);
+    setOtp('');
+    setNewPassword('');
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setMessage('');
+    setMessageSuccess(false);
 
     try {
+      if (mode === 'forgot') {
+        const { error } = await authClient.forgetPassword.emailOtp({ email });
+        if (error) {
+          setMessage(t.failed);
+        } else {
+          setMode('reset');
+          setMessage(t.resetCodeSent);
+          setMessageSuccess(true);
+        }
+        return;
+      }
+
+      if (mode === 'reset') {
+        const { error } = await authClient.emailOtp.resetPassword({
+          email,
+          otp,
+          password: newPassword,
+        });
+        if (error) {
+          setMessage(t.failed);
+        } else {
+          setPassword('');
+          setOtp('');
+          setNewPassword('');
+          setMode('signin');
+          setMessage(t.passwordReset);
+          setMessageSuccess(true);
+        }
+        return;
+      }
+
       const result =
         mode === 'signup'
           ? await authClient.signUp.email({ name, email, password })
@@ -101,10 +174,16 @@ export default function AuthPanel({ language }: { language: Language }) {
   async function logout() {
     setBusy(true);
     setMessage('');
+    setMessageSuccess(false);
 
     try {
       const result = await authClient.signOut();
-      if (result.error) setMessage(t.failed);
+      if (result.error) {
+        setMessage(t.failed);
+      } else {
+        setMessage(t.signedOut);
+        setMessageSuccess(true);
+      }
     } catch {
       setMessage(t.failed);
     } finally {
@@ -131,22 +210,24 @@ export default function AuthPanel({ language }: { language: Language }) {
           </div>
         ) : (
           <>
-            <div className="auth-tabs">
-              <button
-                type="button"
-                className={mode === 'signin' ? 'selected' : ''}
-                onClick={() => { setMode('signin'); setMessage(''); }}
-              >
-                {t.signin}
-              </button>
-              <button
-                type="button"
-                className={mode === 'signup' ? 'selected' : ''}
-                onClick={() => { setMode('signup'); setMessage(''); }}
-              >
-                {t.signup}
-              </button>
-            </div>
+            {(mode === 'signin' || mode === 'signup') && (
+              <div className="auth-tabs">
+                <button
+                  type="button"
+                  className={mode === 'signin' ? 'selected' : ''}
+                  onClick={() => changeMode('signin')}
+                >
+                  {t.signin}
+                </button>
+                <button
+                  type="button"
+                  className={mode === 'signup' ? 'selected' : ''}
+                  onClick={() => changeMode('signup')}
+                >
+                  {t.signup}
+                </button>
+              </div>
+            )}
 
             <form onSubmit={submit} className="auth-form">
               {mode === 'signup' && (
@@ -161,51 +242,106 @@ export default function AuthPanel({ language }: { language: Language }) {
                 </label>
               )}
 
-              <label>
-                {t.email}
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  autoComplete="email"
-                  required
-                />
-              </label>
+              {mode !== 'reset' ? (
+                <label>
+                  {t.email}
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    autoComplete="email"
+                    required
+                  />
+                </label>
+              ) : (
+                <label>
+                  {t.email}
+                  <input type="email" value={email} disabled />
+                </label>
+              )}
 
-              <label>
-                {t.password}
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  minLength={8}
-                  required
-                />
-              </label>
+              {(mode === 'signin' || mode === 'signup') && (
+                <label>
+                  {t.password}
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                    minLength={8}
+                    required
+                  />
+                </label>
+              )}
 
-              {message && <p className="auth-error" role="alert">{message}</p>}
+              {mode === 'forgot' && <p className="auth-message">{t.forgotInstruction}</p>}
+
+              {mode === 'reset' && (
+                <>
+                  <p className="auth-message">{t.resetInstruction}</p>
+                  <label>
+                    {t.otp}
+                    <input
+                      value={otp}
+                      onChange={(event) => setOtp(event.target.value)}
+                      autoComplete="one-time-code"
+                      inputMode="numeric"
+                      required
+                    />
+                  </label>
+                  <label>
+                    {t.newPassword}
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(event) => setNewPassword(event.target.value)}
+                      autoComplete="new-password"
+                      minLength={8}
+                      required
+                    />
+                  </label>
+                </>
+              )}
+
+              {message && (
+                <p className={messageSuccess ? 'auth-success' : 'auth-error'} role="status">
+                  {message}
+                </p>
+              )}
 
               <button className="auth-submit" type="submit" disabled={busy}>
-                {busy ? t.working : mode === 'signup' ? t.signup : t.submit}
+                {busy
+                  ? t.working
+                  : mode === 'signup'
+                    ? t.signup
+                    : mode === 'forgot'
+                      ? t.sendResetCode
+                      : mode === 'reset'
+                        ? t.resetPassword
+                        : t.submit}
               </button>
             </form>
 
-            <button
-              className="auth-switch"
-              type="button"
-              onClick={() => {
-                setMode(mode === 'signin' ? 'signup' : 'signin');
-                setMessage('');
-              }}
-            >
-              {mode === 'signin' ? t.switchSignup : t.switchSignin}
-            </button>
+            {mode === 'signin' && (
+              <button className="auth-switch" type="button" onClick={() => changeMode('forgot')}>
+                {t.forgot}
+              </button>
+            )}
+            {mode === 'signup' && (
+              <button className="auth-switch" type="button" onClick={() => changeMode('signin')}>
+                {t.switchSignin}
+              </button>
+            )}
+            {(mode === 'forgot' || mode === 'reset') && (
+              <button className="auth-switch" type="button" onClick={() => changeMode('signin')}>
+                {t.backToSignin}
+              </button>
+            )}
           </>
         )}
 
         {message && session?.user && (
-          <p className="auth-error" role="alert">{message}</p>
+          <p className={messageSuccess ? 'auth-success' : 'auth-error'} role="status">{message}</p>
         )}
       </div>
     </section>
