@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { authClient } from './auth';
-import { isDesign, type Design } from './optical';
+import { ApiError, cloudErrorKind, cloudErrorMessages } from './cloudErrors';
+import { hasDesignShape, type Design } from './optical';
 import './cloud-projects.css';
 
 type Language = 'en' | 'fr' | 'ar';
@@ -15,41 +16,35 @@ type ProjectSummary = {
 };
 type ProjectDetails = ProjectSummary & { document: Record<string, unknown> };
 type Revision = { revision: number; created_at: string };
-type Props = { language: Language; design: Design; onLoad: (design: Design) => void };
+type Props = { language: Language; design: Design; canSave: boolean; onLoad: (design: Design) => void };
 
 const labels = {
   en: {
     title: 'CLOUD PROJECTS', subtitle: 'Keep this network design in your FiberLearn account.',
     signIn: 'Sign in above to use cloud projects.', refresh: 'Refresh', save: 'Save to cloud',
     saveChanges: 'Save changes to', history: 'History', restore: 'Restore', restored: 'Old revision opened. Press save to make it the latest.', remove: 'Delete', confirmDelete: 'Delete this cloud project permanently?', deleted: 'Project deleted.', saveNew: 'Save as new', load: 'Load', empty: 'No cloud projects yet.',
-    saved: 'Project saved to your account.', loaded: 'Cloud project loaded.',
-    failed: 'Cloud storage is unavailable. Please try again.', name: 'Project', revision: 'Revision',
-    conflict: 'This project changed elsewhere. Refresh the list and load the latest version before saving.',
+    saved: 'Project saved to your account.', loaded: 'Cloud project loaded.', name: 'Project', revision: 'Revision',
     invalid: 'This project does not contain a FiberLearn network design.',
   },
   fr: {
     title: 'PROJETS CLOUD', subtitle: 'Conservez cette conception réseau dans votre compte FiberLearn.',
     signIn: 'Connectez-vous ci-dessus pour utiliser les projets cloud.', refresh: 'Actualiser', save: 'Enregistrer dans le cloud',
     saveChanges: 'Enregistrer les modifications dans', history: 'Historique', restore: 'Restaurer', restored: 'Ancienne révision ouverte. Enregistrez pour en faire la dernière.', remove: 'Supprimer', confirmDelete: 'Supprimer définitivement ce projet cloud ?', deleted: 'Projet supprimé.', saveNew: 'Enregistrer comme nouveau', load: 'Charger',
-    empty: 'Aucun projet cloud pour le moment.', saved: 'Projet enregistré dans votre compte.', loaded: 'Projet cloud chargé.',
-    failed: 'Stockage cloud indisponible. Réessayez.', name: 'Projet', revision: 'Révision',
-    conflict: 'Ce projet a changé ailleurs. Actualisez la liste et chargez la dernière version avant l’enregistrement.',
+    empty: 'Aucun projet cloud pour le moment.', saved: 'Projet enregistré dans votre compte.', loaded: 'Projet cloud chargé.', name: 'Projet', revision: 'Révision',
     invalid: 'Ce projet ne contient pas de conception réseau FiberLearn.',
   },
   ar: {
     title: 'المشاريع السحابية', subtitle: 'احتفظ بتصميم الشبكة في حسابك على FiberLearn.',
     signIn: 'سجّل الدخول من الأعلى لاستخدام المشاريع السحابية.', refresh: 'تحديث', save: 'حفظ في السحابة',
     saveChanges: 'حفظ التعديلات في', history: 'السجل', restore: 'استرجاع', restored: 'فُتحت نسخة قديمة. اضغط حفظ لجعلها الأحدث.', remove: 'حذف', confirmDelete: 'هل تريد حذف هذا المشروع السحابي نهائياً؟', deleted: 'تم حذف المشروع.', saveNew: 'حفظ كمشروع جديد', load: 'تحميل',
-    empty: 'لا توجد مشاريع سحابية بعد.', saved: 'تم حفظ المشروع في حسابك.', loaded: 'تم تحميل المشروع السحابي.',
-    failed: 'التخزين السحابي غير متاح. حاول مجدداً.', name: 'المشروع', revision: 'المراجعة',
-    conflict: 'تغير المشروع في مكان آخر. حدّث القائمة وحمّل آخر نسخة قبل الحفظ.',
+    empty: 'لا توجد مشاريع سحابية بعد.', saved: 'تم حفظ المشروع في حسابك.', loaded: 'تم تحميل المشروع السحابي.', name: 'المشروع', revision: 'المراجعة',
     invalid: 'هذا المشروع لا يحتوي على تصميم شبكة متوافق مع FiberLearn.',
   },
 };
 
 async function accessToken(): Promise<string> {
   const { data, error } = await authClient.token();
-  if (error || !data?.token) throw new Error('Authentication token unavailable');
+  if (error || !data?.token) throw new ApiError(401);
   return data.token;
 }
 
@@ -64,14 +59,15 @@ async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   if (!response.ok) {
     const payload = await response.json().catch(() => null) as { detail?: unknown } | null;
-    const detail = typeof payload?.detail === 'string' ? payload.detail : '';
-    throw new Error(detail || `HTTP ${response.status}`);
+    const detail = payload?.detail as { current_revision?: unknown } | undefined;
+    const revision = typeof detail?.current_revision === 'number' ? detail.current_revision : undefined;
+    throw new ApiError(response.status, revision);
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
 
-export default function CloudProjectsPanel({ language, design, onLoad }: Props) {
+export default function CloudProjectsPanel({ language, design, canSave, onLoad }: Props) {
   const t = labels[language];
   const { data: session, isPending } = authClient.useSession();
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
@@ -83,21 +79,27 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
 
+  function showFailure(reason: unknown) {
+    const kind = cloudErrorKind(reason);
+    const revision = reason instanceof ApiError && kind === 'conflict' ? ` (${t.revision} ${reason.currentRevision})` : '';
+    setError(true);
+    setMessage(cloudErrorMessages[language][kind] + revision);
+  }
+
   async function refreshProjects() {
     setBusy(true);
     setMessage('');
     setError(false);
     try {
-      const response = await apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=50');
+      const response = await apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=100');
       setProjects(response.items);
       setHistory(null);
       if (selectedId && !response.items.some((project) => project.id === selectedId)) {
         setSelectedId('');
         setSelectedRevision(0);
       }
-    } catch {
-      setError(true);
-      setMessage(t.failed);
+    } catch (reason) {
+      showFailure(reason);
     } finally {
       setBusy(false);
     }
@@ -113,12 +115,12 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
       return () => { active = false; };
     }
     setBusy(true);
-    void apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=50')
+    void apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=100')
       .then((response) => { if (active) setProjects(response.items); })
-      .catch(() => { if (active) { setError(true); setMessage(t.failed); } })
+      .catch((reason) => { if (active) showFailure(reason); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [session?.user?.id, t.failed]);
+  }, [session?.user?.id, language]);
 
   async function saveProject(asNew: boolean) {
     setBusy(true);
@@ -147,9 +149,7 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
       setError(false);
       setMessage(t.saved);
     } catch (reason) {
-      const detail = reason instanceof Error ? reason.message : '';
-      setError(true);
-      setMessage(detail.includes('409') || detail.includes('changed') ? t.conflict : t.failed);
+      showFailure(reason);
     } finally {
       setBusy(false);
     }
@@ -162,7 +162,7 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
     try {
       const loaded = await apiRequest<ProjectDetails>(`/api/v1/projects/${project.id}`);
       const document = loaded.document as { kind?: string; design?: Design };
-      if (document?.kind !== 'fiberlearn-network-design' || !isDesign(document.design)) {
+      if (document?.kind !== 'fiberlearn-network-design' || !hasDesignShape(document.design)) {
         throw new Error('invalid project document');
       }
       onLoad(document.design);
@@ -170,8 +170,10 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
       setSelectedRevision(loaded.current_revision);
       setMessage(t.loaded);
     } catch (reason) {
-      setError(true);
-      setMessage(reason instanceof Error && reason.message === 'invalid project document' ? t.invalid : t.failed);
+      if (reason instanceof Error && reason.message === 'invalid project document') {
+        setError(true);
+        setMessage(t.invalid);
+      } else showFailure(reason);
     } finally {
       setBusy(false);
     }
@@ -190,9 +192,8 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
         setSelectedRevision(0);
       }
       setMessage(t.deleted);
-    } catch {
-      setError(true);
-      setMessage(t.failed);
+    } catch (reason) {
+      showFailure(reason);
     } finally {
       setBusy(false);
     }
@@ -206,9 +207,8 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
     try {
       const response = await apiRequest<{ items: Revision[] }>(`/api/v1/projects/${project.id}/revisions`);
       setHistory({ id: project.id, items: response.items });
-    } catch {
-      setError(true);
-      setMessage(t.failed);
+    } catch (reason) {
+      showFailure(reason);
     } finally {
       setBusy(false);
     }
@@ -221,14 +221,16 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
     setError(false);
     try {
       const old = await apiRequest<{ document: { kind?: string; design?: unknown } }>(`/api/v1/projects/${project.id}/revisions/${revision}`);
-      if (old.document?.kind !== 'fiberlearn-network-design' || !isDesign(old.document.design)) throw new Error('invalid project document');
+      if (old.document?.kind !== 'fiberlearn-network-design' || !hasDesignShape(old.document.design)) throw new Error('invalid project document');
       onLoad(old.document.design);
       setSelectedId(project.id);
       setSelectedRevision(project.current_revision);
       setMessage(t.restored);
     } catch (reason) {
-      setError(true);
-      setMessage(reason instanceof Error && reason.message === 'invalid project document' ? t.invalid : t.failed);
+      if (reason instanceof Error && reason.message === 'invalid project document') {
+        setError(true);
+        setMessage(t.invalid);
+      } else showFailure(reason);
     } finally {
       setBusy(false);
     }
@@ -268,8 +270,8 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
             ))}
           </div>
           <div className="cloud-project-actions">
-            <button type="button" className="workspace-button primary" onClick={() => void saveProject(false)} disabled={busy}>{openProject ? `${t.saveChanges} «${openProject.name}»` : t.save}</button>
-            {openProject && <button type="button" className="workspace-button secondary" onClick={() => void saveProject(true)} disabled={busy}>{t.saveNew}</button>}
+            <button type="button" className="workspace-button primary" onClick={() => void saveProject(false)} disabled={busy || !canSave}>{openProject ? `${t.saveChanges} «${openProject.name}»` : t.save}</button>
+            {openProject && <button type="button" className="workspace-button secondary" onClick={() => void saveProject(true)} disabled={busy || !canSave}>{t.saveNew}</button>}
           </div>
         </>
       )}

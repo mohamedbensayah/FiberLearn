@@ -1,6 +1,6 @@
 // FiberLearn interactive visual systems v1 — lightweight, accessible SVG/CSS diagrams.
 import { useState } from 'react';
-import type { Design } from './optical';
+import { nodeLossDb, type Design } from './optical';
 
 type Language = 'en' | 'fr' | 'ar';
 
@@ -95,9 +95,6 @@ export function NetworkTopology({ design, language }: { design: Design; language
   const [selectedId, setSelectedId] = useState<string | null>(design.nodes[0]?.id ?? null);
   const selected = design.nodes.find((node) => node.id === selectedId) ?? design.nodes[0] ?? null;
   const nodeLabel = (kind: string) => kind === 'splitter' ? t.splitter : kind === 'splice' ? t.splice : kind === 'odf' ? t.odf : t.connector;
-  const nodeLoss = (kind: string, loss: number, ratio?: number, excess?: number) => kind === 'splitter'
-    ? 10 * Math.log10(Math.max(1, ratio ?? 1)) + (excess ?? 0)
-    : loss;
   return (
     <section className="visual-panel topology-panel" aria-labelledby="topology-title">
       <div className="visual-heading"><div><span className="visual-kicker">02 / ODN ARCHITECTURE</span><h2 id="topology-title">{t.route}</h2><p>{t.routeText}</p></div><span className="visual-chip">{design.nodes.length} NODES</span></div>
@@ -110,7 +107,7 @@ export function NetworkTopology({ design, language }: { design: Design; language
               <button type="button" className={`topology-node ${selectedId === node.id ? 'selected' : ''}`} aria-pressed={selectedId === node.id} onClick={() => setSelectedId(node.id)}>
                 <span className={`topology-symbol ${node.kind}`}>{node.kind === 'splitter' ? '⑂' : node.kind === 'splice' ? '⌁' : node.kind === 'odf' ? '▤' : '◇'}</span>
                 <strong>{nodeLabel(node.kind)}</strong>
-                <small>{nodeLoss(node.kind, node.lossDb, node.splitRatio, node.excessLossDb).toFixed(2)} dB</small>
+                <small>{nodeLossDb(node).toFixed(2)} dB</small>
                 {node.kind === 'splitter' && <em>1:{node.splitRatio ?? 1}</em>}
               </button>
               {index < design.nodes.length - 1 && <span className="topology-link" aria-hidden="true"/>}
@@ -122,7 +119,7 @@ export function NetworkTopology({ design, language }: { design: Design; language
       </div>
       <div className="topology-inspector" aria-live="polite">
         <span className="visual-kicker">{t.selected}</span>
-        {selected ? <><strong>{selected.label || nodeLabel(selected.kind)}</strong><span>{nodeLabel(selected.kind)} · {nodeLoss(selected.kind, selected.lossDb, selected.splitRatio, selected.excessLossDb).toFixed(2)} dB</span></> : <p>{t.noComponents}</p>}
+        {selected ? <><strong>{selected.label || nodeLabel(selected.kind)}</strong><span>{nodeLabel(selected.kind)} · {nodeLossDb(selected).toFixed(2)} dB</span></> : <p>{t.noComponents}</p>}
       </div>
     </section>
   );

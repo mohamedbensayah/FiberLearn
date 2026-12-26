@@ -2,10 +2,11 @@
 
 > **Purpose of this document:** This is the durable hand-off record for anyone (human maintainer or AI assistant) continuing FiberLearn. It records the product's purpose, verified implementation state, technical decisions, outstanding work, and the intended destination. Read this before proposing changes or asking the owner to re-explain the project.
 >
-> **Snapshot date:** 25 December 2026 — updated after cloud-project deployment
+> **Snapshot date:** 26 December 2026 — validation, concurrency and migration hardening
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn>
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Latest verified application commit:** `7ba7190` (`Fix review findings (#1)`)
+> **Deployed commit:** `476de35` (PR #2). CI run `51859298331` succeeded; Render deploy `dep-dcnf3kh42hec73c5gngg` is `live`.
+> **Not yet merged or deployed:** section 4.14.
 
 ---
 
@@ -18,6 +19,8 @@ The product should grow beyond a collection of informational pages. The intended
 The platform is intended to support **Arabic, French, and English**. It should remain approachable on modest computers and should not depend on unnecessarily heavy development or runtime tooling.
 
 FiberLearn is an educational and engineering-support product. Until each model, workflow, and acceptance criterion has been independently validated against applicable standards, manufacturer data, calibrated instruments, and project specifications, the product must not claim that its simulations are certified field measurements or that its estimates replace professional engineering verification.
+
+Implemented today: the trilingual academy, the Optics Lab (`/lab`), a linear network designer with share links, a link-budget calculator, synthetic fault and OTDR views, reports, accounts, and cloud projects with revision history and restore. No signed-in production journey has been verified.
 
 ## 2. Product mission and long-term destination
 
@@ -233,7 +236,7 @@ The Render environment-variable names were verified as present (values are secre
 - `NEON_AUTH_BASE_URL`
 - `NEON_AUTH_JWKS_URL`
 
-The latest verified GitHub Actions run is `51854614145` for commit `8ed9a28e6b9f78dfbd7a6390386ca8b14f549c2b`; it completed with `success`. All three jobs passed:
+At the cloud-project release, the verified GitHub Actions run was `51854614145` for commit `8ed9a28e6b9f78dfbd7a6390386ca8b14f549c2b`; it completed with `success`. All three jobs passed:
 
 - `web-build` — `npm ci` and `npm run build`.
 - `api-tests (3.12)` — dependency installation, Ruff lint, and API tests.
@@ -301,6 +304,19 @@ Database observation (read-only, 25 December 2026): migration `0001` applied, no
 
 Ideas not started: PON topology editor with splitter trees, PDF report design, lesson progress sync, offline (PWA) support, instructor mode.
 
+### 4.14 Hardening, 26 December 2026 (branch `fix/validation-concurrency-migrations`)
+
+- **Validation:** `optical.ts` returns structured errors; invalid or blank values are no longer read as zero, ratios are not rounded, and no result or verdict is shown for invalid input.
+- **Design contract:** one set of limits for imports, share links, cloud documents and the API (`documents.py`), checked with shared cases in `packages/design-contract/`.
+- **API:** `expected_revision` is mandatory; creations are serialised per owner so the limit of 100 holds; writes commit before the response; validation errors no longer echo input (a `NaN` value caused HTTP 500).
+- **UI:** the cloud list requests all 100 projects; conflicts show the current revision.
+- **Migrations:** `python -m app.migrate`, tested on an empty and an existing schema and under concurrent runs. Not run on production.
+- **CI:** PostgreSQL service for API tests and a container build.
+
+Added the same day (audit sections 4.9 to 4.11): token tests (expired, wrong issuer, wrong algorithm, wrong key, audience), per-account rate limit, 1.1 MB request limit, `/api/v1/health/ready`, logging without secrets, translated cloud and sign-in errors. `/health/database` no longer returns the database name.
+
+Verification: 58 web tests and 74 API tests passed (including PostgreSQL 16), Ruff passed, the web build passed, and a headless browser checked calculator and designer validation. The cloud panel and sign-in were not exercised in a browser.
+
 ## 5. Optical engineering rules that must be preserved
 
 These are domain guardrails for future implementation. Add tests and references when extending them.
@@ -351,12 +367,12 @@ State the assumptions and avoid applying ideal step-index formulas indiscriminat
 
 This section is deliberately explicit so future assistants do not overstate project readiness.
 
-1. **Cloud Projects UI/API:** Implemented and deployed in commits `8b4cb79` and `8ed9a28`. The Network Designer includes a multilingual cloud-project panel; the FastAPI backend exposes authenticated list/create/read/update/revision-list/delete routes. CI passed on the release commit and Render reports the corresponding deployment as `live`. The remaining acceptance gap is an actual signed-in end-to-end project lifecycle against the live Neon-backed service. Do not describe that user journey as verified until it has been exercised.
+1. **Cloud Projects:** implemented and deployed, but no signed-in create-to-delete journey with two accounts has been verified on production.
 2. Project CRUD must derive `owner_subject` only from the verified JWT subject. Never accept a client-supplied owner identifier as authority.
-3. Database migration automation and a documented backup/restore process are not yet confirmed as complete.
+3. Migrations are run by hand and no backup has been taken or restored (`docs/OPERATIONS.md`). Neon history retention is 6 hours.
 4. Authentication should be verified end to end: registration, sign-in, sign-out, session restore after reload, access-token retrieval, invalid/expired tokens, and protected project endpoints.
 5. README, roadmap and architecture were reconciled in PR #1 (section 4.12).
-6. Optical calculations need a dedicated, well-tested domain layer with unit conversions, boundary validation, reference cases, uncertainty handling, and clearly versioned assumptions.
+6. Calculations are validated and tested in `optical.ts` and `physics.ts`; uncertainty handling, sourced reference values and a separate package are still missing.
 7. Current fault and measurement views are synthetic educational tools. Realistic instrument workflows and equipment-specific behavior require additional work.
 8. User-level lesson progress is currently local browser state; cloud synchronisation and cross-device learning progress are not confirmed.
 9. Instructor tools, course administration, shared team workspaces, public project sharing, and collaborative editing are future ideas, not current features.
@@ -366,28 +382,19 @@ This section is deliberately explicit so future assistants do not overstate proj
 
 ## 7. Recommended roadmap and priority order
 
-### Priority 1 — Stabilise project continuity and documentation
+### Priority 1 — Merge and release the hardening work (section 4.14)
 
-- Keep this document current whenever a significant architectural or deployment state changes.
-- Reconcile `README.md`, `docs/ROADMAP.md`, and `docs/ARCHITECTURE.md` with actual implemented state.
-- Maintain a short release record with commit SHA, CI run, Render deployment, and verified URL/health status.
+- Review, check CI, merge, then confirm the Render deploy and `/api/v1/health`.
 
-### Priority 2 — Harden and end-to-end verify cloud project storage
+### Priority 2 — Verify cloud projects live and protect the data
 
-- Exercise a real signed-in create/list/load/update/delete workflow on the live Render service.
-- Verify access-token retrieval, session expiry handling, and useful UI errors for 401, 403/404, 409, and 503 responses.
-- Confirm that a project created by one account is never visible or mutable by another account.
-- Add an end-to-end integration test against a disposable Neon branch or isolated test database rather than writing test data to production.
-- Verify revision metadata and stale-update handling under concurrent browser sessions.
-- Add migration execution, database backup, and restore automation; these are not yet confirmed complete.
-- Document retention, export, and deletion expectations for user-owned project data.
-### Priority 3 — Make the optical engine trustworthy
+- Run register, sign-in, create, edit, restore and delete with two accounts on production.
+- Schedule backups and perform one restore drill (`docs/OPERATIONS.md`).
+- Decide on email verification and password reset; remove `localhost` from the production auth origins.
 
-- Move core equations and domain types out of React components into a pure optical-engine package.
-- Establish explicit SI/unit conventions and safe conversions.
-- Add tests for refraction, NA, V-number, attenuation, splitter division/excess loss, link budgets, dBm/mW conversions, and margin calculations.
-- Use traceable reference cases and identify the applicable wavelength and component class.
-- Add validation ranges and explain uncertainty instead of manufacturing false precision.
+### Priority 3 — Real PON topology
+
+- Graph model with splitter stages and several ONTs, per-path budgets, schema version 2.
 
 ### Priority 4 — Deepen practical engineering workflows
 
@@ -449,7 +456,7 @@ When continuing this project, the assistant should:
 
 ### Compact hand-off prompt
 
- We are continuing FiberLearn, an open-source Arabic/French/English optical-fibre learning and engineering workbench. Read `docs/PROJECT_CONTEXT.md` first, then inspect the current `main` branch and live deployment state rather than assuming this snapshot remains current. The latest verified commit in this snapshot is `7ba7190` (`Fix review findings (#1)`; see section 4.12). The project includes a React/Vite frontend, FastAPI backend, Neon Managed Auth, Neon PostgreSQL, and Render hosting. The academy is deployed. The Network Designer now has a cloud-project panel and the API implements authenticated project CRUD plus revision metadata. CI passed on this commit for web build and API checks on Python 3.12 and 3.14, and Render reported its deployment as `live`. Important remaining gap: the real signed-in cloud-project lifecycle has not yet been independently verified end to end on production; API tests use a fake store and the Neon schema was inspected read-only. Preserve technical accuracy, secure per-user ownership, and the distinction between synthetic simulations and field measurements. Work in small safe commits, use remote tools to inspect before asking for manual checks, and never overstate implementation, test, or deployment status.
+ We are continuing FiberLearn, an Arabic/French/English optical-fibre learning and engineering workbench (React/Vite, FastAPI, Neon Auth and PostgreSQL, Render). Read this file, then check `main`, CI and the live deployment before relying on it. See section 4.14 for the latest hardening work and section 7 for priorities. The signed-in cloud journey is not verified on production. Never overstate implementation, test or deployment status.
 
 ## 10. Release checklist for a production-ready claim
 

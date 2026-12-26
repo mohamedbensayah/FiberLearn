@@ -56,6 +56,6 @@ Stop it with `bash scripts/dev-api.sh stop`.
 
 ## Deployment
 
-A Docker image builds the React frontend and serves it with FastAPI (see `render.yaml`). Set `DATABASE_URL`, `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL` as secrets. Migrations are not yet automated.
+A Docker image builds the React frontend and serves it with FastAPI (see `render.yaml`). Set `DATABASE_URL`, `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL` as secrets. Apply migrations with `python -m app.migrate`; see [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 For local Web development, run `npm ci && npm run dev` from `apps/web` and run the API with `bash scripts/dev-api.sh start`. Run web tests with `npm test`. The Vite development proxy forwards `/api` to the local API.

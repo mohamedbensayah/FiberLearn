@@ -1,3 +1,4 @@
+import logging
 import os
 from functools import lru_cache
 from typing import Annotated
@@ -14,6 +15,7 @@ from jwt.exceptions import (
 )
 
 bearer_scheme = HTTPBearer(auto_error=False)
+logger = logging.getLogger("fiberlearn.auth")
 
 
 class AuthServiceUnavailable(Exception):
@@ -29,21 +31,28 @@ def get_jwks_client(jwks_url: str) -> PyJWKClient:
     return PyJWKClient(jwks_url, cache_keys=True)
 
 
+def _https_url(value: str) -> bool:
+    parsed = urlsplit(value)
+    return parsed.scheme == "https" and bool(parsed.netloc)
+
+
+def auth_is_configured() -> bool:
+    return _https_url(os.getenv("NEON_AUTH_BASE_URL", "")) and _https_url(
+        os.getenv("NEON_AUTH_JWKS_URL", "")
+    )
+
+
 def verify_neon_token(token: str) -> dict:
     base_url = os.getenv("NEON_AUTH_BASE_URL", "")
     jwks_url = os.getenv("NEON_AUTH_JWKS_URL", "")
 
-    parsed = urlsplit(base_url)
-    jwks_parsed = urlsplit(jwks_url)
-
-    if (
-        parsed.scheme != "https"
-        or not parsed.netloc
-        or not jwks_parsed.scheme == "https"
-        or not jwks_parsed.netloc
-    ):
+    if not auth_is_configured():
         raise AuthServiceUnavailable
 
+    parsed = urlsplit(base_url)
+    # Audience is checked only when configured: the value Neon Auth puts in "aud" has
+    # not been confirmed against a real production token.
+    audience = os.getenv("NEON_AUTH_AUDIENCE") or None
     issuer = f"{parsed.scheme}://{parsed.netloc}"
 
     try:
@@ -53,9 +62,10 @@ def verify_neon_token(token: str) -> dict:
             signing_key.key,
             algorithms=["EdDSA"],
             issuer=issuer,
+            audience=audience,
             options={
-                "verify_aud": False,
-                "require": ["exp", "iss", "sub"],
+                "verify_aud": audience is not None,
+                "require": ["exp", "iss", "sub", *(["aud"] if audience else [])],
             },
         )
     except PyJWKClientConnectionError as exc:
@@ -85,6 +95,7 @@ def require_user(
     try:
         return verify_neon_token(credentials.credentials)
     except AuthServiceUnavailable:
+        logger.warning("Authentication service unavailable or not configured")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Authentication service unavailable",

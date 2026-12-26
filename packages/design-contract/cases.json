@@ -1,0 +1,1728 @@
+{
+ "valid": {
+  "baseline": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "no components": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": []
+  },
+  "boundaries": {
+   "name": "test",
+   "lengthKm": 500,
+   "attenuationDbKm": 0,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 30,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "arabic empty labels": {
+   "name": "وصلة",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "",
+     "lossDb": 0.3
+    }
+   ]
+  }
+ },
+ "invalid": {
+  "negative length": {
+   "name": "test",
+   "lengthKm": -1,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "extreme length": {
+   "name": "test",
+   "lengthKm": 1e+300,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "string number": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": "-2",
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "blank": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": "",
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "null": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": null,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "boolean": {
+   "name": "test",
+   "lengthKm": true,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "missing field": {
+   "name": "test",
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "unknown field": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ],
+   "extra": 1
+  },
+  "name too long": {
+   "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "name not text": {
+   "name": 3,
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 8,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "nodes not array": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": {}
+  },
+  "too many nodes": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "0",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "1",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "2",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "3",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "4",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "5",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "6",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "7",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "8",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "9",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "10",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "11",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "12",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "13",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "14",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "15",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "16",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "17",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "18",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "19",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "20",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "21",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "22",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "23",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "24",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "25",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "26",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "27",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "28",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "29",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "30",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "31",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "32",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "33",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "34",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "35",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "36",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "37",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "38",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "39",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "40",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "41",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "42",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "43",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "44",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "45",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "46",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "47",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "48",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "49",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "50",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "51",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "52",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "53",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "54",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "55",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "56",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "57",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "58",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "59",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "60",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "61",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "62",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "63",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "64",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "65",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "66",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "67",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "68",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "69",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "70",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "71",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "72",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "73",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "74",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "75",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "76",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "77",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "78",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "79",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "80",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "81",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "82",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "83",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "84",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "85",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "86",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "87",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "88",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "89",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "90",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "91",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "92",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "93",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "94",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "95",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "96",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "97",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "98",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "99",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "100",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "101",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "102",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "103",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "104",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "105",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "106",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "107",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "108",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "109",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "110",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "111",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "112",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "113",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "114",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "115",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "116",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "117",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "118",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "119",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "120",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "121",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "122",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "123",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "124",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "125",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "126",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "127",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "128",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "129",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "130",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "131",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "132",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "133",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "134",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "135",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "136",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "137",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "138",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "139",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "140",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "141",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "142",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "143",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "144",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "145",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "146",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "147",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "148",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "149",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "150",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "151",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "152",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "153",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "154",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "155",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "156",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "157",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "158",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "159",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "160",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "161",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "162",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "163",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "164",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "165",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "166",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "167",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "168",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "169",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "170",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "171",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "172",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "173",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "174",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "175",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "176",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "177",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "178",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "179",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "180",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "181",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "182",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "183",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "184",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "185",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "186",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "187",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "188",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "189",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "190",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "191",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "192",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "193",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "194",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "195",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "196",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "197",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "198",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "199",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "200",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    }
+   ]
+  },
+  "null node": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    null
+   ]
+  },
+  "unknown kind": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "laser",
+     "label": "C",
+     "lossDb": 0.3
+    }
+   ]
+  },
+  "duplicate id": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    },
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    }
+   ]
+  },
+  "empty id": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3
+    }
+   ]
+  },
+  "missing label": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "lossDb": 0.3
+    }
+   ]
+  },
+  "negative loss": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": -0.1
+    }
+   ]
+  },
+  "splitter without ratio": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "fractional ratio": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 7.5,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "zero ratio": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 0,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "huge ratio": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "s",
+     "kind": "splitter",
+     "label": "S",
+     "lossDb": 0,
+     "splitRatio": 256,
+     "excessLossDb": 1.5
+    }
+   ]
+  },
+  "ratio on connector": {
+   "name": "test",
+   "lengthKm": 10,
+   "attenuationDbKm": 0.25,
+   "txPowerDbm": -2,
+   "rxSensitivityDbm": -27,
+   "requiredMarginDb": 3,
+   "nodes": [
+    {
+     "id": "c",
+     "kind": "connector",
+     "label": "C",
+     "lossDb": 0.3,
+     "splitRatio": 8
+    }
+   ]
+  }
+ }
+}

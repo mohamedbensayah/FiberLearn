@@ -1,7 +1,10 @@
 import os
+from pathlib import Path
 
 import psycopg
 from psycopg.rows import dict_row
+
+MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 
 
 class DatabaseUnavailable(Exception):
@@ -24,20 +27,21 @@ def connect_database():
 
 
 def check_database_connection() -> dict[str, str]:
+    """Check that the project tables exist and every shipped migration is applied."""
     try:
         with connect_database() as connection, connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT current_database() AS database_name, "
-                "to_regclass('app.projects') IS NOT NULL AS projects_table_exists"
-            )
-            row = cursor.fetchone()
-            database_name = row["database_name"]
-            projects_table_exists = row["projects_table_exists"]
+            cursor.execute("SELECT to_regclass('app.projects') IS NOT NULL AS present")
+            present = cursor.fetchone()["present"]
+            applied: set[str] = set()
+            if present:
+                cursor.execute("SELECT version FROM app.schema_migrations")
+                applied = {row["version"] for row in cursor.fetchall()}
     except (DatabaseUnavailable, psycopg.Error) as exc:
         raise DatabaseUnavailable("Database connection failed") from exc
 
+    pending = {path.stem for path in MIGRATIONS_DIR.glob("*.sql")} - applied
     return {
-        "status": "ok",
-        "database": database_name,
-        "projects_table": "present" if projects_table_exists else "missing",
+        "status": "ok" if present and not pending else "degraded",
+        "projects_table": "present" if present else "missing",
+        "migrations": "pending" if pending else "applied",
     }

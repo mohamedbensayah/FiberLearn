@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections.abc import Generator
 from typing import Annotated, Any
@@ -12,10 +13,12 @@ from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.auth import require_user
 from app.database import DatabaseUnavailable, connect_database
+from app.documents import NETWORK_DESIGN_SCHEMA_VERSION, validate_project_document
+from app.limits import limited_user
 
 router = APIRouter(prefix="/api/v1/projects", tags=["projects"])
+logger = logging.getLogger("fiberlearn.projects")
 MAX_DOCUMENT_BYTES = 1_000_000
 MAX_PROJECTS_PER_USER = 100
 
@@ -32,6 +35,7 @@ def validate_document_size(document: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Project document must contain JSON-compatible values") from exc
     if len(encoded) > MAX_DOCUMENT_BYTES:
         raise ValueError("Project document must be no larger than 1 MB")
+    validate_project_document(document)
     return document
 
 
@@ -53,7 +57,7 @@ class ProjectCreate(BaseModel):
     )
     description: str = Field(default="", max_length=1000)
     document: dict[str, Any] = Field(default_factory=dict)
-    schema_version: int = Field(default=1, ge=1, le=100)
+    schema_version: int = Field(default=1, ge=1, le=NETWORK_DESIGN_SCHEMA_VERSION)
 
     @field_validator("name")
     @classmethod
@@ -77,7 +81,7 @@ class ProjectCreate(BaseModel):
 class ProjectPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    expected_revision: int | None = Field(default=None, ge=0)
+    expected_revision: int = Field(ge=0)
     name: str | None = Field(default=None, min_length=1, max_length=160)
     slug: str | None = Field(
         default=None,
@@ -87,7 +91,7 @@ class ProjectPatch(BaseModel):
     )
     description: str | None = Field(default=None, max_length=1000)
     document: dict[str, Any] | None = None
-    schema_version: int | None = Field(default=None, ge=1, le=100)
+    schema_version: int | None = Field(default=None, ge=1, le=NETWORK_DESIGN_SCHEMA_VERSION)
 
     @field_validator("name")
     @classmethod
@@ -169,37 +173,42 @@ class ProjectStore:
         return self._public(row, row["current_revision"])
 
     def create_project(self, owner_subject: str, payload: ProjectCreate) -> dict[str, Any]:
-        total = self.connection.execute(
-            "SELECT COUNT(*) AS total FROM app.projects WHERE owner_subject = %s",
-            (owner_subject,),
-        ).fetchone()["total"]
-        if total >= MAX_PROJECTS_PER_USER:
-            raise ProjectLimitReached
-        row = self.connection.execute(
-            """
-            INSERT INTO app.projects
-                (owner_subject, slug, name, description, document, schema_version)
-            VALUES (%s, %s, %s, %s, %s, %s)
-            RETURNING *
-            """,
-            (
-                owner_subject,
-                payload.slug or slug_from_name(payload.name),
-                payload.name,
-                payload.description,
-                Jsonb(payload.document),
-                payload.schema_version,
-            ),
-        ).fetchone()
-        self.connection.execute(
-            """
-            INSERT INTO app.project_revisions
-                (project_id, revision, document, schema_version, created_by)
-            VALUES (%s, 1, %s, %s, %s)
-            """,
-            (row["id"], Jsonb(payload.document), payload.schema_version, owner_subject),
-        )
-        return self._public(row, 1)
+        with self.connection.transaction():
+            # Serialises creations per owner so the count check cannot be raced.
+            self.connection.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (owner_subject,)
+            )
+            total = self.connection.execute(
+                "SELECT COUNT(*) AS total FROM app.projects WHERE owner_subject = %s",
+                (owner_subject,),
+            ).fetchone()["total"]
+            if total >= MAX_PROJECTS_PER_USER:
+                raise ProjectLimitReached
+            row = self.connection.execute(
+                """
+                INSERT INTO app.projects
+                    (owner_subject, slug, name, description, document, schema_version)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                RETURNING *
+                """,
+                (
+                    owner_subject,
+                    payload.slug or slug_from_name(payload.name),
+                    payload.name,
+                    payload.description,
+                    Jsonb(payload.document),
+                    payload.schema_version,
+                ),
+            ).fetchone()
+            self.connection.execute(
+                """
+                INSERT INTO app.project_revisions
+                    (project_id, revision, document, schema_version, created_by)
+                VALUES (%s, 1, %s, %s, %s)
+                """,
+                (row["id"], Jsonb(payload.document), payload.schema_version, owner_subject),
+            )
+            return self._public(row, 1)
 
     def update_project(
         self,
@@ -207,63 +216,64 @@ class ProjectStore:
         project_id: UUID,
         changes: dict[str, Any],
     ) -> dict[str, Any] | None:
-        row = self.connection.execute(
-            """
-            SELECT * FROM app.projects
-            WHERE id = %s AND owner_subject = %s
-            FOR UPDATE
-            """,
-            (project_id, owner_subject),
-        ).fetchone()
-        if row is None:
-            return None
+        with self.connection.transaction():
+            row = self.connection.execute(
+                """
+                SELECT * FROM app.projects
+                WHERE id = %s AND owner_subject = %s
+                FOR UPDATE
+                """,
+                (project_id, owner_subject),
+            ).fetchone()
+            if row is None:
+                return None
 
-        current_revision = self.connection.execute(
-            """
-            SELECT COALESCE(MAX(revision), 0) AS revision
-            FROM app.project_revisions
-            WHERE project_id = %s
-            """,
-            (project_id,),
-        ).fetchone()["revision"]
-        expected_revision = changes.pop("expected_revision", None)
-        if expected_revision is not None and expected_revision != current_revision:
-            raise RevisionConflict(current_revision)
+            current_revision = self.connection.execute(
+                """
+                SELECT COALESCE(MAX(revision), 0) AS revision
+                FROM app.project_revisions
+                WHERE project_id = %s
+                """,
+                (project_id,),
+            ).fetchone()["revision"]
+            expected_revision = changes.pop("expected_revision")
+            if expected_revision != current_revision:
+                raise RevisionConflict(current_revision)
 
-        name = changes.get("name", row["name"])
-        slug = changes.get("slug", row["slug"])
-        description = changes.get("description", row["description"])
-        document = changes.get("document", row["document"])
-        schema_version = changes.get("schema_version", row["schema_version"])
-        updated = self.connection.execute(
-            """
-            UPDATE app.projects
-            SET name = %s, slug = %s, description = %s,
-                document = %s, schema_version = %s, updated_at = now()
-            WHERE id = %s AND owner_subject = %s
-            RETURNING *
-            """,
-            (
-                name,
-                slug,
-                description,
-                Jsonb(document),
-                schema_version,
-                project_id,
-                owner_subject,
-            ),
-        ).fetchone()
+            name = changes.get("name", row["name"])
+            slug = changes.get("slug", row["slug"])
+            description = changes.get("description", row["description"])
+            document = changes.get("document", row["document"])
+            schema_version = changes.get("schema_version", row["schema_version"])
+            updated = self.connection.execute(
+                """
+                UPDATE app.projects
+                SET name = %s, slug = %s, description = %s,
+                    document = %s, schema_version = %s, updated_at = now()
+                WHERE id = %s AND owner_subject = %s
+                RETURNING *
+                """,
+                (
+                    name,
+                    slug,
+                    description,
+                    Jsonb(document),
+                    schema_version,
+                    project_id,
+                    owner_subject,
+                ),
+            ).fetchone()
 
-        next_revision = current_revision + 1
-        self.connection.execute(
-            """
-            INSERT INTO app.project_revisions
-                (project_id, revision, document, schema_version, created_by)
-            VALUES (%s, %s, %s, %s, %s)
-            """,
-            (project_id, next_revision, Jsonb(document), schema_version, owner_subject),
-        )
-        return self._public(updated, next_revision)
+            next_revision = current_revision + 1
+            self.connection.execute(
+                """
+                INSERT INTO app.project_revisions
+                    (project_id, revision, document, schema_version, created_by)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (project_id, next_revision, Jsonb(document), schema_version, owner_subject),
+            )
+            return self._public(updated, next_revision)
 
     def list_revisions(self, owner_subject: str, project_id: UUID) -> list[dict[str, Any]] | None:
         exists = self.connection.execute(
@@ -297,10 +307,11 @@ class ProjectStore:
         ).fetchone()
 
     def delete_project(self, owner_subject: str, project_id: UUID) -> bool:
-        row = self.connection.execute(
-            "DELETE FROM app.projects WHERE id = %s AND owner_subject = %s RETURNING id",
-            (project_id, owner_subject),
-        ).fetchone()
+        with self.connection.transaction():
+            row = self.connection.execute(
+                "DELETE FROM app.projects WHERE id = %s AND owner_subject = %s RETURNING id",
+                (project_id, owner_subject),
+            ).fetchone()
         return row is not None
 
 
@@ -309,18 +320,21 @@ def get_project_store() -> Generator[ProjectStore, None, None]:
         with connect_database() as connection:
             yield ProjectStore(connection)
     except DatabaseUnavailable:
+        logger.warning("Project storage unavailable: database connection failed")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Project storage is unavailable",
         ) from None
-    except psycopg.Error:
+    except psycopg.Error as exc:
+        # Class and SQLSTATE only: driver messages can echo row data.
+        logger.warning("Project storage error: %s %s", type(exc).__name__, exc.sqlstate)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Project storage is unavailable",
         ) from None
 
 
-CurrentUser = Annotated[dict[str, str], Depends(require_user)]
+CurrentUser = Annotated[dict[str, str], Depends(limited_user)]
 ProjectStoreDependency = Annotated[ProjectStore, Depends(get_project_store)]
 
 @router.get("")

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calculateLinkBudget, calculateNetworkBudget, isDesign, type Design } from './optical';
+import { calculateLinkBudget, calculateNetworkBudget, faultLossDb, hasDesignShape, isDesign, validateDesign, type CalculatorInput, type Design } from './optical';
+import cases from '../../../packages/design-contract/cases.json';
 import { optionOrder } from './quizOrder';
 import { decodeDesign, encodeDesign } from './share';
 
@@ -8,22 +9,55 @@ const design: Design = {
   nodes: [{ id: 's', kind: 'splitter', label: 'split', lossDb: 0, splitRatio: 8, excessLossDb: 1.5 }],
 };
 
+const input: CalculatorInput = {
+  txPowerDbm: 3, distanceKm: 12, attenuationDbKm: 0.25, connectors: 2, connectorLossDb: 0.3,
+  splices: 4, spliceLossDb: 0.1, splitterRatio: 8, splitterExcessDb: 1.2, otherLossDb: 0,
+  receiverSensitivityDbm: -27, requiredMarginDb: 3,
+};
+
 describe('link budget', () => {
   it('matches the 12 km academy example', () => {
-    const result = calculateLinkBudget({
-      txPowerDbm: 3, distanceKm: 12, attenuationDbKm: 0.25, connectors: 2, connectorLossDb: 0.3,
-      splices: 4, spliceLossDb: 0.1, splitterRatio: 8, splitterExcessDb: 1.2, otherLossDb: 0,
-      receiverSensitivityDbm: -27, requiredMarginDb: 3,
-    });
+    const result = calculateLinkBudget(input);
+    if (!result.ok) throw new Error('expected a result');
     expect(result.total).toBeCloseTo(14.23, 2);
     expect(result.receive).toBeCloseTo(-11.23, 2);
   });
 
   it('adds ideal and excess splitter loss once', () => {
     const result = calculateNetworkBudget(design);
+    if (!result.ok) throw new Error('expected a result');
     expect(result.total).toBeCloseTo(2.5 + 9.03 + 1.5, 2);
     expect(result.margin).toBeCloseTo(-2 - result.total + 27, 6);
   });
+});
+
+describe('invalid input', () => {
+  it.each([
+    ['negative', { distanceKm: -1 }], ['blank', { txPowerDbm: Number.NaN }], ['NaN', { otherLossDb: Number.NaN }],
+    ['Infinity', { attenuationDbKm: Infinity }], ['extreme', { distanceKm: 1e300 }], ['text', { txPowerDbm: '3' as unknown as number }],
+    ['fractional count', { connectors: 1.5 }], ['fractional ratio', { splitterRatio: 7.6 }], ['zero ratio', { splitterRatio: 0 }],
+  ])('returns errors and no verdict for %s', (_, change) => {
+    const result = calculateLinkBudget({ ...input, ...change });
+    expect(result.ok).toBe(false);
+    expect(result).not.toHaveProperty('meets');
+    if (!result.ok) expect(result.errors.map((error) => error.field)).toEqual(Object.keys(change));
+  });
+
+  it('refuses to calculate an invalid design but can still reopen it', () => {
+    const broken = { ...design, lengthKm: -5 };
+    expect(calculateNetworkBudget(broken).ok).toBe(false);
+    expect(hasDesignShape(broken)).toBe(true);
+    expect(validateDesign(broken)).toEqual([{ field: 'lengthKm', code: 'out_of_range', min: 0, max: 500 }]);
+  });
+
+  it('keeps the training fault values', () => {
+    expect([faultLossDb('clean', 2), faultLossDb('dirty', 5), faultLossDb('cut', 1)]).toEqual([0, 4, Infinity]);
+  });
+});
+
+describe('shared design contract', () => {
+  it.each(Object.entries(cases.valid))('accepts %s', (_, value) => expect(isDesign(value)).toBe(true));
+  it.each(Object.entries(cases.invalid))('rejects %s', (_, value) => expect(isDesign(value)).toBe(false));
 });
 
 describe('untrusted data', () => {
