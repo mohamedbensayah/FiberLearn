@@ -2,7 +2,7 @@
 
 **Date:** 26 December 2026  
 **Repository:** https://github.com/mohamedbensayah/FiberLearn  
-**Main commit:** `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`  
+**Application-code baseline:** `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`  
 **Public application:** https://fiberlearn-y6m4.onrender.com
 
 ## Final classification
@@ -24,7 +24,7 @@ This classification applies only to the public educational and demonstration sco
 
 ## Verified checks on main
 
-At `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`, main CI run `51962343384` completed successfully:
+At application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`, main CI run `51962343384` completed successfully:
 - Web tests: 90 passed.
 - API tests: 98 passed on Python 3.12.
 - API tests: 98 passed on Python 3.14.
@@ -36,7 +36,9 @@ Desktop workflow run `51961487806` built and validated Linux Debian/AppImage and
 
 ## Deployment
 
-The Render service is configured to deploy from `main` after checks pass. The most recent deployment confirmed live at audit time is commit `2e6471d3445f854e94996a54d2fd89208610b122` (PR #32), deployment `dep-dcnt1gnb9u1s73eal38g`. The next main deployment for commit `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b` had started, but had not yet been confirmed live at the time this report was prepared. Do not treat the newer main commit as deployed until Render marks its deployment live.
+The Render service is configured to deploy from `main` after checks pass. The application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b` was deployed successfully and confirmed `live` as deployment `dep-dcnt2sp5efls73e4o3c0` (26 December 2026, 14:39 UTC). A later documentation-only main commit `b0089aead30b9d64b9a69c382a5ef504d977c6ae` was also confirmed `live` as deployment `dep-dcnt4n49v7es73coo3og` (14:43 UTC); it contains the same application-code baseline. Recheck Render after any subsequent main commit.
+
+A Render `live` status confirms deployment, not full production readiness. Direct acceptance of the API readiness endpoint, all database-backed paths and real-user workflows remains outstanding.
 
 ## Important limitations
 

@@ -510,3 +510,26 @@ These checks establish that CI produced structurally valid Linux package artifac
 ## 26 December 2026 — desktop platform work still outstanding
 
 Windows packaging (NSIS `.exe` and MSI) and macOS packaging are not yet verified. Code signing requires platform-specific signing credentials/certificates and is not implied by unsigned CI bundles. Linux clean-install acceptance, Windows/macOS build acceptance, sidecar lifecycle, secure native secret storage, auto-update, and install/upgrade/uninstall tests remain separate acceptance tasks. Do not describe FiberLearn Desktop as a fully validated cross-platform release.
+
+
+---
+
+## 26 December 2026 — final engineering and release-status addendum (PR #28–#33)
+
+This addendum supersedes earlier snapshot statements wherever they conflict. Older entries remain in place as chronology and are not current-state assertions.
+
+- **Current main:** `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b` (PR #33).
+- **PR #28:** upgraded vulnerable frontend test dependencies and enforced `npm audit --audit-level=moderate` in CI.
+- **PR #29:** enforced PON splitter direct-output capacity in frontend and API.
+- **PR #30:** changed PON cloud-project classification to use structured document `kind`, not a human-readable description string.
+- **PR #31:** aligned the frontend PON validator more closely with the strict API contract and added shared valid/invalid fixtures used by TypeScript and Python tests.
+- **PR #32:** required Managed Neon Auth JWT audience validation against the origin of `NEON_AUTH_BASE_URL`; added synthetic Ed25519 regression tests.
+- **PR #33:** added the maintained `httpx2` development dependency to remove Starlette's legacy TestClient deprecation warning.
+- **Main CI run `51962343384`:** all four jobs passed. Web: 90 tests. API: 98 tests on Python 3.12 and 98 on Python 3.14; lint passed. npm audit: zero vulnerabilities. Docker build passed.
+- **Desktop PR #31 run `51961487806`:** Linux Debian/AppImage and Windows NSIS/MSI packages built, validated and uploaded as workflow artifacts. Packages are unsigned; no macOS build is claimed.
+- **PON cloud storage:** project list classification now uses document `kind`, and the strict `fiberlearn-branched-pon` document is accepted by the project API with revision history.
+- **Operations:** migrations remain explicit/manual. Neon snapshot-to-isolated-branch recovery was rehearsed with matching table counts. Encrypted S3-compatible external backup automation exists in the repository, but a successful external backup object and external restore drill are not verified.
+- **Authentication:** JWT audience is now required according to the Managed Neon Auth issuer/audience origin contract. Real mailbox delivery and a production two-account sign-up/session/cloud CRUD acceptance journey remain unverified.
+- **Rate limiting:** per-account counters remain process-local and are appropriate only for the current single Render instance; shared storage is required before horizontal scaling.
+- **Readiness classification:** `READY WITH DOCUMENTED LIMITATIONS` for educational and demonstration use only. This does not claim production-grade engineering readiness, certified network acceptance, or field-measurement capability. Synthetic OTDR/fault data remains illustrative.
+- **Authoritative documents:** `docs/FINAL_ENGINEERING_AUDIT.md`, `docs/FINAL_RELEASE_REPORT.md`, `docs/OPERATIONS.md` and `docs/ROADMAP.md`.

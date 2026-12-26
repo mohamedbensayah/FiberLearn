@@ -13,7 +13,7 @@ It is an educational and engineering-support tool. Simulated outputs must never 
 ## 2. Platforms and languages
 
 - Web application: modern desktop and mobile browsers.
-- Desktop application: Tauri v2 shell scaffold; Linux compilation is CI-checked. Windows/macOS builds, installers, signing, secure credential storage, and local API lifecycle are not yet release-validated.
+- Desktop application: Tauri v2 wrapper with CI package builds for Linux Debian/AppImage and Windows NSIS/MSI. Packages are unsigned; macOS, notarisation, secure native credential storage, local API lifecycle and clean-machine install/upgrade acceptance are not yet verified.
 - Languages: Arabic (`ar`), French (`fr`), English (`en`).
 - Arabic must support RTL layout; French and English use LTR.
 - All user-facing strings must be externalized; no UI text should be hard-coded in components.
@@ -39,7 +39,7 @@ Optical power, insertion loss, link budget, link margin, OTDR trace concepts, ev
 3. Network Designer: linear optical paths and branched PON trees, with feeder/distribution/drop sections, multi-stage splitters, per-ONT budgets, validation, and local JSON save/import/export.
 4. Simulation Lab: configurable scenarios and transparent assumptions.
 5. Measurement Lab: educational OTDR and power-meter interpretation using synthetic sample data.
-6. Reports: export project summary and calculation assumptions to PDF/CSV/JSON.
+6. Reports: export project summary and calculation assumptions to JSON/CSV and browser print/save-to-PDF; a dedicated structured PDF generator remains outstanding.
 7. Project Library: cloud-first account-backed projects across authenticated devices; limited Desktop offline workflows are planned.
 8. Localization: Arabic, French, English and RTL/LTR behavior.
 
@@ -72,7 +72,7 @@ No default threshold should be presented as universally valid across vendors, wa
 ## 7. Security and privacy
 
 - The web client uses Neon Managed Auth for email/password sign-up, sign-in, session restoration, sign-out and email-OTP password recovery.
-- FastAPI verifies Neon Auth bearer JWTs and scopes PostgreSQL project CRUD and revision history to the verified subject.
+- FastAPI verifies Neon Auth bearer JWTs with EdDSA/JWKS, requires `exp`, `iss`, `sub` and `aud`, binds issuer/audience to the origin of `NEON_AUTH_BASE_URL`, and scopes PostgreSQL project CRUD and revision history to the verified subject.
 - Production two-account acceptance, real-mailbox delivery checks and dedicated SMTP remain outstanding; implemented functionality is not the same as production acceptance. The production Neon Auth trusted origin is configured and email/password OTP recovery is enabled, but the shared Neon sender is not a substitute for verified dedicated production SMTP.
 - API binds to loopback by default in desktop mode.
 - Validate imported project files and cap file sizes.
@@ -82,11 +82,12 @@ No default threshold should be presented as universally valid across vendors, wa
 
 ## 8. Release definition
 
-The first public release is reached only when:
+The public educational release is available with documented limitations. Stronger production acceptance requires all of the following:
 - the API and UI start from documented instructions;
 - supported calculations have tests and references;
 - shipped user-facing flows are available in Arabic, French and English; full string externalization and language-parity validation remain outstanding;
 - import/export has schema versioning;
 - CI passes;
 - licensing and third-party notices are reviewed;
-- limitations are clearly disclosed.
+- limitations are clearly disclosed;
+- two-account production auth/cloud acceptance, external encrypted backup restore, and real mailbox recovery are verified before any claim of production-data readiness.
