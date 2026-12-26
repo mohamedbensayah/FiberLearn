@@ -138,7 +138,7 @@ def test_branched_pon_splitter_rejects_capacity_overflow():
             {"id": node_id, "kind": "ont", "label": f"ONT {index:03d}", "sensitivityDbm": -27.0}
         )
         link = dict(design["links"][1])
-        link.update({"id": f"l{index}", "to": node_id})
+        link.update({"id": f"l-overflow-{index}", "to": node_id})
         design["links"].append(link)
     with pytest.raises(ValueError, match="Splitter capacity exceeded"):
         validate_project_document(doc)
