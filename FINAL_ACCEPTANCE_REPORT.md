@@ -2,14 +2,15 @@
 
 **Assessment date:** 26 December 2026  
 **Repository:** https://github.com/mohamedbensayah/FiberLearn  
-**Current application commit after PR #42:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94`  
+**Current application-code baseline:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42)  
+**Current main head after PR #43:** `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (documentation-only)  
 **Previous detailed acceptance baseline:** `c1f42ad42c60f236042346c54d94413e7327f9de`  
 **Production URL:** https://fiberlearn-y6m4.onrender.com  
 **Overall decision:** **NOT READY FOR PRODUCTION**
 
 ## 1. Executive decision
 
-PR #42 is merged as application commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94`. It closes a second PON validation-parity gap: the browser validator now rejects splitter cycles or disconnected nodes that are not reachable from the single OLT, matching the API contract. Main CI run `51975995996` passed all five jobs: 95 web tests, 100 API tests on Python 3.12, 100 on Python 3.14, lint, Docker build, npm audit, and `pip-audit --strict`; the Python audit reported `No known vulnerabilities found`.
+The current application-code baseline is `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42); PR #43 adds documentation-only synchronization, producing main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a`. PR #42 closes a PON validation-parity gap: the browser validator rejects splitter cycles or disconnected nodes not reachable from the single OLT. Main application CI run `51975995996` passed all five jobs: 95 web tests, 100 API tests on Python 3.12, 100 on Python 3.14, lint, Docker build, npm audit, and `pip-audit --strict`; the Python audit reported `No known vulnerabilities found`.
 
 However, production readiness is **not accepted**. Remaining material gates are external encrypted-backup/restore, real mailbox/password authentication with two independent accounts, clean OS install/launch/uninstall, full accessibility/E2E, complete secret/history scanning, independent security/load testing, expert optical review, and branch protection. The new Python dependency audit passed; it does not replace these controls.
 
@@ -19,9 +20,9 @@ This report deliberately distinguishes package-build evidence from installation 
 
 | Acceptance area | Status | Evidence / boundary |
 | --- | --- | --- |
-| Latest `main`, PR state and CI | **PASS** | Application commit `59a69d4` (PR #42) is merged; main CI run #51975995996 passed all five jobs, including the Python dependency audit. PR #43 is documentation synchronization only. |
-| API test count discrepancy | **PASS** | Historical counts progressed from 92 to 98 to 99; latest main run #51975995996 has 100 API tests passed on Python 3.12 and 100 on Python 3.14. |
-| Render latest commit deployment | **PASS** | Application commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94` is `live` as Render deployment `dep-dcnuqurbc2fs73fo5nr0`. |
+| Latest `main`, PR state and CI | **PASS** | Main head `aa80ad7` (PR #43, documentation-only); application baseline `59a69d4` (PR #42). Main CI #51977235820 passed all five jobs; no open PRs at this check. |
+| API test count discrepancy | **PASS** | Historical counts progressed from 92 to 98 to 99; current application run #51975995996 has 100 API tests on Python 3.12 and 100 on Python 3.14. |
+| Render latest commit deployment | **PASS** | Main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a` is live as deployment `dep-dcnutr0m7kps738parkg`; this is documentation-only over application baseline `59a69d4`. |
 | Direct `/api/v1/health/ready` HTTP check | **PASS — current commit** | GitHub-hosted GET-only smoke run [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) targeted commit `59a69d4`: `/api/v1/health` and `/api/v1/health/ready` both returned HTTP 200; readiness reported database `ok`, auth `configured`. |
 | Isolated Neon snapshot/restore | **PASS** | Synthetic three-row dataset restored to a separate branch with matching row count and MD5. |
 | Encrypted external S3 backup and restore | **BLOCKED** | `pg_dump`, `age`, `rclone` and an accessible S3 target/credentials were not available here. |
@@ -43,13 +44,13 @@ This report deliberately distinguishes package-build evidence from installation 
 
 ### Current repository state
 
-- Latest main/application commit at this update: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42). The previous detailed acceptance baseline is `c1f42ad42c60f236042346c54d94413e7327f9de`; PR #42's graph-parity correction and Python security gate are covered by current post-merge CI.
-- Open pull-request count at the PR #42 merge point: **0**. PR #43 is a documentation-only synchronization of these records and does not change application code.
-- PRs #28 through #42 are merged at this code update point. PR #36 rejects direct OLT-to-ONT links; PR #42 rejects disconnected/unreachable splitter cycles and adds Python dependency auditing.
-- Current post-merge main CI run: [#51975995996](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51975995996).
-- All five jobs passed: `web-build`, `api-tests (3.12)`, `api-tests (3.14)`, `container-build`, and `api-security-audit`.
+- Current main head: `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only); current application-code baseline: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42).
+- No open pull requests were reported after PR #43 merged.
+- PRs #28 through #43 are merged. PR #36 rejects direct OLT-to-ONT links; PR #42 rejects disconnected/unreachable splitter cycles and adds Python dependency auditing; PR #43 reconciles current handoff/release documents.
+- Application-code CI: [#51975995996](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51975995996). Final main-head CI after PR #43: [#51977235820](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51977235820).
+- Both runs passed all five jobs: `web-build`, `api-tests (3.12)`, `api-tests (3.14)`, `container-build`, and `api-security-audit`.
 
-### API test-count discrepancy: 92 vs 98 vs 99
+### API test-count progression: 92 → 98 → 99 → 100
 
 The discrepancy is explained by actual GitHub Actions job logs, not by an estimate:
 
@@ -59,9 +60,10 @@ The discrepancy is explained by actual GitHub Actions job logs, not by an estima
 | [#51962007494](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51962007494) | 92 passed | 92 passed | Same earlier test-suite count. |
 | [#51962783829](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51962783829) | 98 passed | 98 passed | Shared PON contract fixture coverage is present. |
 | [#51963789447](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51963789447) | 98 passed | 98 passed | Later main verification before the final PON correction. |
-| [#51968159522](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51968159522) | **99 passed** | **99 passed** | Latest main after PR #36 added the direct OLT-to-ONT invalid case. |
+| [#51968159522](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51968159522) | **99 passed** | **99 passed** | After PR #36 added the direct OLT-to-ONT invalid case. |
+| [#51975995996](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51975995996) | **100 passed** | **100 passed** | After PR #42 added the disconnected/unreachable PON graph regression. |
 
-The old count of 92 was a valid earlier run, not a test failure. The count rose to 98 with the shared PON contract fixtures, then to 99 after the new direct OLT-to-ONT regression was added. Latest post-PR-42 main CI reports **95 Vitest tests passed across seven test files**, **100 API tests passed** on each of Python 3.12 and 3.14, and successful lint/Docker jobs. npm audit passed, and the new `pip-audit --strict` job reported no known vulnerabilities.
+The earlier counts were valid runs of smaller test suites, not failures. The count rose to 98 with shared PON contract fixtures, 99 after the direct OLT-to-ONT regression, and 100 after the detached/unreachable PON graph regression in PR #42. Latest post-PR-42 main CI reports **95 Vitest tests passed across seven test files**, **100 API tests passed** on each of Python 3.12 and 3.14, and successful lint/Docker jobs. npm audit passed, and the new `pip-audit --strict` job reported no known vulnerabilities.
 
 ### PR #36 — acceptance finding and correction
 
@@ -79,8 +81,7 @@ Render service configuration was inspected:
 - Branch: `main`; auto-deploy waits for checks to pass.
 - Runtime: Docker, Frankfurt region, one instance, free plan.
 - Configured Render health-check path: `/api/v1/health` (liveness).
-- Audited application-code commit: `c1f42ad42c60f236042346c54d94413e7327f9de`; Render deployment `dep-dcntqa8m7kps738njtb0` is `live`.
-- Latest documentation-only main commit: `92d2e6115c6283cb68815f3c3b17fdba47cd4a09`; Render deployment `dep-dcntvq29lscs73c7kg30` is also `live`.
+- Historical deployments above were superseded. Current main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a` is live as deployment `dep-dcnutr0m7kps738parkg`; it is a documentation-only commit over application-code baseline `59a69d4`.
 
 **Direct readiness result: PASS.**
 
@@ -91,7 +92,7 @@ The container used for source inspection could not resolve the Render hostname, 
 
 The probe asserted both HTTP status codes and JSON fields; the GitHub Actions job completed **success**. No authorization, account action, database write or migration was involved. The probe workflow was temporary and remains on its acceptance branch; it was not merged into the product workflows.
 
-At the time of the probe, Render had confirmed the application-code baseline `c1f42ad42c60f236042346c54d94413e7327f9de` live as deployment `dep-dcntqa8m7kps738njtb0` and the subsequent documentation-only main commit `0ff9337e8634db78641bcf43c3b382ab116edf7a` live as deployment `dep-dcnttutckfvc739bk010`. The latter contains the same application code. Render's configured health-check path remains `/api/v1/health`; this separate smoke workflow directly tested the readiness endpoint as requested.
+That earlier probe was performed against the then-current application baseline. The latest GET-only probe [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) explicitly identified application commit `59a69d4` and passed both endpoints. The subsequent PR #43 documentation-only main deployment retains the same application code; latest Render state is `aa80ad7` via `dep-dcnutr0m7kps738parkg` (`live`). Render's configured health-check path remains `/api/v1/health`.
 
 ## 5. Backup and restore acceptance
 
@@ -235,7 +236,7 @@ Not verified:
 ### Dependency review
 
 - Latest npm audit in CI: **zero reported vulnerabilities** at moderate-or-higher threshold.
-- Python dependency vulnerability audit: **NOT TESTED**. No `pip-audit` or equivalent job/tool was available in this run. Python dependencies are declared with version ranges rather than a fully locked requirements set. Do not interpret the npm audit result as covering Python packages.
+- Python dependency vulnerability audit: **PASS — runtime dependency scope**. Main run #51975995996 executes `pip-audit --strict` and reports `No known vulnerabilities found`. The audit scans the declared runtime dependency environment, not a complete lockfile or every development/build tool. Python dependencies still use version ranges rather than a fully locked/reproducible requirements set.
 
 ## 10. Production safety boundary
 
@@ -265,12 +266,22 @@ The following were deliberately not done:
 The current main build and deployment are green, and selected engineering/snapshot tests pass. The outstanding BLOCKED and NOT TESTED gates above are material to production security, recoverability, operability, accessibility and desktop support. FiberLearn may continue to be described as an educational and demonstration application with explicit limitations, but this acceptance run does not authorize a `READY FOR PRODUCTION` claim.
 
 
-## 13. Current verified update — PR #42 (26 December 2026)
+## 13. Application-code verification — PR #42 (26 December 2026)
 
 - Current main/application commit: `59a69d43bf6344149b659ac98ad6ffb6009ebc94`.
 - PR #42 fixes frontend PON graph reachability/cycle validation and shares an invalid detached-cycle fixture with Python tests.
 - Main CI run [#51975995996](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51975995996): all five jobs passed; 95 web tests; 100 API tests on Python 3.12 and 100 on Python 3.14; lint and Docker build passed; npm audit passed; `pip-audit --strict` reported no known vulnerabilities.
 - Current Render deployment: `dep-dcnuqurbc2fs73fo5nr0` (`live`) for commit `59a69d4`.
 - GET-only production smoke run [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) returned HTTP 200 for both liveness and readiness; the response reported database `ok` and auth `configured`.
-- Main desktop workflow run `51975996074` successfully built and validated the Linux and Windows artifact formats.
+- Main desktop workflow run `51975996074` successfully built and validated Linux and Windows artifact formats.
+- PR #43 documentation sync main CI run [#51977235820](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51977235820) passed all five jobs. Render's latest main-head deployment `dep-dcnutr0m7kps738parkg` is `live`; it contains the unchanged application baseline `59a69d4`.
 - This update does not close real two-account/email acceptance, external encrypted backup/restore, clean desktop OS acceptance, E2E/accessibility, full Gitleaks/history review, independent penetration/load testing, expert optical review, or branch-protection gates.
+
+
+## 14. Current repository and deployment snapshot — PR #43 (26 December 2026)
+
+- Current main head: `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). Application-code baseline remains `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42).
+- Main-head CI run [#51977235820](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51977235820) passed all five jobs.
+- Current Render deployment: `dep-dcnutr0m7kps738parkg`, status `live`, for main head `aa80ad7`. The deployment contains the same application code as baseline `59a69d4` because PR #43 changed documentation only.
+- GET-only health/readiness smoke run [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) had already verified the application baseline `59a69d4`: both endpoints returned HTTP 200; readiness reported database `ok` and auth `configured`.
+- This updated snapshot does not change the production decision: **NOT READY FOR PRODUCTION** until all material acceptance gates above are completed.
