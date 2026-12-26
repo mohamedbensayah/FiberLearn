@@ -376,6 +376,102 @@
           }
         ]
       }
+    },
+    "unreachable splitter cycle": {
+      "kind": "fiberlearn-branched-pon",
+      "design": {
+        "name": "PON with unreachable splitter cycle",
+        "txPowerDbm": 3,
+        "requiredMarginDb": 3,
+        "nodes": [
+          {
+            "id": "olt",
+            "kind": "olt",
+            "label": "OLT"
+          },
+          {
+            "id": "s1",
+            "kind": "splitter",
+            "label": "Splitter",
+            "ratio": 4,
+            "excessLossDb": 1.2
+          },
+          {
+            "id": "ont1",
+            "kind": "ont",
+            "label": "ONT",
+            "sensitivityDbm": -27
+          },
+          {
+            "id": "s2",
+            "kind": "splitter",
+            "label": "Detached splitter 1:4",
+            "ratio": 4,
+            "excessLossDb": 1.2
+          },
+          {
+            "id": "s3",
+            "kind": "splitter",
+            "label": "Detached splitter 1:4",
+            "ratio": 4,
+            "excessLossDb": 1.2
+          }
+        ],
+        "links": [
+          {
+            "id": "l1",
+            "from": "olt",
+            "to": "s1",
+            "segment": "feeder",
+            "lengthKm": 5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 4,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          },
+          {
+            "id": "l2",
+            "from": "s1",
+            "to": "ont1",
+            "segment": "drop",
+            "lengthKm": 0.5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 1,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          },
+          {
+            "id": "l3",
+            "from": "s2",
+            "to": "s3",
+            "segment": "distribution",
+            "lengthKm": 1,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 0,
+            "connectorLossDb": 0,
+            "spliceCount": 0,
+            "spliceLossDb": 0,
+            "otherLossDb": 0
+          },
+          {
+            "id": "l4",
+            "from": "s3",
+            "to": "s2",
+            "segment": "distribution",
+            "lengthKm": 1,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 0,
+            "connectorLossDb": 0,
+            "spliceCount": 0,
+            "spliceLossDb": 0,
+            "otherLossDb": 0
+          }
+        ]
+      }
     }
   }
 }
