@@ -6,7 +6,9 @@ import {
 import { FiberAnatomy, FaultTrace, LossWaterfall, NetworkTopology, OtdrExplorer, ReportOverview } from './InteractiveVisuals';
 import { decodeDesign, encodeDesign } from './share';
 import CloudProjectsPanel from './CloudProjectsPanel';
-import PonDesigner, { initialPonDesign } from './PonDesigner';\nimport PonCloudProjectsPanel from './PonCloudProjectsPanel';\nimport type { PonDesign } from './pon';
+import PonDesigner, { initialPonDesign } from './PonDesigner';
+import PonCloudProjectsPanel from './PonCloudProjectsPanel';
+import type { PonDesign } from './pon';
 
 const LearningAcademy = lazy(() => import('./LearningAcademy'));
 
@@ -135,7 +137,8 @@ type Props = { page: WorkspacePage; language: Language };
 export default function Workspace({ page, language }: Props) {
   const t = copy[language];
   const [calculator, setCalculator] = useState<CalculatorInput>(readSavedCalculator);
-  const [design, setDesign] = useState<Design>(() => readDesign(DRAFT_KEY) ?? readDesign(PROJECT_KEY) ?? defaultDesign);\n  const [ponDesign, setPonDesign] = useState<PonDesign>(initialPonDesign);
+  const [design, setDesign] = useState<Design>(() => readDesign(DRAFT_KEY) ?? readDesign(PROJECT_KEY) ?? defaultDesign);
+  const [ponDesign, setPonDesign] = useState<PonDesign>(initialPonDesign);
   const [message, setMessage] = useState('');
   const [powerDbm, setPowerDbm] = useState(-10);
   const [fault, setFault] = useState<Fault>('clean');
@@ -181,7 +184,8 @@ export default function Workspace({ page, language }: Props) {
     const shared = decodeDesign(window.location.hash.slice(3));
     window.history.replaceState(window.history.state, '', window.location.pathname);
     if (!shared) setMessage(t.labels.invalid);
-    else if (window.confirm(`${t.labels.openShared}\n${shared.name}`)) {
+    else if (window.confirm(`${t.labels.openShared}
+${shared.name}`)) {
       setDesign(shared);
       setMessage(t.labels.loaded);
     }
@@ -341,7 +345,8 @@ export default function Workspace({ page, language }: Props) {
           {!network.ok ? errorPanel(network.errors) : !calc.ok ? errorPanel(calc.errors) : <>
           <ReportOverview language={language} loss={network.total} receive={network.receive} margin={network.margin} target={network.requiredMargin} />
           <div className="workspace-panel report-preview"><div className="eyebrow">FIBERLEARN · 0.1.0</div><h2>{design.name}</h2><p>{t.labels.generated}</p><h3>{t.labels.reportNetwork}</h3><p>{design.lengthKm.toFixed(2)} km · {design.nodes.length} {t.labels.totalNodes}</p><h3>{t.labels.reportBudget} — {t.pages.network}</h3><div className="report-lines"><span>{t.labels.fiberLoss}</span><strong>{network.fiberLoss.toFixed(2)} dB</strong><span>{t.labels.component}</span><strong>{network.componentLoss.toFixed(2)} dB</strong><span>{t.labels.splitDivision}</span><strong>{network.splitterDivision.toFixed(2)} dB</strong><span>{t.labels.splitExcess}</span><strong>{network.splitterExcess.toFixed(2)} dB</strong><span>{t.labels.totalLoss}</span><strong>{network.total.toFixed(2)} dB</strong><span>{t.labels.rx}</span><strong>{network.receive.toFixed(2)} dBm</strong><span>{t.labels.availableMargin}</span><strong>{network.margin.toFixed(2)} dB</strong></div><h3>{t.labels.reportBudget} — {t.pages.calculator}</h3><div className="report-lines"><span>{t.labels.totalLoss}</span><strong>{calc.total.toFixed(2)} dB</strong><span>{t.labels.rx}</span><strong>{calc.receive.toFixed(2)} dBm</strong><span>{t.labels.availableMargin}</span><strong>{calc.margin.toFixed(2)} dB</strong></div><p className="workspace-note">{t.labels.disclaimer}</p></div>
-          <div className="workspace-panel"><div className="workspace-actions"><button type="button" className="workspace-button primary" onClick={() => downloadFile('fiberlearn-report.json', JSON.stringify({ schemaVersion: 1, application: 'FiberLearn', generatedAt: new Date().toISOString(), design, networkResults: network, calculator, calculatorResults: calc }, null, 2), 'application/json')}>{t.labels.exportJson}</button><button type="button" className="workspace-button secondary" onClick={() => downloadFile('fiberlearn-report.csv', [['metric', 'value', 'unit'], ['fiber_loss', network.fiberLoss, 'dB'], ['component_loss', network.componentLoss, 'dB'], ['total_loss', network.total, 'dB'], ['receive_power', network.receive, 'dBm'], ['available_margin', network.margin, 'dB']].map((row) => row.join(',')).join('\n'), 'text/csv')}>{t.labels.exportCsv}</button><button type="button" className="workspace-button secondary" onClick={() => window.print()}>{t.labels.print}</button></div></div>
+          <div className="workspace-panel"><div className="workspace-actions"><button type="button" className="workspace-button primary" onClick={() => downloadFile('fiberlearn-report.json', JSON.stringify({ schemaVersion: 1, application: 'FiberLearn', generatedAt: new Date().toISOString(), design, networkResults: network, calculator, calculatorResults: calc }, null, 2), 'application/json')}>{t.labels.exportJson}</button><button type="button" className="workspace-button secondary" onClick={() => downloadFile('fiberlearn-report.csv', [['metric', 'value', 'unit'], ['fiber_loss', network.fiberLoss, 'dB'], ['component_loss', network.componentLoss, 'dB'], ['total_loss', network.total, 'dB'], ['receive_power', network.receive, 'dBm'], ['available_margin', network.margin, 'dB']].map((row) => row.join(',')).join('
+'), 'text/csv')}>{t.labels.exportCsv}</button><button type="button" className="workspace-button secondary" onClick={() => window.print()}>{t.labels.print}</button></div></div>
           </>}
         </>
       )}
