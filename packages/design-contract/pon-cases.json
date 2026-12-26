@@ -1,0 +1,345 @@
+{
+  "valid": {
+    "baseline": {
+      "kind": "fiberlearn-branched-pon",
+      "design": {
+        "name": "PON contract baseline",
+        "txPowerDbm": 3,
+        "requiredMarginDb": 3,
+        "nodes": [
+          {
+            "id": "olt",
+            "kind": "olt",
+            "label": "OLT"
+          },
+          {
+            "id": "s1",
+            "kind": "splitter",
+            "label": "Splitter",
+            "ratio": 4,
+            "excessLossDb": 1.2
+          },
+          {
+            "id": "ont1",
+            "kind": "ont",
+            "label": "ONT",
+            "sensitivityDbm": -27
+          }
+        ],
+        "links": [
+          {
+            "id": "l1",
+            "from": "olt",
+            "to": "s1",
+            "segment": "feeder",
+            "lengthKm": 5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 4,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          },
+          {
+            "id": "l2",
+            "from": "s1",
+            "to": "ont1",
+            "segment": "drop",
+            "lengthKm": 0.5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 1,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          }
+        ]
+      }
+    }
+  },
+  "invalid": {
+    "unknown design field": {
+      "kind": "fiberlearn-branched-pon",
+      "design": {
+        "name": "PON contract baseline",
+        "txPowerDbm": 3,
+        "requiredMarginDb": 3,
+        "unexpected": true,
+        "nodes": [
+          {
+            "id": "olt",
+            "kind": "olt",
+            "label": "OLT"
+          },
+          {
+            "id": "s1",
+            "kind": "splitter",
+            "label": "Splitter",
+            "ratio": 4,
+            "excessLossDb": 1.2
+          },
+          {
+            "id": "ont1",
+            "kind": "ont",
+            "label": "ONT",
+            "sensitivityDbm": -27
+          }
+        ],
+        "links": [
+          {
+            "id": "l1",
+            "from": "olt",
+            "to": "s1",
+            "segment": "feeder",
+            "lengthKm": 5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 4,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          },
+          {
+            "id": "l2",
+            "from": "s1",
+            "to": "ont1",
+            "segment": "drop",
+            "lengthKm": 0.5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 1,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          }
+        ]
+      }
+    },
+    "unknown node field": {
+      "kind": "fiberlearn-branched-pon",
+      "design": {
+        "name": "PON contract baseline",
+        "txPowerDbm": 3,
+        "requiredMarginDb": 3,
+        "nodes": [
+          {
+            "id": "olt",
+            "kind": "olt",
+            "label": "OLT",
+            "extra": true
+          },
+          {
+            "id": "s1",
+            "kind": "splitter",
+            "label": "Splitter",
+            "ratio": 4,
+            "excessLossDb": 1.2
+          },
+          {
+            "id": "ont1",
+            "kind": "ont",
+            "label": "ONT",
+            "sensitivityDbm": -27
+          }
+        ],
+        "links": [
+          {
+            "id": "l1",
+            "from": "olt",
+            "to": "s1",
+            "segment": "feeder",
+            "lengthKm": 5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 4,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          },
+          {
+            "id": "l2",
+            "from": "s1",
+            "to": "ont1",
+            "segment": "drop",
+            "lengthKm": 0.5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 1,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          }
+        ]
+      }
+    },
+    "node id exceeds 100 characters": {
+      "kind": "fiberlearn-branched-pon",
+      "design": {
+        "name": "PON contract baseline",
+        "txPowerDbm": 3,
+        "requiredMarginDb": 3,
+        "nodes": [
+          {
+            "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "kind": "olt",
+            "label": "OLT"
+          },
+          {
+            "id": "s1",
+            "kind": "splitter",
+            "label": "Splitter",
+            "ratio": 4,
+            "excessLossDb": 1.2
+          },
+          {
+            "id": "ont1",
+            "kind": "ont",
+            "label": "ONT",
+            "sensitivityDbm": -27
+          }
+        ],
+        "links": [
+          {
+            "id": "l1",
+            "from": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "to": "s1",
+            "segment": "feeder",
+            "lengthKm": 5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 4,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          },
+          {
+            "id": "l2",
+            "from": "s1",
+            "to": "ont1",
+            "segment": "drop",
+            "lengthKm": 0.5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 1,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          }
+        ]
+      }
+    },
+    "link endpoint must be a string": {
+      "kind": "fiberlearn-branched-pon",
+      "design": {
+        "name": "PON contract baseline",
+        "txPowerDbm": 3,
+        "requiredMarginDb": 3,
+        "nodes": [
+          {
+            "id": "olt",
+            "kind": "olt",
+            "label": "OLT"
+          },
+          {
+            "id": "s1",
+            "kind": "splitter",
+            "label": "Splitter",
+            "ratio": 4,
+            "excessLossDb": 1.2
+          },
+          {
+            "id": "ont1",
+            "kind": "ont",
+            "label": "ONT",
+            "sensitivityDbm": -27
+          }
+        ],
+        "links": [
+          {
+            "id": "l1",
+            "from": 7,
+            "to": "s1",
+            "segment": "feeder",
+            "lengthKm": 5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 4,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          },
+          {
+            "id": "l2",
+            "from": "s1",
+            "to": "ont1",
+            "segment": "drop",
+            "lengthKm": 0.5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 1,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          }
+        ]
+      }
+    },
+    "unknown link field": {
+      "kind": "fiberlearn-branched-pon",
+      "design": {
+        "name": "PON contract baseline",
+        "txPowerDbm": 3,
+        "requiredMarginDb": 3,
+        "nodes": [
+          {
+            "id": "olt",
+            "kind": "olt",
+            "label": "OLT"
+          },
+          {
+            "id": "s1",
+            "kind": "splitter",
+            "label": "Splitter",
+            "ratio": 4,
+            "excessLossDb": 1.2
+          },
+          {
+            "id": "ont1",
+            "kind": "ont",
+            "label": "ONT",
+            "sensitivityDbm": -27
+          }
+        ],
+        "links": [
+          {
+            "id": "l1",
+            "from": "olt",
+            "to": "s1",
+            "segment": "feeder",
+            "lengthKm": 5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 4,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0,
+            "spare": "x"
+          },
+          {
+            "id": "l2",
+            "from": "s1",
+            "to": "ont1",
+            "segment": "drop",
+            "lengthKm": 0.5,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 1,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          }
+        ]
+      }
+    }
+  }
+}

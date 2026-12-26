@@ -50,75 +50,144 @@ const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFi
 const inRange = (n: unknown, min: number, max: number) => finite(n) && n >= min && n <= max;
 
 export function validatePonDesign(value: unknown): PonIssue[] {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return [{ field: 'design', message: 'Design must be an object.' }];
-  const d = value as Partial<PonDesign>;
   const issues: PonIssue[] = [];
-  if (typeof d.name !== 'string' || !d.name.trim() || d.name.length > 160) issues.push({ field: 'name', message: 'Name is required and must be at most 160 characters.' });
+  const isRecord = (candidate: unknown): candidate is Record<string, unknown> =>
+    typeof candidate === 'object' && candidate !== null && !Array.isArray(candidate);
+  const checkKeys = (record: Record<string, unknown>, allowed: readonly string[], field: string) => {
+    for (const key of Object.keys(record)) {
+      if (!allowed.includes(key)) issues.push({ field: `${field}.${key}`, message: 'Unknown field.' });
+    }
+  };
+  const validText = (candidate: unknown, min: number, max: number): candidate is string =>
+    typeof candidate === 'string' && candidate.length >= min && candidate.length <= max;
+
+  if (!isRecord(value)) return [{ field: 'design', message: 'Design must be an object.' }];
+  checkKeys(value, ['name', 'txPowerDbm', 'requiredMarginDb', 'nodes', 'links'], 'design');
+  const d = value;
+  if (!validText(d.name, 1, 160)) issues.push({ field: 'name', message: 'Name must contain 1–160 characters.' });
   if (!inRange(d.txPowerDbm, -60, 30)) issues.push({ field: 'txPowerDbm', message: 'OLT power must be between -60 and 30 dBm.' });
   if (!inRange(d.requiredMarginDb, 0, 30)) issues.push({ field: 'requiredMarginDb', message: 'Required margin must be between 0 and 30 dB.' });
-  if (!Array.isArray(d.nodes) || d.nodes.length < 2 || d.nodes.length > 200) return [...issues, { field: 'nodes', message: 'A design needs 2–200 nodes.' }];
-  if (!Array.isArray(d.links) || d.links.length < 1 || d.links.length > 400) return [...issues, { field: 'links', message: 'A design needs 1–400 links.' }];
-  const ids = new Set<string>();
-  for (const [i, node] of d.nodes.entries()) {
-    if (!node || typeof node !== 'object' || !['olt', 'splitter', 'ont'].includes((node as PonNode).kind)) {
-      issues.push({ field: `nodes.${i}`, message: 'Unknown node type.' }); continue;
-    }
-    if (!node.id || ids.has(node.id)) issues.push({ field: `nodes.${i}.id`, message: 'Node IDs must be unique and non-empty.' });
-    ids.add(node.id);
-    if (typeof node.label !== 'string' || !node.label.trim() || node.label.length > 80) issues.push({ field: `nodes.${i}.label`, message: 'Node label is required.' });
-    if (node.kind === 'splitter' && (!Number.isInteger(node.ratio) || node.ratio < 2 || node.ratio > 128 || !inRange(node.excessLossDb, 0, 30))) {
-      issues.push({ field: `nodes.${i}`, message: 'Splitter ratio must be an integer from 2 to 128 and excess loss 0–30 dB.' });
-    }
-    if (node.kind === 'ont' && !inRange(node.sensitivityDbm, -60, 10)) issues.push({ field: `nodes.${i}.sensitivityDbm`, message: 'ONT sensitivity must be between -60 and 10 dBm.' });
+
+  if (!Array.isArray(d.nodes) || d.nodes.length < 2 || d.nodes.length > 200) {
+    issues.push({ field: 'nodes', message: 'A design needs 2–200 nodes.' });
+    return issues;
   }
-  const validNodes = d.nodes.filter((node): node is PonNode => Boolean(node && typeof node === 'object' && ['olt', 'splitter', 'ont'].includes((node as PonNode).kind)));
-  const olts = validNodes.filter((n) => n.kind === 'olt');
-  if (olts.length !== 1) issues.push({ field: 'nodes', message: 'Exactly one OLT is required.' });
-  const byId = new Map(validNodes.map((n) => [n.id, n]));
-  const parents = new Map<string, number>();
-  const children = new Map<string, PonLink[]>();
-  const edgeIds = new Set<string>();
-  for (const [i, link] of d.links.entries()) {
-    if (!link || !byId.has(link.from) || !byId.has(link.to) || link.from === link.to) {
-      issues.push({ field: `links.${i}`, message: 'Each link must connect two different existing nodes.' }); continue;
+  if (!Array.isArray(d.links) || d.links.length < 1 || d.links.length > 400) {
+    issues.push({ field: 'links', message: 'A design needs 1–400 links.' });
+    return issues;
+  }
+
+  const nodeIds = new Set<string>();
+  const validNodes: PonNode[] = [];
+  for (const [index, raw] of d.nodes.entries()) {
+    const field = `nodes.${index}`;
+    if (!isRecord(raw) || !['olt', 'splitter', 'ont'].includes(String(raw.kind))) {
+      issues.push({ field, message: 'Unknown or malformed node type.' });
+      continue;
     }
-    if (!link.id || edgeIds.has(link.id)) issues.push({ field: `links.${i}.id`, message: 'Link IDs must be unique.' });
-    edgeIds.add(link.id);
-    parents.set(link.to, (parents.get(link.to) ?? 0) + 1);
-    const from = byId.get(link.from)!;
-    const to = byId.get(link.to)!;
-    if (from.kind === 'ont' || to.kind === 'olt') issues.push({ field: `links.${i}`, message: 'Links must flow from OLT through splitters toward ONTs.' });
-    if (!['feeder', 'distribution', 'drop'].includes(link.segment)) issues.push({ field: `links.${i}.segment`, message: 'Unknown fibre segment.' });
-    if (link.segment === 'feeder' && from.kind !== 'olt') issues.push({ field: `links.${i}.segment`, message: 'Feeder links must start at the OLT.' });
-    if (link.segment === 'distribution' && from.kind !== 'splitter') issues.push({ field: `links.${i}.segment`, message: 'Distribution links must start at a splitter.' });
-    if (link.segment === 'drop' && to.kind !== 'ont') issues.push({ field: `links.${i}.segment`, message: 'Drop links must terminate at an ONT.' });
-    if (to.kind === 'ont' && link.segment !== 'drop') issues.push({ field: `links.${i}.segment`, message: 'Every ONT must be reached through a drop segment.' });
-    if (to.kind === 'splitter' && link.segment === 'drop') issues.push({ field: `links.${i}.segment`, message: 'Drop segments cannot feed another splitter.' });
-    if (from.kind === 'olt' && to.kind === 'ont') issues.push({ field: `links.${i}`, message: 'PON ONTs must be reached through at least one passive splitter.' });
+    const kind = raw.kind as PonNode['kind'];
+    const allowed = kind === 'olt'
+      ? ['id', 'kind', 'label']
+      : kind === 'splitter'
+        ? ['id', 'kind', 'label', 'ratio', 'excessLossDb']
+        : ['id', 'kind', 'label', 'sensitivityDbm'];
+    checkKeys(raw, allowed, field);
+
+    const idValid = validText(raw.id, 1, 100);
+    if (!idValid) issues.push({ field: `${field}.id`, message: 'Node ID must contain 1–100 characters.' });
+    else if (nodeIds.has(raw.id as string)) issues.push({ field: `${field}.id`, message: 'Node IDs must be unique.' });
+    else nodeIds.add(raw.id as string);
+
+    if (!validText(raw.label, 0, 100)) issues.push({ field: `${field}.label`, message: 'Node label must be at most 100 characters.' });
+    if (kind === 'splitter') {
+      if (!inRange(raw.ratio, 2, 128) || !Number.isInteger(raw.ratio)) {
+        issues.push({ field: `${field}.ratio`, message: 'Splitter ratio must be an integer from 2 to 128.' });
+      }
+      if (!inRange(raw.excessLossDb, 0, 30)) issues.push({ field: `${field}.excessLossDb`, message: 'Splitter excess loss must be 0–30 dB.' });
+    }
+    if (kind === 'ont' && !inRange(raw.sensitivityDbm, -60, 10)) {
+      issues.push({ field: `${field}.sensitivityDbm`, message: 'ONT sensitivity must be between -60 and 10 dBm.' });
+    }
+    if (idValid) validNodes.push(raw as unknown as PonNode);
+  }
+
+  const linkIds = new Set<string>();
+  const graphLinks: Array<{ id: string; from: string; to: string; segment: string }> = [];
+  for (const [index, raw] of d.links.entries()) {
+    const field = `links.${index}`;
+    if (!isRecord(raw)) {
+      issues.push({ field, message: 'Link must be an object.' });
+      continue;
+    }
+    checkKeys(raw, [
+      'id', 'from', 'to', 'segment', 'lengthKm', 'attenuationDbKm',
+      'connectorCount', 'connectorLossDb', 'spliceCount', 'spliceLossDb', 'otherLossDb',
+    ], field);
+
+    if (!validText(raw.id, 1, 100)) issues.push({ field: `${field}.id`, message: 'Link ID must contain 1–100 characters.' });
+    else if (linkIds.has(raw.id)) issues.push({ field: `${field}.id`, message: 'Link IDs must be unique.' });
+    else linkIds.add(raw.id);
+    const fromValid = validText(raw.from, 1, 100);
+    const toValid = validText(raw.to, 1, 100);
+    if (!fromValid || !toValid) issues.push({ field, message: 'Link endpoints must contain 1–100 character node IDs.' });
+    if (!['feeder', 'distribution', 'drop'].includes(String(raw.segment))) {
+      issues.push({ field: `${field}.segment`, message: 'Unknown fibre segment.' });
+    }
     const numeric = [
-      ['lengthKm', link.lengthKm, 0, 500], ['attenuationDbKm', link.attenuationDbKm, 0, 10],
-      ['connectorCount', link.connectorCount, 0, 500], ['connectorLossDb', link.connectorLossDb, 0, 20],
-      ['spliceCount', link.spliceCount, 0, 1000], ['spliceLossDb', link.spliceLossDb, 0, 20],
-      ['otherLossDb', link.otherLossDb, 0, 50],
+      ['lengthKm', raw.lengthKm, 0, 500, false],
+      ['attenuationDbKm', raw.attenuationDbKm, 0, 10, false],
+      ['connectorCount', raw.connectorCount, 0, 500, true],
+      ['connectorLossDb', raw.connectorLossDb, 0, 20, false],
+      ['spliceCount', raw.spliceCount, 0, 1000, true],
+      ['spliceLossDb', raw.spliceLossDb, 0, 20, false],
+      ['otherLossDb', raw.otherLossDb, 0, 50, false],
     ] as const;
-    for (const [key, val, min, max] of numeric) {
-      if (!inRange(val, min, max) || (key.endsWith('Count') && !Number.isInteger(val))) issues.push({ field: `links.${i}.${key}`, message: `Invalid ${key}.` });
+    for (const [key, candidate, min, max, integer] of numeric) {
+      if (!inRange(candidate, min, max) || (integer && !Number.isInteger(candidate))) {
+        issues.push({ field: `${field}.${key}`, message: `Invalid ${key}.` });
+      }
     }
-    const list = children.get(link.from) ?? [];
-    list.push(link); children.set(link.from, list);
+    if (fromValid && toValid && typeof raw.segment === 'string') {
+      graphLinks.push({ id: typeof raw.id === 'string' ? raw.id : `invalid-${index}`, from: raw.from as string, to: raw.to as string, segment: raw.segment });
+    }
   }
+
+  const byId = new Map(validNodes.map((node) => [node.id, node]));
+  const parents = new Map<string, number>();
+  const children = new Map<string, string[]>();
+  for (const link of graphLinks) {
+    const source = byId.get(link.from);
+    const target = byId.get(link.to);
+    if (!source || !target || link.from === link.to) {
+      issues.push({ field: 'links', message: 'Each link must connect two different existing nodes.' });
+      continue;
+    }
+    if (source.kind === 'ont' || target.kind === 'olt') issues.push({ field: link.id, message: 'Links must flow from OLT through splitters toward ONTs.' });
+    if (link.segment === 'feeder' && source.kind !== 'olt') issues.push({ field: link.id, message: 'Feeder links must start at the OLT.' });
+    if (link.segment === 'distribution' && source.kind !== 'splitter') issues.push({ field: link.id, message: 'Distribution links must start at a splitter.' });
+    if (link.segment === 'drop' && target.kind !== 'ont') issues.push({ field: link.id, message: 'Drop links must terminate at an ONT.' });
+    if (target.kind === 'ont' && link.segment !== 'drop') issues.push({ field: link.id, message: 'Every ONT must be reached through a drop segment.' });
+    if (target.kind === 'splitter' && link.segment === 'drop') issues.push({ field: link.id, message: 'Drop segments cannot feed another splitter.' });
+    if (source.kind === 'olt' && target.kind === 'ont') issues.push({ field: link.id, message: 'PON ONTs must be reached through at least one passive splitter.' });
+    parents.set(link.to, (parents.get(link.to) ?? 0) + 1);
+    children.set(link.from, [...(children.get(link.from) ?? []), link.to]);
+  }
+
   for (const node of validNodes) {
-    if (node.kind === 'splitter' && (children.get(node.id)?.length ?? 0) > node.ratio) {
-      issues.push({ field: node.id, message: 'Splitter capacity exceeded: 1:' + node.ratio + ' supports at most ' + node.ratio + ' directly connected outputs.' });
+    const childCount = children.get(node.id)?.length ?? 0;
+    if (node.kind === 'splitter' && Number.isInteger(node.ratio) && node.ratio >= 2 && childCount > node.ratio) {
+      issues.push({ field: node.id, message: `Splitter capacity exceeded: 1:${node.ratio} supports at most ${node.ratio} directly connected outputs.` });
     }
-    if (node.kind === 'olt' && (parents.get(node.id) ?? 0) !== 0) issues.push({ field: node.id, message: 'OLT cannot have a parent.' });
-    if (node.kind !== 'olt' && (parents.get(node.id) ?? 0) !== 1) issues.push({ field: node.id, message: 'Every splitter and ONT must have exactly one parent.' });
-    if (node.kind === 'ont' && (children.get(node.id)?.length ?? 0) !== 0) issues.push({ field: node.id, message: 'ONT cannot have children.' });
-    if (node.kind === 'splitter' && (children.get(node.id)?.length ?? 0) === 0) issues.push({ field: node.id, message: 'Splitter must feed at least one downstream node.' });
+    const parentCount = parents.get(node.id) ?? 0;
+    if (node.kind === 'olt' && parentCount !== 0) issues.push({ field: node.id, message: 'OLT cannot have a parent.' });
+    if (node.kind !== 'olt' && parentCount !== 1) issues.push({ field: node.id, message: 'Every splitter and ONT must have exactly one parent.' });
+    if (node.kind === 'ont' && childCount !== 0) issues.push({ field: node.id, message: 'ONT cannot have children.' });
+    if (node.kind === 'splitter' && childCount === 0) issues.push({ field: node.id, message: 'Splitter must feed at least one downstream node.' });
   }
+  const olts = validNodes.filter((node) => node.kind === 'olt');
+  if (olts.length !== 1) issues.push({ field: 'nodes', message: 'Exactly one OLT is required.' });
   return issues;
 }
-
 export function calculatePonBudgets(design: PonDesign): { ok: true; budgets: PonOntBudget[] } | { ok: false; issues: PonIssue[] } {
   const issues = validatePonDesign(design);
   if (issues.length) return { ok: false, issues };
