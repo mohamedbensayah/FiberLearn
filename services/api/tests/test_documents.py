@@ -48,3 +48,56 @@ def test_api_rejects_unsupported_documents_with_422(body):
     finally:
         app.dependency_overrides.clear()
     assert response.status_code == 422
+
+
+def pon_document():
+    return {
+        "kind": "fiberlearn-branched-pon",
+        "design": {
+            "name": "PON acceptance tree",
+            "txPowerDbm": 3.0,
+            "requiredMarginDb": 3.0,
+            "nodes": [
+                {"id": "olt", "kind": "olt", "label": "OLT"},
+                {"id": "s1", "kind": "splitter", "label": "Splitter 1:4", "ratio": 4, "excessLossDb": 1.2},
+                {"id": "ont1", "kind": "ont", "label": "ONT 001", "sensitivityDbm": -27.0},
+                {"id": "ont2", "kind": "ont", "label": "ONT 002", "sensitivityDbm": -27.0},
+            ],
+            "links": [
+                {"id": "l1", "from": "olt", "to": "s1", "segment": "feeder", "lengthKm": 5.0,
+                 "attenuationDbKm": 0.25, "connectorCount": 2, "connectorLossDb": 0.3,
+                 "spliceCount": 4, "spliceLossDb": 0.1, "otherLossDb": 0.0},
+                {"id": "l2", "from": "s1", "to": "ont1", "segment": "drop", "lengthKm": 0.5,
+                 "attenuationDbKm": 0.25, "connectorCount": 2, "connectorLossDb": 0.3,
+                 "spliceCount": 1, "spliceLossDb": 0.1, "otherLossDb": 0.0},
+                {"id": "l3", "from": "s1", "to": "ont2", "segment": "drop", "lengthKm": 0.8,
+                 "attenuationDbKm": 0.25, "connectorCount": 2, "connectorLossDb": 0.3,
+                 "spliceCount": 1, "spliceLossDb": 0.1, "otherLossDb": 0.0},
+            ],
+        },
+    }
+
+
+def test_contract_accepts_branched_pon_document():
+    validate_project_document(pon_document())
+
+
+def test_contract_rejects_branched_pon_document_with_unreachable_node():
+    invalid = pon_document()
+    invalid["design"]["nodes"].append(
+        {"id": "ont3", "kind": "ont", "label": "ONT 003", "sensitivityDbm": -27.0}
+    )
+    with pytest.raises(ValueError, match="exactly one parent"):
+        validate_project_document(invalid)
+
+
+def test_api_accepts_branched_pon_document(project_client):
+    client, store, _ = project_client
+    response = client.post("/api/v1/projects", json={
+        "name": "PON cloud project",
+        "document": pon_document(),
+        "schema_version": 1,
+    })
+    assert response.status_code == 201
+    assert response.json()["current_revision"] == 1
+    assert store.projects[str(PROJECT_ID)]["document"]["kind"] == "fiberlearn-branched-pon"
