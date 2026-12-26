@@ -440,3 +440,13 @@ The owner communicates in Arabic and prefers direct progress over repeated expla
 ### Compact restart prompt
 
 Continue FiberLearn from the current `main` branch. Read `docs/PROJECT_CONTEXT.md`, then this `docs/PROJECT_HISTORY.md`, then inspect current commits, Actions, Render deployment and Neon state. Public Web Educational v0.1.0 is live. The code release is `f6393b4e73775d5f59fde82b9acf7b9a9d8fdc08`; PR #6 documentation checkpoint is `90d9b1f502cad2260f884f34ac6680fa4f229ee5`; the complete-history handoff PR #11 merged as `dda382286d8c7ec94c4a345d7ead3bc98639af89`. Post-merge CI run `51941767908` passed 4/4 and Render deploy `dep-dcnqcggm7kps738j96ng` is live. Do not claim full production readiness: two-account live auth/cloud acceptance and external encrypted backups are still open. Start with issues #7 and #8, then #9 and #10. Communicate in Arabic, work through the connected tools where possible, and never invent verification or incur costs without approval.
+
+
+## 2026-12-26 — Branched PON and operations readiness
+
+- Added a PON topology engine with multi-stage splitter traversal and per-ONT budgets.
+- Added a localized PON designer, with editable splitter ratios, excess loss, ONT sensitivity, local persistence and versioned JSON import/export.
+- Added tests for splitter division/excess separation, different ONT paths, disconnected nodes, loops, multiple parents and malformed imports.
+- Added Tauri v2 shell scaffold with Linux CI compilation; desktop packaging and sidecar lifecycle remain incomplete.
+- Added an encrypted external backup script and scheduled GitHub Actions workflow. The external destination and credentials remain owner-configured prerequisites; backup restore has not yet been proven.
+- Inspected Neon Auth production configuration, confirmed the deployed origin is trusted and email/password OTP recovery is enabled, and set the application name to FiberLearn. Dedicated SMTP and real-mailbox/two-account acceptance remain open.
