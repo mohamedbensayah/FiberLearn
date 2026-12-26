@@ -10,6 +10,7 @@
 > **Render evidence:** application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b` was confirmed `live` as deployment `dep-dcnt2sp5efls73e4o3c0`. Documentation-only commits were also deployed live at the recorded audit cutoff; recheck Render after every subsequent main merge.
 > **Readiness:** `READY WITH DOCUMENTED LIMITATIONS` for educational and demonstration use only. Two-account live auth acceptance, external encrypted backup/restore, production email delivery, accessibility/E2E/load/security assurance, and physical instrument validation remain open.
 > **Authoritative audit:** `docs/FINAL_ENGINEERING_AUDIT.md` and `docs/FINAL_RELEASE_REPORT.md`. Older snapshot statements and chronology later in this document are historical and are superseded by this current snapshot and the dated addendum at the end.
+> **ملف الذاكرة (سجل الإضافات المفصل بالعربية):** `docs/MEMORY.md`.
 > **Detailed history:** see `docs/PROJECT_HISTORY.md` for chronological implementation and verification records.
 
 ---
