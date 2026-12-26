@@ -140,6 +140,17 @@ def test_project_cannot_be_read_by_another_user(project_client) -> None:
     assert response.status_code == 404
 
 
+def test_project_patch_rejects_zero_revision(project_client) -> None:
+    client, _, _ = project_client
+    created = client.post("/api/v1/projects", json={"name": "Initial design"})
+    assert created.status_code == 201
+    response = client.patch(
+        f"/api/v1/projects/{PROJECT_ID}",
+        json={"name": "Invalid revision", "expected_revision": 0},
+    )
+    assert response.status_code == 422
+
+
 def test_project_update_uses_revision_guard(project_client) -> None:
     client, _, _ = project_client
     created = client.post("/api/v1/projects", json={"name": "Initial design"})

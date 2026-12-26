@@ -45,5 +45,16 @@ export function waveguide(n1: number, n2: number, radiusUm: number, wavelengthNm
 
 /** First-order chromatic broadening: |D| [ps/(nm·km)] × Δλ [nm] × L [km] = ps. */
 export function chromaticBroadeningPs(d: number, widthNm: number, lengthKm: number): number | null {
-  return Number.isFinite(d) && widthNm >= 0 && lengthKm >= 0 ? Math.abs(d) * widthNm * lengthKm : null;
+  if (
+    !Number.isFinite(d) ||
+    !Number.isFinite(widthNm) ||
+    !Number.isFinite(lengthKm) ||
+    widthNm < 0 ||
+    lengthKm < 0
+  ) {
+    return null;
+  }
+
+  const broadening = Math.abs(d) * widthNm * lengthKm;
+  return Number.isFinite(broadening) ? broadening : null;
 }

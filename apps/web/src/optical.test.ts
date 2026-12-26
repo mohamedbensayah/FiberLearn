@@ -23,6 +23,25 @@ describe('link budget', () => {
     expect(result.receive).toBeCloseTo(-11.23, 2);
   });
 
+  it('separates passive components from splitter loss in the breakdown', () => {
+    const result = calculateNetworkBudget({
+      ...design,
+      nodes: [
+        { id: 'odf', kind: 'odf', label: 'ODF', lossDb: 0.5 },
+        { id: 'splitter', kind: 'splitter', label: '1:8', lossDb: 0, splitRatio: 8, excessLossDb: 1.5 },
+        { id: 'connector', kind: 'connector', label: 'ONT connector', lossDb: 0.3 },
+      ],
+    });
+    if (!result.ok) throw new Error('expected a result');
+    expect(result.componentLoss).toBeCloseTo(0.8, 6);
+    expect(result.splitterDivision).toBeCloseTo(10 * Math.log10(8), 6);
+    expect(result.splitterExcess).toBeCloseTo(1.5, 6);
+    expect(result.total).toBeCloseTo(
+      result.fiberLoss + result.componentLoss + result.splitterDivision + result.splitterExcess,
+      6,
+    );
+  });
+
   it('adds ideal and excess splitter loss once', () => {
     const result = calculateNetworkBudget(design);
     if (!result.ok) throw new Error('expected a result');
@@ -58,6 +77,13 @@ describe('invalid input', () => {
 describe('shared design contract', () => {
   it.each(Object.entries(cases.valid))('accepts %s', (_, value) => expect(isDesign(value)).toBe(true));
   it.each(Object.entries(cases.invalid))('rejects %s', (_, value) => expect(isDesign(value)).toBe(false));
+});
+
+describe('strict property validation', () => {
+  it.each(['constructor', 'toString', '__proto__'])('rejects unexpected property %s', (key) => {
+    const candidate = { ...design, [key]: 'unexpected' };
+    expect(validateDesign(candidate).some((error) => error.field === key)).toBe(true);
+  });
 });
 
 describe('untrusted data', () => {

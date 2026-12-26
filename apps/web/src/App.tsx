@@ -217,7 +217,7 @@ export default function App() {
         <button type="button" className="menu-toggle" aria-label={language === 'ar' ? 'فتح القائمة' : language === 'fr' ? 'Ouvrir le menu' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((open) => !open)}>
           <span></span><span></span><span></span>
         </button>
-        <nav id="primary-navigation" className={`main-nav ${menuOpen ? 'open' : ''}`} aria-label="Primary navigation">
+        <nav id="primary-navigation" className={`main-nav ${menuOpen ? 'open' : ''}`} aria-label={language === 'ar' ? 'التنقل الرئيسي' : language === 'fr' ? 'Navigation principale' : 'Primary navigation'}>
           <Link to="/" className={activePath === '/' ? 'active' : undefined} aria-current={activePath === '/' ? 'page' : undefined}>{t.overview}</Link>
           <Link to="/learning" className={activePath === '/learning' ? 'active' : undefined} aria-current={activePath === '/learning' ? 'page' : undefined}>{t.learning}</Link>
           <Link to="/lab" className={activePath === '/lab' ? 'active' : undefined} aria-current={activePath === '/lab' ? 'page' : undefined}>{language === 'ar' ? 'المختبر' : language === 'fr' ? 'Laboratoire' : 'Optics Lab'}</Link>

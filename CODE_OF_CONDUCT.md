@@ -13,4 +13,4 @@ We are committed to making participation in FiberLearn a welcoming, respectful, 
 Harassment, discrimination, personal attacks, doxxing, intimidation, and publishing private information without consent are not acceptable.
 
 ## Enforcement
-Project maintainers may edit or remove contributions and restrict participation in response to behavior they consider inappropriate, threatening, or harmful. A reporting contact will be published before the first public community release.
+Project maintainers may edit or remove contributions and restrict participation in response to behavior they consider inappropriate, threatening, or harmful. Report conduct concerns privately to the repository owner through the contact method on the GitHub profile: https://github.com/mohamedbensayah.

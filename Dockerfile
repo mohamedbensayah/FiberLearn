@@ -15,8 +15,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY services/api ./services/api
 RUN python -m pip install --no-cache-dir --upgrade pip \
-    && python -m pip install --no-cache-dir ./services/api
+    && python -m pip install --no-cache-dir ./services/api \
+    && groupadd --system --gid 10001 fiberlearn \
+    && useradd --system --uid 10001 --gid fiberlearn --no-create-home --shell /usr/sbin/nologin fiberlearn
 COPY --from=web-build /src/apps/web/dist ./apps/web/dist
 WORKDIR /app/services/api
+USER 10001:10001
 EXPOSE 10000
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]

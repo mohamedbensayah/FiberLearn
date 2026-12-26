@@ -22,6 +22,13 @@ describe('step-index fibre relations', () => {
     expect(fibre.modeFieldUm!).toBeGreaterThan(8.2);
   });
 
+  it('rejects non-finite dispersion inputs and overflowed results', () => {
+    expect(chromaticBroadeningPs(17, Infinity, 40)).toBeNull();
+    expect(chromaticBroadeningPs(17, 0.1, Infinity)).toBeNull();
+    expect(chromaticBroadeningPs(17, Number.NaN, 40)).toBeNull();
+    expect(chromaticBroadeningPs(Number.MAX_VALUE, Number.MAX_VALUE, 40)).toBeNull();
+  });
+
   it('refuses impossible inputs', () => {
     expect(criticalAngleDeg(1, 1.5)).toBeNull();
     expect(numericalAperture(1.4, 1.4)).toBeNull();

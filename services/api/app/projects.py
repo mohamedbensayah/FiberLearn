@@ -81,7 +81,7 @@ class ProjectCreate(BaseModel):
 class ProjectPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    expected_revision: int = Field(ge=0)
+    expected_revision: int = Field(ge=1)
     name: str | None = Field(default=None, min_length=1, max_length=160)
     slug: str | None = Field(
         default=None,

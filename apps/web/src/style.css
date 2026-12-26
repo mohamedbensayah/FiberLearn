@@ -564,3 +564,14 @@ footer { min-height: 75px; border-top: 1px solid var(--line); display: flex; jus
   font-size: 12px;
   line-height: 1.7;
 }
+
+/* Keep keyboard navigation visible even on fields with custom focus borders. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--cyan, #55dce8);
+  outline-offset: 3px;
+}
