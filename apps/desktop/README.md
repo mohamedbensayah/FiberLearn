@@ -4,11 +4,12 @@ FiberLearn Desktop is a Tauri v2 shell around the shared web frontend.
 
 ## Current scope
 
-- Linux Debian package (`.deb`) is built in GitHub Actions and uploaded as a 30-day workflow artifact.
+- Linux Debian package (`.deb`) and AppImage are built in GitHub Actions and uploaded as separate 30-day workflow artifacts.
+- The CI validates that both package formats are present and structurally readable before upload.
 - The frontend is bundled from `apps/web/dist`.
 - Core lessons, optical calculations and local browser storage work without a server.
 - Cloud accounts and cloud-project API calls require a reachable FiberLearn API and a supported authentication origin. The desktop shell does not yet spawn a local FastAPI process.
-- The Linux `.deb` is an unsigned CI artifact, not a signed public release. AppImage, Windows/macOS installers, signing, auto-update and clean-install tests remain future release work.
+- Linux packages are unsigned CI artifacts, not signed public releases. Windows/macOS installers, signing, auto-update and clean-install tests remain future release work.
 
 ## Build
 
@@ -17,10 +18,10 @@ From the repository root:
 ```bash
 npm ci --prefix apps/web
 npm install --prefix apps/desktop --no-package-lock
-npm run tauri --prefix apps/desktop -- build --bundles deb
+npm run tauri --prefix apps/desktop -- build --bundles deb,appimage
 ```
 
-Tauri v2 Linux build dependencies are listed in `.github/workflows/desktop.yml`.
+Tauri v2 Linux build dependencies, including FUSE support for AppImage, are listed in `.github/workflows/desktop.yml`.
 
 ## Security and lifecycle
 
