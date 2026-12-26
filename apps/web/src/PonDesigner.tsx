@@ -44,7 +44,7 @@ export default function PonDesigner({ language }: { language: Language }) {
   const updateLink = (id: string, patch: Partial<PonLink>) => setDesign((d) => ({ ...d, links: d.links.map((link) => link.id === id ? { ...link, ...patch } : link) }));
   const addNode = (kind: 'splitter' | 'ont') => {
     const id = `${kind}-${crypto.randomUUID()}`;
-    const label = kind === 'splitter' ? `Splitter 1:${ratio}` : `ONT ${String(d.nodes.filter((n) => n.kind === 'ont').length + 1).padStart(3, '0')}`;
+    const label = kind === 'splitter' ? `Splitter 1:${ratio}` : `ONT ${String(design.nodes.filter((n) => n.kind === 'ont').length + 1).padStart(3, '0')}`;
     const node: PonNode = kind === 'splitter'
       ? { id, kind, label, ratio, excessLossDb: 1.5 }
       : { id, kind, label, sensitivityDbm: -27 };
