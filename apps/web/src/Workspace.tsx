@@ -6,7 +6,7 @@ import {
 import { FiberAnatomy, FaultTrace, LossWaterfall, NetworkTopology, OtdrExplorer, ReportOverview } from './InteractiveVisuals';
 import { decodeDesign, encodeDesign } from './share';
 import CloudProjectsPanel from './CloudProjectsPanel';
-import PonDesigner from './PonDesigner';
+import PonDesigner, { initialPonDesign } from './PonDesigner';\nimport PonCloudProjectsPanel from './PonCloudProjectsPanel';\nimport type { PonDesign } from './pon';
 
 const LearningAcademy = lazy(() => import('./LearningAcademy'));
 
@@ -135,7 +135,7 @@ type Props = { page: WorkspacePage; language: Language };
 export default function Workspace({ page, language }: Props) {
   const t = copy[language];
   const [calculator, setCalculator] = useState<CalculatorInput>(readSavedCalculator);
-  const [design, setDesign] = useState<Design>(() => readDesign(DRAFT_KEY) ?? readDesign(PROJECT_KEY) ?? defaultDesign);
+  const [design, setDesign] = useState<Design>(() => readDesign(DRAFT_KEY) ?? readDesign(PROJECT_KEY) ?? defaultDesign);\n  const [ponDesign, setPonDesign] = useState<PonDesign>(initialPonDesign);
   const [message, setMessage] = useState('');
   const [powerDbm, setPowerDbm] = useState(-10);
   const [fault, setFault] = useState<Fault>('clean');
