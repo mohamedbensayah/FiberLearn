@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import ponCases from '../../../packages/design-contract/pon-cases.json';
 import { calculatePonBudgets, validatePonDesign, type PonDesign } from './pon';
 
 const design: PonDesign = {
@@ -70,5 +71,19 @@ describe('branched PON calculations', () => {
     expect(validatePonDesign(loop).length).toBeGreaterThan(0);
     const multiParent = { ...design, links: [...design.links, { ...design.links[2], id: 'extra', from: 's1', to: 'ont1' }] };
     expect(validatePonDesign(multiParent).length).toBeGreaterThan(0);
+  });
+});
+
+describe('shared PON document contract', () => {
+  it('accepts every shared valid case', () => {
+    for (const value of Object.values(ponCases.valid)) {
+      expect(validatePonDesign(value.design)).toEqual([]);
+    }
+  });
+
+  it('rejects every shared invalid case', () => {
+    for (const [name, value] of Object.entries(ponCases.invalid)) {
+      expect(validatePonDesign(value.design), name).not.toEqual([]);
+    }
   });
 });
