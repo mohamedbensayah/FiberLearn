@@ -15,13 +15,13 @@ Use this release for learning, classroom demonstrations and preliminary explorat
 
 ## Release verification
 
-The deployed source commit `aa774581` passed all four GitHub Actions jobs:
-- web tests and production build;
-- API lint and 74 tests on Python 3.12;
-- API lint and 74 tests on Python 3.14;
+The deployed source commit `f6393b4e` (PR #5) passed all four GitHub Actions jobs in run `51940548659`:
+- 58 web tests and production build;
+- API lint and 83 tests on Python 3.12;
+- API lint and 83 tests on Python 3.14;
 - Docker image build.
 
-The corresponding Render deployment is live. Render logs confirm successful application startup and successful responses from the web root and API liveness endpoint.
+Render deployment `dep-dcnq778m7kps738j3hj0` for that exact commit is `live`. Render logs confirm successful application startup, `GET /` returned HTTP 200, and `GET /api/v1/health` returned HTTP 200.
 
 A manual Neon snapshot-to-branch restore drill completed successfully with matching row counts for project, revision, auth-user and migration tables. This is not a substitute for an encrypted external backup and restore process.
 
@@ -29,4 +29,4 @@ A manual Neon snapshot-to-branch restore drill completed successfully with match
 
 Branched PON topology modelling, a validated field-grade OTDR workflow, synchronised learning progress, dedicated PDF report design, Tauri desktop installers, a fully audited accessibility/security posture, and an externally scheduled backup system are not part of this release.
 
-The sign-in, registration and two-account production journey remains an acceptance item. Password recovery is provided through Neon Auth email one-time codes; production email delivery still needs a dedicated SMTP provider and a real mailbox test. Cloud storage should be treated as early access until that acceptance test is completed.
+The sign-in, registration and two-account production journey remains an acceptance item. Password recovery is provided through Neon Auth email one-time codes, and existing sessions are revoked when a password is reset. Production email delivery still needs a dedicated SMTP provider and a real mailbox test. Cloud storage should be treated as early access until that acceptance test is completed.

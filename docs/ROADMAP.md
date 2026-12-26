@@ -41,7 +41,7 @@ topologies are reported.
 - [~] Backup and restore: manual Neon snapshot-to-branch restore verified; encrypted external backup and scheduled automation remain open
 - [x] Per-account rate limit, request-size limit, readiness check, translated errors
 - [ ] Limit for unauthenticated requests and authenticated email verification.
-- [x] Password-reset UI using Neon Auth email one-time codes (delivery still needs production SMTP verification).
+- [x] Password-reset UI using Neon Auth email one-time codes (real production SMTP delivery remains to be verified).
 - [ ] Live test of the full journey with two accounts
 
 Accept when: register to delete works with two independent production accounts, an

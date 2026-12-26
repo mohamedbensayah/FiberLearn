@@ -2,11 +2,11 @@
 
 > **Purpose of this document:** This is the durable hand-off record for anyone (human maintainer or AI assistant) continuing FiberLearn. It records the product's purpose, verified implementation state, technical decisions, outstanding work, and the intended destination. Read this before proposing changes or asking the owner to re-explain the project.
 >
-> **Snapshot date:** 26 December 2026 — public web release preparation
+> **Snapshot date:** 26 December 2026 — Web Educational v0.1.0 deployed
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn>
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Deployed commit:** `aa774581` (PR #4). GitHub Actions run `51937296304` passed 4/4 jobs; Render deploy `dep-dcnpp76q1p3s73c7pndg` is `live`.
-> **Release state:** public Apache-2.0 repository and live educational web application. A manual Neon snapshot-to-branch recovery drill passed; external scheduled backups and the real signed-in two-account production journey remain open.
+> **Deployed commit:** `f6393b4e` (PR #5). GitHub Actions run `51940548659` passed 4/4 jobs; Render deploy `dep-dcnq778m7kps738j3hj0` is `live`.
+> **Release state:** public Apache-2.0 web educational release deployed. Neon snapshot-to-branch recovery was tested. Real signed-in two-account acceptance, external encrypted backups, production email delivery and broader accessibility/security review remain open.
 
 ---
 
@@ -20,7 +20,7 @@ The platform is intended to support **Arabic, French, and English**. It should r
 
 FiberLearn is an educational and engineering-support product. Until each model, workflow, and acceptance criterion has been independently validated against applicable standards, manufacturer data, calibrated instruments, and project specifications, the product must not claim that its simulations are certified field measurements or that its estimates replace professional engineering verification.
 
-Implemented today: the trilingual academy, the Optics Lab (`/lab`), a linear network designer with share links, a link-budget calculator, synthetic fault and OTDR views, reports, accounts, and cloud projects with revision history and restore. No signed-in production journey has been verified.
+Implemented today: the trilingual academy, the Optics Lab (`/lab`), a linear network designer with share links, a link-budget calculator, synthetic fault and OTDR views, reports, accounts with email OTP password recovery, and cloud projects with revision history and restore. The signed-in production journey with independent accounts has not been verified.
 
 ## 2. Product mission and long-term destination
 
@@ -180,13 +180,14 @@ The reporting area summarises the current design and calculator values and suppo
 
 ### 4.8 Account and authentication foundation
 
-- The frontend has an account panel for email/password registration, sign-in, and sign-out.
+- The frontend has an account panel for email/password registration, sign-in, sign-out, and email one-time-code password recovery.
+- Password reset calls Neon Managed Auth's email OTP flow; Neon Auth revokes existing sessions on password reset.
 - The browser client uses `@neon/auth` with `BetterAuthReactAdapter()` in `apps/web/src/auth.ts`.
 - Neon Managed Auth (Better Auth) is the configured identity provider.
 - `services/api/app/auth.py` verifies bearer JWTs using the configured JWKS endpoint and EdDSA, validates issuer and required claims, and exposes a verified subject to protected routes.
 - `GET /api/v1/auth/me` is a protected endpoint that returns the verified user's subject.
 
-The mere presence of a sign-in UI does not mean every product route is protected or that all account workflows have been fully tested end to end. Maintain this distinction.
+Email verification during sign-up remains disabled. The configured Neon email provider is still Neon's shared sender; dedicated production SMTP and real mailbox delivery have not been tested. The mere presence of a sign-in UI does not mean every product route is protected or that all account workflows have been fully tested end to end. The real production account/cloud journey with two independent users remains open.
 
 ### 4.9 Backend and health endpoints
 
@@ -464,16 +465,16 @@ When continuing this project, the assistant should:
 
 Do not describe FiberLearn as fully complete or production-ready until the following are all evidenced:
 
-- [ ] Current source, documentation, and roadmap agree.
-- [x] CI passed on deployed commit `aa774581` (4/4 jobs).
-- [x] Render deploy for commit `aa774581` is `live`.
-- [x] Render logs confirm the public web root and `/api/v1/health` responded successfully.
+- [x] Current source, release notes, changelog, README, and roadmap agree for Web Educational v0.1.0.
+- [x] CI passed on deployed commit `f6393b4e` (4/4 jobs, run `51940548659`).
+- [x] Render deploy for commit `f6393b4e` is `live`.
+- [x] Render logs confirm the new container started, the web root returned HTTP 200, and `/api/v1/health` returned HTTP 200.
 - [ ] Database health is verified without leaking secrets.
 - [ ] Account registration, sign-in, sign-out, and session restoration work on the live site.
 - [ ] Protected API endpoints reject absent, invalid, and expired credentials.
 - [ ] Cross-user project access is denied.
 - [ ] Project create/read/update/delete and revision conflict handling work end to end, if cloud projects are enabled.
-- [ ] Migration, backup, restore, and recovery processes are documented and exercised.
+- [~] Migration and Neon snapshot-to-branch recovery are documented and exercised; encrypted external backups and external restore drill remain open.
 - [ ] Optical formulas and reference cases have domain tests and documented assumptions.
 - [ ] Synthetic measurement/simulation data is clearly labelled everywhere.
 - [ ] Arabic, French, English, RTL/LTR, mobile, keyboard, and accessibility reviews are complete.
@@ -488,10 +489,10 @@ Do not describe FiberLearn as fully complete or production-ready until the follo
 ## 11. Public educational web release checkpoint — 26 December 2026
 
 - Repository visibility is public and repository license metadata reports Apache-2.0.
-- PR #4 (`aa774581`) is merged; its four CI jobs passed and the matching Render deploy is live.
-- Render logs show the container started and served the web root and API liveness endpoint.
-- Neon read-only inspection found the application migration recorded and no cloud projects or revisions stored at the time of inspection.
-- A manual Neon snapshot (`snap-blue-moon-bghmrbq5`) was restored to a separate branch (`br-fancy-math-bg5l83hv`). Project, revision, auth-user and migration row counts matched.
-- No production data was written as part of the restore drill.
-- The destructive database-test guard, PostgreSQL 18 CI alignment and associated regression tests are being prepared in the release branch; do not consider them merged until CI and PR state confirm it.
-- The signed-in production journey with independent accounts, email verification, real mailbox delivery verification, external scheduled backups, complete PON graph design, desktop packaging, and a full security/accessibility review remain open. Email OTP password-reset UI is implemented in the release branch.
+- PR #5 (`f6393b4e`) is merged to `main`; CI run `51940548659` passed all four jobs: web tests/build, API lint/tests on Python 3.12, API lint/tests on Python 3.14, and Docker build.
+- Render deploy `dep-dcnq778m7kps738j3hj0` for that exact commit is `live`.
+- Render logs confirm the new container started successfully, `GET /` returned HTTP 200, and `GET /api/v1/health` returned HTTP 200.
+- The web release includes email one-time-code password recovery; existing sessions are revoked after password reset. Email verification on sign-up remains disabled, and the shared Neon email provider has not been validated with a real production mailbox.
+- The CI database service now uses PostgreSQL 18 and a dedicated `fiberlearn_test` database. Destructive tests require an explicit flag and reject non-loopback URLs, unexpected database names, alternate ports, and URI routing overrides.
+- Neon read-only inspection found no cloud projects or revisions stored at the time of inspection. A manual Neon snapshot (`snap-blue-moon-bghmrbq5`) was restored to an isolated branch (`br-fancy-math-bg5l83hv`); project, revision, auth-user and migration row counts matched. No production data was written during the drill.
+- Remaining acceptance work: real sign-up/sign-in/session and cloud CRUD with two independent accounts; dedicated SMTP and real mailbox testing; encrypted external backups and external restore; complete PON graph design; desktop packaging; and full accessibility/security/load review.
