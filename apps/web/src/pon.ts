@@ -71,9 +71,10 @@ export function validatePonDesign(value: unknown): PonIssue[] {
     }
     if (node.kind === 'ont' && !inRange(node.sensitivityDbm, -60, 10)) issues.push({ field: `nodes.${i}.sensitivityDbm`, message: 'ONT sensitivity must be between -60 and 10 dBm.' });
   }
-  const olts = d.nodes.filter((n) => n.kind === 'olt');
+  const validNodes = d.nodes.filter((node): node is PonNode => Boolean(node && typeof node === 'object' && ['olt', 'splitter', 'ont'].includes((node as PonNode).kind)));
+  const olts = validNodes.filter((n) => n.kind === 'olt');
   if (olts.length !== 1) issues.push({ field: 'nodes', message: 'Exactly one OLT is required.' });
-  const byId = new Map(d.nodes.map((n) => [n.id, n]));
+  const byId = new Map(validNodes.map((n) => [n.id, n]));
   const parents = new Map<string, number>();
   const children = new Map<string, PonLink[]>();
   const edgeIds = new Set<string>();
@@ -106,7 +107,7 @@ export function validatePonDesign(value: unknown): PonIssue[] {
     const list = children.get(link.from) ?? [];
     list.push(link); children.set(link.from, list);
   }
-  for (const node of d.nodes) {
+  for (const node of validNodes) {
     if (node.kind === 'olt' && (parents.get(node.id) ?? 0) !== 0) issues.push({ field: node.id, message: 'OLT cannot have a parent.' });
     if (node.kind !== 'olt' && (parents.get(node.id) ?? 0) !== 1) issues.push({ field: node.id, message: 'Every splitter and ONT must have exactly one parent.' });
     if (node.kind === 'ont' && (children.get(node.id)?.length ?? 0) !== 0) issues.push({ field: node.id, message: 'ONT cannot have children.' });
