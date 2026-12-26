@@ -91,7 +91,7 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: services/api/pyproject.toml
-      - name: Install API runtime dependencies and pip-audit
+      - name: Install API runtime, development and build dependencies with pip-audit
         working-directory: services/api
         run: |
           python -m pip install --upgrade pip
@@ -101,10 +101,18 @@ jobs:
           import tomllib
 
           with open("pyproject.toml", "rb") as project_file:
-              dependencies = tomllib.load(project_file)["project"]["dependencies"]
+              metadata = tomllib.load(project_file)
 
+          project = metadata["project"]
+          dependencies = [
+              *project.get("dependencies", []),
+              *project.get("optional-dependencies", {}).get("dev", []),
+              *metadata.get("build-system", {}).get("requires", []),
+          ]
           subprocess.check_call([sys.executable, "-m", "pip", "install", *dependencies])
           PY
           python -m pip install pip-audit
-      - name: Audit Python runtime dependencies
+      - name: Audit Python runtime, development and build dependencies
         run: pip-audit --strict
+      - name: Validate backup script syntax
+        run: bash -n scripts/backup-postgres.sh
