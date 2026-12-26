@@ -3,7 +3,7 @@
 **Date:** 26 December 2026  
 **Repository:** https://github.com/mohamedbensayah/FiberLearn  
 **Application-code baseline:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42)  
-**Current main head:** `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only)  
+**Current main head:** `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46, CI/security-only)  
 **Public application:** https://fiberlearn-y6m4.onrender.com
 
 ## Final classification
@@ -40,7 +40,7 @@ Main desktop workflow run `51975996074` successfully built and validated Linux D
 
 ## Deployment
 
-The Render service is configured to deploy from `main` after checks pass. Current main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only) is live as deployment `dep-dcnutr0m7kps738parkg` (26 December 2026, 16:44 UTC). The application-code baseline remains PR #42 commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; its GET-only production probe [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) returned HTTP 200 for both liveness and readiness, with database `ok` and auth `configured`.
+The latest Render deployment is `dep-dcnv50h5efls73e7l4b0`, `live` for `fb089f3` (PR #45 CI-only). Current main head `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46) changes CI/security workflow only; the application code remains at PR #42 baseline `59a69d4`. GET-only probe [#51979302712](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51979302712) returned HTTP 200 for liveness and readiness with database `ok` and auth `configured`.
 
 A Render `live` status confirms deployment, not full production readiness. Direct acceptance of all database-backed paths and real-user workflows remains outstanding. PR #43 changed documentation only; the live deployment at `aa80ad7` retains application baseline `59a69d4`.
 
@@ -67,6 +67,7 @@ A Render `live` status confirms deployment, not full production readiness. Direc
 - PR #41: add the Arabic project-memory/handoff documentation.
 - PR #42: reject detached/unreachable PON graph cycles in the browser validator and enforce Python dependency auditing in CI.
 - PR #45: extend Python dependency auditing to runtime/development/build requirements and syntax-check the encrypted backup script.
+- PR #46: add Gitleaks PR scanning and an explicit full-ref Git-history scan (221 commits, no leaks found in CI).
 
 All listed pull requests are merged to `main`. See `FINAL_ENGINEERING_AUDIT.md` for the detailed technical assessment and `OPERATIONS.md` for recovery and backup steps.
 
@@ -77,4 +78,4 @@ The educational release can be presented as an early-access learning and demonst
 
 ## Current main verification after documentation synchronization
 
-Main CI run [#51977235820](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51977235820) passed all five jobs for main head `aa80ad7`. The application-code test results and dependency audit remain those from PR #42 run `51975995996`: 95 web tests, 100 API tests on each Python version, npm audit with zero vulnerabilities, and pip-audit reporting no known vulnerabilities.
+Main CI run [#51980790476](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51980790476) passed all six jobs for main head `03705f3`. The application-code test results remain 95 web tests and 100 API tests on each Python version; npm audit reported zero vulnerabilities; expanded `pip-audit --strict` reported no known vulnerabilities; full-ref Gitleaks scanned 221 commits and reported no leaks.
