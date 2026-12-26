@@ -96,7 +96,7 @@ jobs:
           png = root / "icons" / "icon.png"
           ico = root / "icons" / "icon.ico"
           data = png.read_bytes()
-          if data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+          if data[:8] != b"\x89PNG\r\n\x1a\n":
               raise SystemExit("Configured desktop icon is not a PNG")
           # ICO directory with an embedded PNG payload (supported by modern Windows).
           header = struct.pack("<HHH", 0, 1, 1)
@@ -107,7 +107,7 @@ jobs:
           icons = config.setdefault("bundle", {}).setdefault("icon", [])
           if "icons/icon.ico" not in icons:
               icons.append("icons/icon.ico")
-          config_path.write_text(json.dumps(config, indent=2) + "\\n", encoding="utf-8")
+          config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
           '@ | python -
       - name: Install web dependencies
         run: npm ci --prefix apps/web
