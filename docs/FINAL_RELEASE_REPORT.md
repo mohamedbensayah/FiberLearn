@@ -33,7 +33,7 @@ At application-code baseline `59a69d43bf6344149b659ac98ad6ffb6009ebc94`, main CI
 - API tests: 100 passed on Python 3.14.
 - API lint: all checks passed on both Python versions.
 - `npm audit --audit-level=moderate`: zero vulnerabilities.
-- `pip-audit --strict`: no known vulnerabilities found in the audited Python environment.
+- `pip-audit --strict`: no known vulnerabilities found when auditing the declared runtime, optional development and build-system dependencies (PR #45).
 - Docker build: passed.
 
 Main desktop workflow run `51975996074` successfully built and validated Linux Debian/AppImage and Windows NSIS/MSI package artifacts. They are unsigned CI artifacts, not clean-machine installation-acceptance evidence.
@@ -66,6 +66,7 @@ A Render `live` status confirms deployment, not full production readiness. Direc
 - PR #40: move sign-in into the header and improve the PON designer UX.
 - PR #41: add the Arabic project-memory/handoff documentation.
 - PR #42: reject detached/unreachable PON graph cycles in the browser validator and enforce Python dependency auditing in CI.
+- PR #45: extend Python dependency auditing to runtime/development/build requirements and syntax-check the encrypted backup script.
 
 All listed pull requests are merged to `main`. See `FINAL_ENGINEERING_AUDIT.md` for the detailed technical assessment and `OPERATIONS.md` for recovery and backup steps.
 

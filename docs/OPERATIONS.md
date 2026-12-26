@@ -80,4 +80,4 @@ For each deployment record:
 - whether a production sign-in and cloud-project flow was tested;
 - whether the latest external backup and restore were tested.
 
-Current automated CI executes web audit/tests/build, API lint/tests on Python 3.12 and 3.14 against disposable PostgreSQL 18, and Docker build. Desktop package workflow separately builds/validates Linux Debian/AppImage and Windows NSIS/MSI bundles. These checks do not replace real-account, SMTP, accessibility, load or field-instrument acceptance.
+Current automated CI executes web audit/tests/build, API lint/tests on Python 3.12 and 3.14 against disposable PostgreSQL 18, Docker build, `pip-audit --strict` for declared Python runtime/development/build dependencies, and `bash -n` validation of the backup script. Desktop package workflow separately builds/validates Linux Debian/AppImage and Windows NSIS/MSI bundles. These checks do not replace real-account, SMTP, accessibility, load or field-instrument acceptance.
