@@ -1,0 +1,33 @@
+name: Production readiness smoke (acceptance)
+on:
+  push:
+    branches:
+      - acceptance/health-smoke-probe
+permissions:
+  contents: read
+jobs:
+  production-readiness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Probe production liveness and readiness (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://fiberlearn-y6m4.onrender.com"
+          for route in "/api/v1/health" "/api/v1/health/ready"; do
+            body="$(mktemp)"
+            status="$(curl --silent --show-error --connect-timeout 15 --max-time 150 --retry 3 --retry-delay 5 --retry-all-errors --output "$body" --write-out '%{http_code}' "$base$route")"
+            echo "ROUTE=$route"
+            echo "HTTP_STATUS=$status"
+            cat "$body"
+            echo
+            if [[ "$route" == "/api/v1/health" ]]; then
+              test "$status" = "200"
+              jq -e '.status == "ok" and .service == "fiberlearn-api"' "$body"
+            else
+              test "$status" = "200"
+              jq -e '.status == "ready" and .database == "ok" and .auth == "configured"' "$body"
+            fi
+            rm -f "$body"
+          done
