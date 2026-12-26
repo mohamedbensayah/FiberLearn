@@ -60,6 +60,13 @@ describe('shared design contract', () => {
   it.each(Object.entries(cases.invalid))('rejects %s', (_, value) => expect(isDesign(value)).toBe(false));
 });
 
+describe('strict property validation', () => {
+  it.each(['constructor', 'toString', '__proto__'])('rejects unexpected property %s', (key) => {
+    const candidate = { ...design, [key]: 'unexpected' };
+    expect(validateDesign(candidate).some((error) => error.field === key)).toBe(true);
+  });
+});
+
 describe('untrusted data', () => {
   it('accepts a valid design and rejects malformed ones', () => {
     expect(isDesign(design)).toBe(true);

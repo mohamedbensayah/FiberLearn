@@ -103,7 +103,7 @@ export function validateDesign(value: unknown): ValidationError[] {
   const invalid = (field: string): ValidationError => ({ field, code: 'invalid' });
   if (!isObject(value)) return [invalid('design')];
   const errors: ValidationError[] = Object.keys(value)
-    .filter((key) => key !== 'name' && key !== 'nodes' && !(key in DESIGN_RULES))
+    .filter((key) => key !== 'name' && key !== 'nodes' && !Object.hasOwn(DESIGN_RULES, key))
     .map(invalid);
   if (!isText(value.name, MAX_NAME_LENGTH)) errors.push(invalid('name'));
   for (const [key, rule] of Object.entries(DESIGN_RULES)) errors.push(...checkNumber(key, value[key], rule));
