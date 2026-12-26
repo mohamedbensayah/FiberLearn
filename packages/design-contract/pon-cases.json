@@ -340,6 +340,42 @@
           }
         ]
       }
+    },
+    "direct OLT-to-ONT path without a splitter": {
+      "kind": "fiberlearn-branched-pon",
+      "design": {
+        "name": "Invalid direct OLT to ONT",
+        "txPowerDbm": 3,
+        "requiredMarginDb": 3,
+        "nodes": [
+          {
+            "id": "olt",
+            "kind": "olt",
+            "label": "OLT"
+          },
+          {
+            "id": "ont1",
+            "kind": "ont",
+            "label": "ONT",
+            "sensitivityDbm": -27
+          }
+        ],
+        "links": [
+          {
+            "id": "l1",
+            "from": "olt",
+            "to": "ont1",
+            "segment": "drop",
+            "lengthKm": 1,
+            "attenuationDbKm": 0.25,
+            "connectorCount": 2,
+            "connectorLossDb": 0.3,
+            "spliceCount": 1,
+            "spliceLossDb": 0.1,
+            "otherLossDb": 0
+          }
+        ]
+      }
     }
   }
 }
