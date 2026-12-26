@@ -484,3 +484,8 @@ A follow-up implementation branch adds a strict schema-v1 `fiberlearn-branched-p
 ## 26 December 2026 — PR #22 merged: PON cloud persistence
 
 PR #22 was merged to `main` as `7d2a01a41ee5e0974f951a85649e93b9753190e5`. All PR checks succeeded: web build, API lint/tests on Python 3.12, API lint/tests on Python 3.14, container build, and Linux Tauri shell build. This adds a strict versioned `fiberlearn-branched-pon` project document contract, graph validation on the API, and account-scoped cloud save/update with optimistic revision checks, list/load, revision history/open old revision, and delete. Existing linear network document support remains unchanged. The merge commit's main-branch workflows and Render production deployment were still pending when this entry was written; record their exact results after completion.
+
+
+## 26 December 2026 — Linux desktop package
+
+PR #24 merged as `ea1a41449558663a01ef454a45f0822bbf91254d`. All five CI checks passed, including Tauri Linux Debian bundling and artifact upload. Workflow run `51952210163` produced `FiberLearn_0.1.0_amd64.deb` (3,201,148 bytes; package `fiber-learn`, version `0.1.0`, architecture `amd64`; SHA-256 `8f1903f6f0998f3d98c88b1c529d5da9878a5880a2aca837a43be32c6e854f79`). Package metadata and archive contents were inspected with `dpkg-deb --info` and `--contents`. This confirms a valid Debian package artifact, not a clean-machine install/runtime test or signed release. GitHub Actions artifact expires 25 January 2027. Linux package depends on `libwebkit2gtk-4.1-0` and `libgtk-3-0`.
