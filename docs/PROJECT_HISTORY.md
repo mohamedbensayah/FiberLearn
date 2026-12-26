@@ -474,3 +474,8 @@ Remaining verified limitations:
 - Tauri is a compiled Linux shell scaffold. Signed installers, Windows/macOS builds, local API sidecar lifecycle, secure native secret storage, auto-update, and install/upgrade/uninstall acceptance remain outstanding.
 
 This release supersedes earlier entries that said PR #20 was awaiting merge or that the PON graph and Linux shell build were still pending. Older entries remain as historical chronology and must not be used as the current project state.
+
+
+## 26 December 2026 — branched PON cloud persistence implementation
+
+A follow-up implementation branch adds a strict schema-v1 `fiberlearn-branched-pon` project document alongside the existing linear network document. Backend validation rejects malformed topology, duplicate IDs, invalid edge direction/segment combinations, non-unique parents, unreachable nodes and cycles. API contract tests cover a valid branched design and an unreachable ONT. The React PON designer is now controllable by the workspace and a dedicated cloud panel supports account-scoped save/update, revision-guarded writes, load, history, opening a prior revision and deletion. Pending PR/CI and live production verification at the time this entry was authored.

@@ -9,7 +9,7 @@ const copy = {
   ar: { title: 'مصمم شبكات PON المتشعبة', subtitle: 'أنشئ مسارات التغذية والتوزيع والتوصيل، واحسب ميزانية مستقلة لكل ONT.', addSplitter: 'إضافة مقسم', addOnt: 'إضافة ONT', parent: 'المقسم الأب', ratio: 'نسبة التقسيم', excess: 'الفقد الزائد (dB)', distance: 'طول الوصلة (كم)', sensitivity: 'حساسية ONT (dBm)', export: 'تصدير مخطط PON JSON', olt: 'OLT', splitter: 'مقسم', ont: 'ONT', feeder: 'تغذية', distribution: 'توزيع', drop: 'توصيل نهائي', path: 'المسار', total: 'إجمالي الفقد', rx: 'قدرة الاستقبال', margin: 'الهامش', status: 'التقييم', pass: 'حقق الهامش المطلوب', fail: 'أقل من الهامش المطلوب', invalid: 'يجب تصحيح المخطط', attenuation: 'التوهين (dB/كم)', connectors: 'عدد الموصلات', connectorLoss: 'فقد الموصل (dB)', splices: 'عدد اللحامات', spliceLoss: 'فقد اللحام (dB)', other: 'خسائر أخرى (dB)', disclaimer: 'تقدير تعليمي فقط. القيم افتراضات مدخلة وليست قياسات ميدانية أو شهادة مطابقة للمعايير.' },
 } as const;
 
-const initial: PonDesign = {
+export const initialPonDesign: PonDesign = {
   name: 'GPON access tree', txPowerDbm: 3, requiredMarginDb: 3,
   nodes: [
     { id: 'olt', kind: 'olt', label: 'OLT' },
@@ -33,9 +33,15 @@ const makeLink = (id: string, from: string, to: string, segment: PonLink['segmen
   spliceCount: 1, spliceLossDb: 0.1, otherLossDb: 0,
 });
 
-export default function PonDesigner({ language }: { language: Language }) {
+export default function PonDesigner({ language, value, onChange }: { language: Language; value?: PonDesign; onChange?: (design: PonDesign) => void }) {
   const t = copy[language];
-  const [design, setDesign] = useState<PonDesign>(initial);
+  const [internalDesign, setInternalDesign] = useState<PonDesign>(initialPonDesign);
+  const design = value ?? internalDesign;
+  const setDesign = (update: PonDesign | ((current: PonDesign) => PonDesign)) => {
+    const next = typeof update === 'function' ? update(design) : update;
+    if (value === undefined) setInternalDesign(next);
+    onChange?.(next);
+  };
   const [parent, setParent] = useState('s1');
   const [ratio, setRatio] = useState(8);
   const [length, setLength] = useState(1);

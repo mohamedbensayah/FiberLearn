@@ -534,3 +534,8 @@ This section supersedes earlier forward-looking statements in this document that
 - The encrypted PostgreSQL backup script and scheduled workflow are merged, but no external bucket/credentials have been configured and no external encrypted backup/restore drill is verified. The existing Neon snapshot-to-branch drill is not a substitute.
 - Neon Auth configuration has the production Render origin trusted, email/password enabled, and OTP password recovery configured. Dedicated SMTP delivery and real-mailbox/two-account production acceptance remain unverified. Sign-up email verification remains disabled.
 - Do not describe FiberLearn as 100% production accepted. The remaining gates are real-account/mailbox acceptance, external encrypted backup plus restore, PON cloud persistence, and complete desktop distribution/lifecycle work.
+
+
+## 26 December 2026 — branched PON cloud persistence
+
+PR in progress: `feat/pon-cloud-projects`. The existing owner-scoped cloud project API now has a strict `fiberlearn-branched-pon` schema-v1 document contract in addition to linear network designs. The API validates node/link shape, unique identifiers, exactly one OLT, parent cardinality, segment direction, splitter/ONT constraints, graph reachability and cycles. The web workspace now keeps the PON design in parent state and provides a PON-specific cloud project panel for create/update (optimistic revision guard), list/load, revision history/open old revision and delete. PON records are tagged with a dedicated description so they are separated from linear network projects in the panel. This does not prove production two-account acceptance; real mailbox/account isolation tests remain required.
