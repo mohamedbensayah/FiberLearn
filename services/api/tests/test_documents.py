@@ -48,3 +48,25 @@ def test_api_rejects_unsupported_documents_with_422(body):
     finally:
         app.dependency_overrides.clear()
     assert response.status_code == 422
+
+
+PON_CASES = json.loads(
+    (Path(__file__).resolve().parents[3] / "packages/design-contract/pon-cases.json").read_text(
+        "utf-8"
+    )
+)
+
+
+def pon(design):
+    return {"kind": "fiberlearn-pon-topology", "design": design}
+
+
+@pytest.mark.parametrize("name", PON_CASES["valid"])
+def test_pon_contract_accepts(name):
+    validate_project_document(pon(PON_CASES["valid"][name]))
+
+
+@pytest.mark.parametrize("name", PON_CASES["invalid"])
+def test_pon_contract_rejects(name):
+    with pytest.raises(ValueError):
+        validate_project_document(pon(PON_CASES["invalid"][name]))

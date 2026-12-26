@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { authClient } from './auth';
 import { ApiError, cloudErrorKind, cloudErrorMessages } from './cloudErrors';
-import { hasDesignShape, type Design } from './optical';
 import './cloud-projects.css';
 
 type Language = 'en' | 'fr' | 'ar';
@@ -16,7 +15,14 @@ type ProjectSummary = {
 };
 type ProjectDetails = ProjectSummary & { document: Record<string, unknown> };
 type Revision = { revision: number; created_at: string };
-type Props = { language: Language; design: Design; canSave: boolean; onLoad: (design: Design) => void };
+type Props<T extends { name: string }> = {
+  language: Language;
+  kind: 'fiberlearn-network-design' | 'fiberlearn-pon-topology';
+  design: T;
+  canSave: boolean;
+  accepts: (value: unknown) => value is T;
+  onLoad: (design: T) => void;
+};
 
 const labels = {
   en: {
@@ -24,21 +30,21 @@ const labels = {
     signIn: 'Sign in above to use cloud projects.', refresh: 'Refresh', save: 'Save to cloud',
     saveChanges: 'Save changes to', history: 'History', restore: 'Restore', restored: 'Old revision opened. Press save to make it the latest.', remove: 'Delete', confirmDelete: 'Delete this cloud project permanently?', deleted: 'Project deleted.', saveNew: 'Save as new', load: 'Load', empty: 'No cloud projects yet.',
     saved: 'Project saved to your account.', loaded: 'Cloud project loaded.', name: 'Project', revision: 'Revision',
-    invalid: 'This project does not contain a FiberLearn network design.',
+    invalid: 'This project was made with another designer and cannot be opened here.',
   },
   fr: {
     title: 'PROJETS CLOUD', subtitle: 'Conservez cette conception réseau dans votre compte FiberLearn.',
     signIn: 'Connectez-vous ci-dessus pour utiliser les projets cloud.', refresh: 'Actualiser', save: 'Enregistrer dans le cloud',
     saveChanges: 'Enregistrer les modifications dans', history: 'Historique', restore: 'Restaurer', restored: 'Ancienne révision ouverte. Enregistrez pour en faire la dernière.', remove: 'Supprimer', confirmDelete: 'Supprimer définitivement ce projet cloud ?', deleted: 'Projet supprimé.', saveNew: 'Enregistrer comme nouveau', load: 'Charger',
     empty: 'Aucun projet cloud pour le moment.', saved: 'Projet enregistré dans votre compte.', loaded: 'Projet cloud chargé.', name: 'Projet', revision: 'Révision',
-    invalid: 'Ce projet ne contient pas de conception réseau FiberLearn.',
+    invalid: 'Ce projet a été créé avec un autre concepteur et ne peut pas s’ouvrir ici.',
   },
   ar: {
     title: 'المشاريع السحابية', subtitle: 'احتفظ بتصميم الشبكة في حسابك على FiberLearn.',
     signIn: 'سجّل الدخول من الأعلى لاستخدام المشاريع السحابية.', refresh: 'تحديث', save: 'حفظ في السحابة',
     saveChanges: 'حفظ التعديلات في', history: 'السجل', restore: 'استرجاع', restored: 'فُتحت نسخة قديمة. اضغط حفظ لجعلها الأحدث.', remove: 'حذف', confirmDelete: 'هل تريد حذف هذا المشروع السحابي نهائياً؟', deleted: 'تم حذف المشروع.', saveNew: 'حفظ كمشروع جديد', load: 'تحميل',
     empty: 'لا توجد مشاريع سحابية بعد.', saved: 'تم حفظ المشروع في حسابك.', loaded: 'تم تحميل المشروع السحابي.', name: 'المشروع', revision: 'المراجعة',
-    invalid: 'هذا المشروع لا يحتوي على تصميم شبكة متوافق مع FiberLearn.',
+    invalid: 'أُنشئ هذا المشروع بمصمم آخر ولا يمكن فتحه هنا.',
   },
 };
 
@@ -67,7 +73,7 @@ async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export default function CloudProjectsPanel({ language, design, canSave, onLoad }: Props) {
+export default function CloudProjectsPanel<T extends { name: string }>({ language, kind, design, canSave, accepts, onLoad }: Props<T>) {
   const t = labels[language];
   const { data: session, isPending } = authClient.useSession();
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
@@ -129,7 +135,7 @@ export default function CloudProjectsPanel({ language, design, canSave, onLoad }
     const payload = {
       name: design.name.trim() || 'FTTH access link',
       description: 'FiberLearn optical access network design',
-      document: { kind: 'fiberlearn-network-design', design },
+      document: { kind, design },
       schema_version: 1,
     };
     try {
@@ -161,8 +167,8 @@ export default function CloudProjectsPanel({ language, design, canSave, onLoad }
     setError(false);
     try {
       const loaded = await apiRequest<ProjectDetails>(`/api/v1/projects/${project.id}`);
-      const document = loaded.document as { kind?: string; design?: Design };
-      if (document?.kind !== 'fiberlearn-network-design' || !hasDesignShape(document.design)) {
+      const document = loaded.document as { kind?: string; design?: unknown };
+      if (document?.kind !== kind || !accepts(document.design)) {
         throw new Error('invalid project document');
       }
       onLoad(document.design);
@@ -221,7 +227,7 @@ export default function CloudProjectsPanel({ language, design, canSave, onLoad }
     setError(false);
     try {
       const old = await apiRequest<{ document: { kind?: string; design?: unknown } }>(`/api/v1/projects/${project.id}/revisions/${revision}`);
-      if (old.document?.kind !== 'fiberlearn-network-design' || !hasDesignShape(old.document.design)) throw new Error('invalid project document');
+      if (old.document?.kind !== kind || !accepts(old.document.design)) throw new Error('invalid project document');
       onLoad(old.document.design);
       setSelectedId(project.id);
       setSelectedRevision(project.current_revision);

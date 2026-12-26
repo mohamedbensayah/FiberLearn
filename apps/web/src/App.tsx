@@ -4,6 +4,7 @@ import Workspace, { type WorkspacePage } from './Workspace';
 import { Link, useLocation } from 'react-router-dom';
 
 const OpticsLab = lazy(() => import('./OpticsLab'));
+const PonDesigner = lazy(() => import('./PonDesigner'));
 
 type Language = 'en' | 'fr' | 'ar';
 
@@ -148,6 +149,9 @@ function SectionPage({ path, language }: { path: string; language: Language }) {
   if (normalizedPath === '/lab') {
     return <Suspense fallback={<section className="workspace-page">…</section>}><OpticsLab language={language} /></Suspense>;
   }
+  if (normalizedPath === '/topology') {
+    return <Suspense fallback={<section className="workspace-page">…</section>}><PonDesigner language={language} /></Suspense>;
+  }
   const page = routePages[normalizedPath];
   if (page && validWorkspacePages.includes(page)) {
     return <Workspace page={page} language={language} />;
@@ -222,6 +226,7 @@ export default function App() {
           <Link to="/learning" className={activePath === '/learning' ? 'active' : undefined} aria-current={activePath === '/learning' ? 'page' : undefined}>{t.learning}</Link>
           <Link to="/lab" className={activePath === '/lab' ? 'active' : undefined} aria-current={activePath === '/lab' ? 'page' : undefined}>{language === 'ar' ? 'المختبر' : language === 'fr' ? 'Laboratoire' : 'Optics Lab'}</Link>
           <Link to="/network" className={activePath === '/network' ? 'active' : undefined} aria-current={activePath === '/network' ? 'page' : undefined}>{t.network}</Link>
+          <Link to="/topology" className={activePath === '/topology' ? 'active' : undefined} aria-current={activePath === '/topology' ? 'page' : undefined}>PON</Link>
           <Link to="/calculator" className={activePath === '/calculator' ? 'active' : undefined} aria-current={activePath === '/calculator' ? 'page' : undefined}>{t.calculator}</Link>
           <Link to="/simulator" className={activePath === '/simulator' ? 'active' : undefined} aria-current={activePath === '/simulator' ? 'page' : undefined}>{t.simulator}</Link>
           <Link to="/measurements" className={activePath === '/measurements' ? 'active' : undefined} aria-current={activePath === '/measurements' ? 'page' : undefined}>{language === 'ar' ? 'القياسات' : language === 'fr' ? 'Mesures' : 'Measurements'}</Link>

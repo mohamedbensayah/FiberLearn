@@ -1,0 +1,15 @@
+.pon-tree, .pon-tree ul { list-style: none; margin: 0; padding: 0; }
+.pon-tree { overflow-x: auto; }
+.pon-tree ul { margin-inline-start: 10px; padding-inline-start: 12px; border-inline-start: 2px solid rgba(100, 200, 230, .35); }
+.pon-node { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 8px 0; padding: 10px; border: 1px solid rgba(140, 190, 220, .25); border-radius: 10px; }
+.pon-node > strong { min-width: 90px; align-self: center; }
+.pon-node label { display: grid; gap: 3px; font-size: 11px; }
+.pon-node input, .pon-node select { width: 105px; max-width: 100%; padding: 6px; font: inherit; color: inherit; background: #0d1d30; border: 1px solid rgba(140, 190, 220, .35); border-radius: 6px; }
+.pon-node select.pon-add { width: 180px; }
+.pon-node button { padding: 5px 11px; cursor: pointer; }
+.pon-power { font-size: 12px; align-self: center; }
+.pon-table { overflow-x: auto; }
+.pon-table table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.pon-table th, .pon-table td { padding: 7px 9px; text-align: start; white-space: nowrap; border-bottom: 1px solid rgba(140, 190, 220, .2); }
+.pon-table td.good { color: #6fe0a8; }
+.pon-table td.bad { color: #ffc078; }
