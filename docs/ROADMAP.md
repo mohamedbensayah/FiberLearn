@@ -1,87 +1,74 @@
-# Roadmap
+# Roadmap and current implementation status
 
-Status as of 26 December 2026. `[x]` implemented with source and tests (or a recorded
-check); `[~]` partial; `[ ]` not done. A manual Neon snapshot-to-branch restore drill
-has passed. A real signed-in production journey and external scheduled backups remain
-unverified.
+**Status date:** 26 December 2026  
+**Verified main baseline:** `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`  
+**Current release scope:** public educational web application with desktop preview packages.
 
-## Foundation and delivery
-- [x] Repository scaffold, React shell, FastAPI health endpoint
-- [x] GitHub Actions: web tests and build, API lint and tests (PostgreSQL), container build
-- [x] Single-service Docker deployment on Render; Neon PostgreSQL in Frankfurt
-- [ ] RTL/LTR layout tests; component tests
-- [ ] Tauri desktop shell
+Legend: [x] implemented and covered by source/tests or an explicit build check; [~] implemented but acceptance or operational evidence is incomplete; [ ] not implemented.
 
-Accept when: CI is green on the release commit and the same commit is live.
+## Core product
 
-## Optical calculations
-- [x] Input validation with structured errors; no silent zeroing or ratio rounding
-- [x] Link budget with separate contributions; reference and boundary tests
-- [x] Optics Lab equations with reference tests (`physics.ts`)
-- [ ] Wavelength-dependent attenuation presets with cited sources
-- [ ] Uncertainty handling
+- [x] Arabic, French and English web experience with RTL support.
+- [x] Academy lessons, examples and quizzes; progress is stored locally in the browser.
+- [x] Optical calculator and Optics Lab with finite-input guards and reference tests.
+- [x] Linear FTTH network designer and versioned JSON/share workflows.
+- [x] Branched PON designer: multi-stage splitters, OLT/splitter/ONT topology, feeder/distribution/drop links and per-ONT budgets.
+- [x] PON and linear cloud project persistence through owner-scoped API, revisions and restore.
+- [x] Synthetic fault simulation and illustrative OTDR learning explorer.
+- [~] JSON/CSV and browser print/save-to-PDF reports; a dedicated structured PDF report generator is not implemented.
+- [~] Tauri package builds: Linux Debian/AppImage and Windows NSIS/MSI. Packages are unsigned and not clean-machine acceptance tested.
+- [ ] macOS packaging and notarisation.
+- [ ] Fully supported offline desktop mode with a managed local API process and native secret storage.
 
-Accept when: each equation states units, assumptions and source, and has a reference test.
+## Engineering and validation
 
-## Network designer
-- [x] Linear path editor, local save, JSON import/export, share links
-- [x] One validated design contract, shared test cases for web and API
-- [ ] Topology graph: branches, splitter stages, several ONTs, per-path budgets
-- [ ] Feeder, distribution and drop fibre as separate components
-- [ ] Schema version 2 with migration from version 1
+- [x] Separate fibre, connector, splice, splitter ideal-division and splitter-excess contributions in the link budget.
+- [x] Input validation for linear designs and branched PON structures.
+- [x] PON splitter output-capacity enforcement in frontend and API.
+- [x] Shared valid/invalid PON contract fixtures consumed by TypeScript and Python tests.
+- [x] API rejects unknown document properties and enforces owner scope.
+- [~] Web/API PON schema rules remain independently implemented; common fixtures reduce drift but do not generate both validators from a single schema.
+- [ ] Expert review of all lesson text and engineering examples against current standards and manufacturer datasheets.
+- [ ] Real instrument data import and calibrated OTDR/power-meter workflows.
+- [ ] Measurement uncertainty modelling, acceptance criteria profiles and vendor-specific optical budgets.
 
-Accept when: each ONT has its own computed path and disconnected or looped
-topologies are reported.
+## Backend, identity and data
 
-## Cloud projects
-- [x] Authenticated CRUD, revision history and restore, owner isolation (tested)
-- [x] Mandatory optimistic concurrency; limit of 100 enforced under concurrency
-- [x] Backend validation of project documents
-- [~] Migrations: runner and tests exist; production run is manual
-- [~] Backup and restore: manual Neon snapshot-to-branch restore verified; encrypted external backup and scheduled automation remain open
-- [x] Per-account rate limit, request-size limit, readiness check, translated errors
-- [ ] Limit for unauthenticated requests and authenticated email verification.
-- [x] Password-reset UI using Neon Auth email one-time codes (real production SMTP delivery remains to be verified).
-- [ ] Live test of the full journey with two accounts
+- [x] Neon Managed Auth browser integration: email/password flows, session use and email-OTP password recovery UI.
+- [x] API EdDSA/JWKS verification; requires `exp`, `iss`, `sub` and `aud`, with issuer and audience tied to the configured Auth URL origin.
+- [x] Owner-scoped project CRUD, revision history, restore, optimistic concurrency and per-owner project cap.
+- [x] PostgreSQL migrations use a transaction and advisory lock; disposable PostgreSQL 18 integration tests cover idempotency, rollback and concurrency.
+- [~] Production sign-up/sign-in/session restoration/password-reset journey with two independent real accounts and real mailboxes remains unverified.
+- [~] Dedicated SMTP configuration and delivery acceptance are not proven.
+- [~] Rate limiting is process-local; suitable only for the current single-instance deployment. Shared storage is required before horizontal scaling. Unauthenticated auth-endpoint rate limiting is not implemented in this API.
+- [x] Encrypted external backup script and scheduled GitHub Actions workflow exist.
+- [~] External storage secrets/variables, successful scheduled/manual backup, and an isolated external `pg_restore` drill are not verified. The manual Neon snapshot-to-branch drill is a separate recovery path.
+- [ ] Alerting/monitoring and a tested operational incident runbook.
 
-Accept when: register to delete works with two independent production accounts, an
-external backup can be restored, and the recovery procedure is documented.
+## Security, accessibility and quality
 
-## Academy
-- [x] Nine structured lessons in three languages with quizzes and local progress
-- [ ] Expert review of technical accuracy and language parity
-- [ ] Learning paths, more exercises, synchronised progress
+- [x] npm dependency audit is enforced in CI; main CI recorded zero npm audit vulnerabilities.
+- [x] API tests and lint on Python 3.12 and 3.14; disposable PostgreSQL integration tests run in CI.
+- [x] Docker image build and Render deployment pipeline.
+- [~] Accessibility source improvements exist, but keyboard-only, screen-reader, RTL and automated accessibility acceptance is incomplete.
+- [ ] Browser end-to-end tests for real authentication and cloud-project journeys.
+- [ ] Independent security review/penetration test and production load test.
+- [ ] Shared/distributed rate-limit storage before adding more API instances.
+- [ ] Refactor large UI/content modules and make locale resources the source of truth.
+- [ ] Convert optical/simulation engine placeholders into packages only when justified by a second consumer.
 
-## Simulation and measurement
-- [~] Synthetic fault scenarios (not yet per path or per component)
-- [~] Illustrative OTDR explorer
-- [ ] Power meter, reference setting, dead zones, launch fibre exercises
-- [ ] Measurement-data import
+## Acceptance gates
 
-Accept when: every synthetic value is labelled and each scenario names the affected point.
+The educational web release may be used for learning with the caveats in the README. Do not treat the project as production-grade engineering software or field acceptance tooling until the following are evidenced:
 
-## Reports and release
-- [~] JSON, CSV and browser print (no dedicated print layout or generated PDF)
-- [ ] Full report contents (inventory, assumptions, warnings, schema version)
-- [ ] Accessibility, security, dependency and performance review
-- [x] Initial public release notes and changelog
-- [ ] Confirm maintainers and project governance
+1. Two independent production accounts complete registration, sign-in, session restoration, password reset, CRUD, revision restore and cross-account isolation.
+2. Real mailbox delivery is verified; email verification and dedicated SMTP policies are explicitly tested.
+3. Encrypted external PostgreSQL backups run on schedule and a dump is restored to an isolated target with matching application/auth/migration counts.
+4. Accessibility and browser end-to-end suites pass.
+5. Load and security review support the intended user count and deployment topology.
+6. Desktop install, launch, upgrade and uninstall are accepted on each claimed operating system; signing and update strategy are decided.
+7. Engineering examples and all calculation defaults receive documented domain-expert review; synthetic OTDR data remains clearly labelled.
 
-## First public web release scope
+## First public educational scope
 
-The first public release is the Web Educational v0.1.0 scope documented in the root
-README and `RELEASE_NOTES.md`. It is suitable for learning and demonstrations, not
-certified engineering acceptance or physical measurement.
-
-- [x] Public source repository and Apache-2.0 license
-- [x] Web application deployed on Render
-- [x] Arabic, French and English UI, academy, calculator, optics lab and linear designer
-- [x] CI for frontend tests/build, API lint/tests on Python 3.12 and 3.14, and Docker build
-- [x] Manual Neon snapshot and isolated branch-restore drill
-- [ ] Live sign-up/sign-in/session and cloud CRUD journey with two real independent accounts
-- [ ] Encrypted external database backup, scheduled execution and external restore drill
-- [ ] Email verification and password-reset user experience
-- [ ] Authenticated-request rate limiting and distributed rate-limit storage before scaling beyond one API instance
-- [ ] Full RTL, accessibility, security and dependency review
-- [ ] Branched PON topology, richer measurement workflows and dedicated PDF layout
-- [ ] Tauri desktop packaging and platform-specific validation
+The initial public scope is documented in the root README and release notes. This is not a claim that the long-term roadmap is complete. Branched PON and desktop package generation are now implemented; live acceptance, external backup recovery, dedicated PDF reporting, real instrument workflows, platform signing and broader quality assurance remain open.
