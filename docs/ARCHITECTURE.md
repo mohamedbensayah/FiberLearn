@@ -1,88 +1,88 @@
 # Architecture
 
-## Current structure
+## Current runtime
 
 ```text
-React + TypeScript UI (apps/web)
-  optical.ts   link budget, design contract, input validation (no React)
-  physics.ts   Optics Lab equations (no React)
-       | HTTP / JSON + Neon Auth bearer token
-       v
+Browser / Tauri webview
+  React + TypeScript (apps/web)
+    optical.ts   linear optical budget and input validation
+    physics.ts   Optics Lab equations
+    pon.ts       branched PON validation and per-ONT budgets
+        | HTTPS + Neon Auth bearer token
+        v
 FastAPI (services/api/app)
-  auth.py       JWT verification
-  projects.py   routes, request models, owner-scoped SQL
-  documents.py  versioned project-document contract
-  migrate.py    migration runner
-       v
-Neon PostgreSQL (app.projects, app.project_revisions)
-
-packages/design-contract/cases.json  accept/reject cases run by both test suites
+  auth.py        Managed Neon Auth JWT verification
+  projects.py    owner-scoped CRUD, revisions and concurrency
+  documents.py   strict versioned linear/PON document models
+  migrate.py     explicit transactional migration runner
+        |
+        v
+Neon PostgreSQL
+  app.projects
+  app.project_revisions
 ```
 
-`packages/optical-engine` and `packages/simulation-engine` are placeholders. Domain
-logic lives in the two TypeScript modules above; extract a package when a second
-consumer exists.
+The React application is bundled into the same Docker service as FastAPI for the hosted web product. The Tauri wrapper packages the frontend for desktop; a separate local API sidecar, offline cloud sync and native credential store are not established.
 
-## Architectural rules
+## Domain boundaries
 
-1. `optical.ts` and `physics.ts` do not import React or browser APIs.
-2. UI components present and collect values; equations belong in those modules.
-   Remaining exceptions: synthetic trace drawing and event values in the visual
-   components and the measurement table, and the dBm to mW converter.
-3. API routes validate and translate requests; they do not implement equations.
-4. Every persisted project has an explicit schema version.
-5. Units are explicit in field names and reports.
+- `apps/web/src/optical.ts`: linear link-budget model and validation.
+- `apps/web/src/physics.ts`: ideal step-index optics relations and dispersion estimate.
+- `apps/web/src/pon.ts`: PON graph types, validation, traversal and per-ONT loss budgets.
+- `services/api/app/documents.py`: server-side strict Pydantic contracts for linear and branched PON project documents.
+- `packages/design-contract/`: common accepted/rejected JSON fixtures used by both test suites. Rules still exist in TypeScript and Python independently; fixtures detect selected drift but are not schema code generation.
 
-## Project documents and versioning
+`packages/optical-engine` and `packages/simulation-engine` remain placeholders. `packages/i18n` is not yet the source of every user-facing string. Do not describe those packages as completed production engines/localisation infrastructure.
 
-A stored document is `{}` or `{"kind": "fiberlearn-network-design", "design": {...}}`
-with `schema_version` 1. Unknown kinds, unknown fields and other versions are rejected.
-The limits are defined in `optical.ts` and mirrored in `documents.py`; change both and
-the shared cases together. A new project type is registered in `DOCUMENT_MODELS`.
-Browser drafts with out-of-range values are reopened for correction but not calculated.
+## Project documents
+
+Cloud API accepts an empty document or a version-1 document of either kind:
+- `fiberlearn-network-design`
+- `fiberlearn-branched-pon`
+
+Unknown kinds and unknown properties are rejected. PON documents validate node/link IDs, one OLT, node/link cardinality, directed feeder/distribution/drop semantics, splitter output capacity, connected reachability and cycles. Each reachable ONT gets its own path budget. Browser and API contract rules are maintained separately with shared regression fixtures.
 
 ## Authentication and ownership
 
-The owner is always the verified token subject; the API never accepts an owner from the
-client. Every project query is scoped to it and another account receives 404. The JWT
-check verifies signature (EdDSA), issuer, expiry and subject. Audience is checked only
-when `NEON_AUTH_AUDIENCE` is set; it remains unset because a real production
-JWT audience contract has not yet been verified. Do not guess an audience value.
-Share links put the design in the URL fragment: anyone holding the link can read it.
+Neon Managed Auth issues the browser session. FastAPI validates the bearer token's EdDSA signature through the configured JWKS, requires `exp`, `iss`, `sub` and `aud`, and requires issuer and audience to equal the origin of `NEON_AUTH_BASE_URL`. The verified `sub` is the only project owner authority. Client-provided owner IDs are not trusted. A request for another user's project returns 404.
 
-## Limits
+A complete real-account production journey, two-account isolation through the live identity provider, and real mailbox delivery have not been acceptance-tested.
 
-Request bodies over 1.1 MB receive `413`. Per account and per minute: 120 reads and
-30 writes on project routes, then `429` with `Retry-After`. Counters are in memory
-(one instance). Unauthenticated requests are not rate limited.
+## Request and usage limits
 
-## Account features (Neon Auth settings observed 26 December 2026)
+- Document size is limited to 1 MB; HTTP request bodies above 1.1 MB receive 413.
+- Project endpoints limit each authenticated subject to 120 reads and 30 writes per 60-second window.
+- Counters live in process memory and reset on restart. This is not distributed and is only consistent with the current one-instance service. Use shared storage before scaling horizontally.
+- The API's project limiter does not provide a complete unauthenticated rate-limiting policy for the auth provider's public endpoints.
 
-- Email and password sign-up is open; email verification during sign-up is **off**.
-- The account panel supports email one-time-code password recovery through Managed Better Auth.
-- Password-reset email delivery still uses Neon's shared provider until a dedicated production SMTP provider is configured and tested with real mailboxes.
-- Neon Auth trusted origins were inspected on 26 December 2026: the production Render origin is listed and `allow_localhost` is false.
-- Google and organisation features are enabled in Neon but not used by the application.
+## Database and migrations
 
-## API contract
+Migrations are explicit, ordered and applied inside a transaction under an advisory lock. Deployment does not automatically mutate the production schema. Destructive integration tests refuse to run unless the target is loopback, port 5432, and exactly the disposable `fiberlearn_test` database with the explicit opt-in flag.
 
-- `GET /api/v1/health`: liveness only (Render health check, so a database outage does
-  not cause a restart loop)
-- `GET /api/v1/health/ready`: database reachable, migrations applied, auth configured
-- `GET /api/v1/health/database`, `GET /api/v1/auth/me`
-- `/api/v1/projects/*`: see `CLOUD_PROJECTS_API.md`
+Neon snapshot-to-branch recovery has been rehearsed. Encrypted external backup automation exists in GitHub Actions, but external destination configuration, successful backup execution and restore drill are not confirmed. See `OPERATIONS.md`.
 
-## Desktop strategy
+## API routes and health
 
-Tauri is the desktop shell. The frontend is shared with web. The Python service is a separate local process in the initial architecture; packaging and lifecycle management are a later milestone and must be tested on each target OS.
+- `GET /api/v1/health`: liveness check used by Render.
+- `GET /api/v1/health/ready`: database/schema readiness and auth configuration.
+- `GET /api/v1/health/database`: database health.
+- `GET /api/v1/auth/me`: verified bearer identity.
+- `/api/v1/projects/*`: owner-scoped project CRUD and revision endpoints.
 
-## Data strategy
+A Render deployment marked live confirms deployment status, not all account, database, or user journeys. The readiness endpoint has not been directly acceptance-tested against every production dependency in this audit.
 
-Neon PostgreSQL stores cloud projects. Migrations and backups: see `OPERATIONS.md`.
+## Desktop packaging
 
+The Tauri v2 wrapper has CI packaging targets for Linux Debian/AppImage and Windows NSIS/MSI. The workflow validates package outputs and uploads artifacts. They are unsigned. No macOS packaging, notarisation, local API lifecycle, native secret storage or complete install/upgrade/uninstall acceptance is claimed.
 
-## Cloud-first deployment and data status
+## Engineering integrity
 
-The production container builds the React application and serves its static assets through FastAPI. Render exposes the service on its assigned `PORT` and routes traffic to the container. The Render Blueprint requires `DATABASE_URL` to be entered as a secret in the service environment.
+- The optical budget separates fibre attenuation, connector loss, splice loss, ideal splitter division loss and splitter excess loss.
+- PON splitter division is modelled as `10 log10(N)`; measured splitter insertion/excess loss remains a separate input.
+- Snell's law, critical angle, NA, V number and the chromatic broadening approximation include input checks and tests.
+- OTDR and fault traces are synthetic teaching data. They are not instrument readings, field measurements or calibrated acceptance evidence.
+- No universal pass/fail threshold is implied across all equipment, wavelengths, PON classes or standards.
 
-Neon PostgreSQL hosts the `app.projects` and `app.project_revisions` schema. The owner is always the verified token subject; the API never accepts an owner identifier from the client.
+## Remaining architectural work
+
+Real browser end-to-end testing, automated accessibility/RTL acceptance, load testing, shared rate-limit storage, locale extraction, refactoring large frontend content modules, a dedicated PDF report and actual instrument-data import remain future work.
