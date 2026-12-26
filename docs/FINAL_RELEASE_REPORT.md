@@ -1,0 +1,67 @@
+# FiberLearn — Final Release Report
+
+**Date:** 26 December 2026  
+**Repository:** https://github.com/mohamedbensayah/FiberLearn  
+**Application-code baseline:** `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`  
+**Public application:** https://fiberlearn-y6m4.onrender.com
+
+## Final classification
+
+**READY WITH DOCUMENTED LIMITATIONS**
+
+This classification applies only to the public educational and demonstration scope described in the README. It is not a statement of production-grade security assurance, certified engineering design, physical measurement capability or safety-critical acceptance. Do not use synthetic OTDR/fault outputs as instrument evidence, and do not upload confidential subscriber or customer network data.
+
+## What is included
+
+- Trilingual fibre-optic academy and quizzes.
+- Optical budget calculator and Optics Lab.
+- Linear FTTH designer and branched PON designer with multi-stage splitters and separate ONT budgets.
+- PON cloud save/load, revision history and restore through authenticated project storage.
+- Educational fault simulation and synthetic OTDR interpretation.
+- JSON/CSV and browser print/save-to-PDF.
+- Neon Managed Auth browser integration and owner-scoped FastAPI cloud project API.
+- Tauri package workflows for Linux Debian/AppImage and Windows NSIS/MSI.
+
+## Verified checks on main
+
+At application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`, main CI run `51962343384` completed successfully:
+- Web tests: 90 passed.
+- API tests: 98 passed on Python 3.12.
+- API tests: 98 passed on Python 3.14.
+- API lint: all checks passed on both Python versions.
+- npm audit: zero vulnerabilities.
+- Docker build: passed.
+
+Desktop workflow run `51961487806` built and validated Linux Debian/AppImage and Windows NSIS/MSI packages successfully. They are CI artifacts, unsigned, and not clean-machine installation-acceptance evidence.
+
+## Deployment
+
+The Render service is configured to deploy from `main` after checks pass. The most recent deployment confirmed live at the time of the code-baseline check is commit `2e6471d3445f854e94996a54d2fd89208610b122` (PR #32), deployment `dep-dcnt1gnb9u1s73eal38g`. A newer deployment for application commit `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b` had started but was not yet confirmed live when this report was first prepared. The deployment status must be refreshed before treating that code baseline as live.
+
+A Render `live` status confirms deployment, not full production readiness. Direct acceptance of the API readiness endpoint, all database-backed paths and real-user workflows remains outstanding.
+
+## Important limitations
+
+1. A live two-account production journey through Neon Auth and the cloud project API has not been accepted.
+2. Dedicated SMTP and real mailbox delivery of verification/recovery mail have not been tested end to end.
+3. Manual Neon snapshot-to-branch recovery passed, but no independently encrypted external backup upload and external restore drill is verified.
+4. Per-account rate limiting is in-memory and appropriate only for the current single-instance configuration; it is not distributed.
+5. Automated browser E2E, full keyboard/screen-reader/RTL accessibility, external load testing and independent penetration testing remain outstanding.
+6. OTDR traces and fault scenarios are synthetic; no calibrated instrument or field data validation has been performed.
+7. Desktop packages are unsigned; macOS, auto-update, local API lifecycle, secure native secrets and full install/upgrade/uninstall acceptance are not verified.
+8. Reports provide JSON/CSV and browser print-to-PDF, not a dedicated structured PDF report generator.
+
+## Release actions recorded
+
+- PR #28: dependency security update and npm audit enforcement.
+- PR #29: PON splitter capacity enforcement.
+- PR #30: structured PON cloud-project classification by document kind.
+- PR #31: strict frontend/API PON document validation with shared fixtures.
+- PR #32: mandatory Neon Managed Auth JWT audience validation.
+- PR #33: remove Starlette TestClient deprecation warning via the HTTPX2 test backend.
+
+All six pull requests are merged to `main`. See `FINAL_ENGINEERING_AUDIT.md` for the detailed technical assessment and `OPERATIONS.md` for recovery and backup steps.
+
+## Release decision
+
+The educational release can be presented as an early-access learning and demonstration tool with the above disclosures. It must not be marketed as a complete production engineering platform or a certified field-testing product. The outstanding production-acceptance gates remain open and must be completed before making a stronger readiness claim.
