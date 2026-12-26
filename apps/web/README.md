@@ -22,6 +22,8 @@ npm run dev
 
 The Vite development server binds to `127.0.0.1`. It proxies `/api` to the local FastAPI service; start that service separately with `bash scripts/dev-api.sh start` from the repository root.
 
+Before starting Vite locally, run `cp .env.example .env.local` in this directory and set `VITE_NEON_AUTH_URL` to a **development-only** Neon Auth endpoint. The variable is public build-time configuration, not a secret. Development startup intentionally fails when it is missing; production builds retain the existing production endpoint as the fallback unless this variable is set.
+
 ## Shipped routes
 
 - `/`: overview and account panel
