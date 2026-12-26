@@ -13,7 +13,7 @@ It is an educational and engineering-support tool. Simulated outputs must never 
 ## 2. Platforms and languages
 
 - Web application: modern desktop and mobile browsers.
-- Desktop application: Tauri shell, initially targeting Linux, Windows, and macOS subject to build validation.
+- Desktop application: Tauri v2 shell scaffold; Linux compilation is CI-checked. Windows/macOS builds, installers, signing, secure credential storage, and local API lifecycle are not yet release-validated.
 - Languages: Arabic (`ar`), French (`fr`), English (`en`).
 - Arabic must support RTL layout; French and English use LTR.
 - All user-facing strings must be externalized; no UI text should be hard-coded in components.
@@ -36,7 +36,7 @@ Optical power, insertion loss, link budget, link margin, OTDR trace concepts, ev
 
 1. Learning Center: lessons, glossary, diagrams, quizzes, learning paths.
 2. Optical Calculator: link budget, attenuation, power conversion, unit conversion, splitter loss models.
-3. Network Designer: visual topology editor, components, links, project save/load.
+3. Network Designer: linear optical paths and branched PON trees, with feeder/distribution/drop sections, multi-stage splitters, per-ONT budgets, validation, and local JSON save/import/export.
 4. Simulation Lab: configurable scenarios and transparent assumptions.
 5. Measurement Lab: educational OTDR and power-meter interpretation using synthetic sample data.
 6. Reports: export project summary and calculation assumptions to PDF/CSV/JSON.
@@ -73,7 +73,7 @@ No default threshold should be presented as universally valid across vendors, wa
 
 - The web client uses Neon Managed Auth for email/password sign-up, sign-in, session restoration, sign-out and email-OTP password recovery.
 - FastAPI verifies Neon Auth bearer JWTs and scopes PostgreSQL project CRUD and revision history to the verified subject.
-- Production two-account acceptance, real-mailbox delivery checks and dedicated SMTP remain outstanding; implemented functionality is not the same as production acceptance.
+- Production two-account acceptance, real-mailbox delivery checks and dedicated SMTP remain outstanding; implemented functionality is not the same as production acceptance. The production Neon Auth trusted origin is configured and email/password OTP recovery is enabled, but the shared Neon sender is not a substitute for verified dedicated production SMTP.
 - API binds to loopback by default in desktop mode.
 - Validate imported project files and cap file sizes.
 - Avoid executing imported content.
