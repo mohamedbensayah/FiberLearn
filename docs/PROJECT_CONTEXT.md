@@ -370,7 +370,7 @@ This section is deliberately explicit so future assistants do not overstate proj
 1. **Cloud Projects:** implemented and deployed, but no signed-in create-to-delete journey with two accounts has been verified on production.
 2. Project CRUD must derive `owner_subject` only from the verified JWT subject. Never accept a client-supplied owner identifier as authority.
 3. The migration runner and integration tests exist. Read-only Neon inspection on 26 December 2026 found migration `0001_cloud_project_storage` recorded in `app.schema_migrations`. A manual Neon snapshot was restored to an isolated branch and row counts matched; encrypted external backups and scheduled automation are still absent (`docs/OPERATIONS.md`). Neon history retention is 6 hours.
-4. Authentication should be verified end to end: registration, sign-in, sign-out, session restore after reload, access-token retrieval, invalid/expired tokens, and protected project endpoints.
+4. Authentication should be verified end to end: registration, sign-in, sign-out, session restore after reload, access-token retrieval, invalid/expired tokens, and protected project endpoints. The account panel now includes email OTP password recovery; real delivery testing with a dedicated production mail provider remains open.
 5. README, roadmap and architecture were reconciled in PR #1 (section 4.12).
 6. Calculations are validated and tested in `optical.ts` and `physics.ts`; uncertainty handling, sourced reference values and a separate package are still missing.
 7. Current fault and measurement views are synthetic educational tools. Realistic instrument workflows and equipment-specific behavior require additional work.
@@ -494,4 +494,4 @@ Do not describe FiberLearn as fully complete or production-ready until the follo
 - A manual Neon snapshot (`snap-blue-moon-bghmrbq5`) was restored to a separate branch (`br-fancy-math-bg5l83hv`). Project, revision, auth-user and migration row counts matched.
 - No production data was written as part of the restore drill.
 - The destructive database-test guard, PostgreSQL 18 CI alignment and associated regression tests are being prepared in the release branch; do not consider them merged until CI and PR state confirm it.
-- The signed-in production journey with independent accounts, email verification/password reset, external scheduled backups, complete PON graph design, desktop packaging, and a full security/accessibility review remain open.
+- The signed-in production journey with independent accounts, email verification, real mailbox delivery verification, external scheduled backups, complete PON graph design, desktop packaging, and a full security/accessibility review remain open. Email OTP password-reset UI is implemented in the release branch.
