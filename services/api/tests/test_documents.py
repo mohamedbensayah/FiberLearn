@@ -12,6 +12,9 @@ from app.projects import get_project_store
 CASES = json.loads(
     (Path(__file__).resolve().parents[3] / "packages/design-contract/cases.json").read_text("utf-8")
 )
+PON_CASES = json.loads(
+    (Path(__file__).resolve().parents[3] / "packages/design-contract/pon-cases.json").read_text("utf-8")
+)
 
 
 def document(design):
@@ -142,3 +145,14 @@ def test_branched_pon_splitter_rejects_capacity_overflow():
         design["links"].append(link)
     with pytest.raises(ValueError, match="Splitter capacity exceeded"):
         validate_project_document(doc)
+
+
+@pytest.mark.parametrize("name,case", PON_CASES["valid"].items())
+def test_shared_pon_contract_accepts(name, case):
+    validate_project_document(case)
+
+
+@pytest.mark.parametrize("name,case", PON_CASES["invalid"].items())
+def test_shared_pon_contract_rejects(name, case):
+    with pytest.raises(ValueError):
+        validate_project_document(case)
