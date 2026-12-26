@@ -5,10 +5,10 @@
 > **Repository:** https://github.com/mohamedbensayah/FiberLearn  
 > **Public application:** https://fiberlearn-y6m4.onrender.com  
 > **License:** Apache-2.0  
-> **Current main commit:** `90d9b1f502cad2260f884f34ac6680fa4f229ee5`  
+> **PR #6 release-documentation checkpoint:** `90d9b1f502cad2260f884f34ac6680fa4f229ee5`  
 > **Current code release commit:** `f6393b4e73775d5f59fde82b9acf7b9a9d8fdc08`  
-> **Latest CI:** run `51940994989`, success, 4/4 jobs  
-> **Latest Render deployment:** `dep-dcnq94k9v7es73clco1g`, status `live`
+> **PR #6 checkpoint CI:** run `51940994989`, success, 4/4 jobs  
+> **PR #6 checkpoint Render deployment:** `dep-dcnq94k9v7es73clco1g`, status `live`
 
 This document is the detailed chronological and operational record for the project. It supplements rather than replaces `docs/PROJECT_CONTEXT.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, and `docs/OPERATIONS.md`. A later source-code inspection or deployment check always takes precedence over a historical statement in this file.
 
@@ -286,6 +286,18 @@ Final verification on the current main tip:
 - No open pull requests remained after PR #6 at the recorded checkpoint.
 - The latest deployment is for the current documentation-synchronized `main` tip. The feature/code release itself is commit `f6393b4e`.
 
+
+### 26 December 2026 — complete project-history handoff PR #11
+
+After the release documentation was synchronized in PR #6, a dedicated handoff record was added so future maintainers and assistants can recover the full project state without asking the owner to repeat the development history.
+
+- Added `docs/PROJECT_HISTORY.md` (approximately 38,000 characters), containing the project mission, architecture, implemented product features, account/authentication and cloud-project design, security and validation improvements, development chronology, CI and release evidence, Render and Neon operations, backup/restore drill, exact limitations, public issues #7–#10, continuation priorities, and working agreement.
+- Updated `docs/PROJECT_CONTEXT.md` to reference the detailed chronicle and preserve the distinction between the code-release commit and later documentation commits.
+- PR #11, **“Document complete FiberLearn project history and handoff”**, was merged by squash as `dda382286d8c7ec94c4a345d7ead3bc98639af89`.
+- PR CI run `51941647769` passed all four jobs. Post-merge CI run `51941767908` also passed all four jobs: web tests/build, API lint/tests on Python 3.12, API lint/tests on Python 3.14, and Docker build.
+- Render automatically built and deployed the PR #11 merge commit as `dep-dcnqcggm7kps738j96ng`; its final status was `live`.
+- This was documentation and handoff work only; it did not add product features, migrate production data, change authentication settings, or configure external backups.
+
 ## 7. CI, local workflow, and repository discipline
 
 The current CI gate is configured to cover:
@@ -427,4 +439,4 @@ The owner communicates in Arabic and prefers direct progress over repeated expla
 
 ### Compact restart prompt
 
-Continue FiberLearn from the current `main` branch. Read `docs/PROJECT_CONTEXT.md`, then this `docs/PROJECT_HISTORY.md`, then inspect current commits, Actions, Render deployment and Neon state. Public Web Educational v0.1.0 is live. Main tip at the 26 Dec 2026 checkpoint is `90d9b1f502cad2260f884f34ac6680fa4f229ee5`; code release is `f6393b4e73775d5f59fde82b9acf7b9a9d8fdc08`. CI run `51940994989` passed 4/4 and Render deploy `dep-dcnq94k9v7es73clco1g` is live. Do not claim full production readiness: two-account live auth/cloud acceptance and external encrypted backups are still open. Start with issues #7 and #8, then #9 and #10. Communicate in Arabic, work through the connected tools where possible, and never invent verification or incur costs without approval.
+Continue FiberLearn from the current `main` branch. Read `docs/PROJECT_CONTEXT.md`, then this `docs/PROJECT_HISTORY.md`, then inspect current commits, Actions, Render deployment and Neon state. Public Web Educational v0.1.0 is live. The code release is `f6393b4e73775d5f59fde82b9acf7b9a9d8fdc08`; PR #6 documentation checkpoint is `90d9b1f502cad2260f884f34ac6680fa4f229ee5`; the complete-history handoff PR #11 merged as `dda382286d8c7ec94c4a345d7ead3bc98639af89`. Post-merge CI run `51941767908` passed 4/4 and Render deploy `dep-dcnqcggm7kps738j96ng` is live. Do not claim full production readiness: two-account live auth/cloud acceptance and external encrypted backups are still open. Start with issues #7 and #8, then #9 and #10. Communicate in Arabic, work through the connected tools where possible, and never invent verification or incur costs without approval.

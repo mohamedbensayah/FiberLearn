@@ -2,13 +2,15 @@
 
 > **Purpose of this document:** This is the durable hand-off record for anyone (human maintainer or AI assistant) continuing FiberLearn. It records the product's purpose, verified implementation state, technical decisions, outstanding work, and the intended destination. Read this before proposing changes or asking the owner to re-explain the project.
 >
-> **Snapshot date:** 26 December 2026 — Web Educational v0.1.0 deployed; documentation synchronized after PR #6.
+> **Snapshot date:** 26 December 2026 — Web Educational v0.1.0 deployed; project history and handoff documentation merged through PR #11.
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn> (public; Apache-2.0)
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Current `main` tip:** `90d9b1f502cad2260f884f34ac6680fa4f229ee5` (PR #6; documentation-only commit).
-> **Code release commit:** `f6393b4e73775d5f59fde82b9acf7b9a9d8fdc08` (PR #5).
-> **Latest CI:** GitHub Actions run `51940994989` passed 4/4 jobs on the current `main` tip: web tests/build, API lint/tests on Python 3.12, API lint/tests on Python 3.14, and Docker build.
-> **Latest Render deploy:** `dep-dcnq94k9v7es73clco1g` is `live` for the current `main` tip; logs confirmed `GET /` and `GET /api/v1/health` both returned HTTP 200.
+> **Feature/code release commit:** `f6393b4e73775d5f59fde82b9acf7b9a9d8fdc08` (PR #5).
+> **Previous release-documentation checkpoint:** `90d9b1f502cad2260f884f34ac6680fa4f229ee5` (PR #6; docs-only).
+> **Full project-history handoff:** PR #11 merged as `dda382286d8c7ec94c4a345d7ead3bc98639af89` (docs-only).
+> **Post-merge CI:** run `51941767908` passed 4/4 jobs: web tests/build, API lint/tests on Python 3.12, API lint/tests on Python 3.14, and Docker build.
+> **Render deployment for the history handoff:** `dep-dcnqcggm7kps738j96ng` is `live` for commit `dda382286d8c7ec94c4a345d7ead3bc98639af89`.
+> **Last live health evidence before the handoff:** deployment `dep-dcnq94k9v7es73clco1g` logged `GET /` and `GET /api/v1/health` as HTTP 200; the PR #11 deployment was separately confirmed `live` by Render.
 > **Release state:** public Apache-2.0 Web Educational v0.1.0 is live. Neon snapshot-to-branch recovery was tested. Real signed-in two-account acceptance, dedicated SMTP delivery, encrypted external backups, branched PON topology, desktop packaging, and broader accessibility/security/load review remain open.
 > **Detailed history:** see [`docs/PROJECT_HISTORY.md`](PROJECT_HISTORY.md) for the chronological implementation, verification, deployment, infrastructure, decisions, and outstanding work.
 
@@ -463,7 +465,7 @@ When continuing this project, the assistant should:
 
 ### Compact hand-off prompt
 
- We are continuing FiberLearn, an Arabic/French/English optical-fibre learning and engineering workbench (React/Vite, FastAPI, Neon Auth and PostgreSQL, Render). Read `docs/PROJECT_CONTEXT.md` and `docs/PROJECT_HISTORY.md`, then check `main`, CI and the live deployment before relying on either snapshot. The Web Educational v0.1.0 release is live; the signed-in cloud journey is not verified on production. Never overstate implementation, test or deployment status. The signed-in cloud journey is not verified on production. Never overstate implementation, test or deployment status.
+We are continuing FiberLearn, an Arabic/French/English optical-fibre learning and engineering workbench (React/Vite, FastAPI, Neon Auth and PostgreSQL, Render). Read `docs/PROJECT_CONTEXT.md` and `docs/PROJECT_HISTORY.md`, then check `main`, CI and the live deployment before relying on either snapshot. The Web Educational v0.1.0 release is live; the signed-in cloud journey is not verified on production. Never overstate implementation, test or deployment status.
 
 ## 10. Release checklist for a production-ready claim
 
