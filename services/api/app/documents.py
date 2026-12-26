@@ -116,6 +116,8 @@ class BranchedPonDesign(Strict):
             source, target = by_id[link.from_], by_id[link.to]
             if source.kind == "ont" or target.kind == "olt":
                 raise ValueError("PON links must flow from OLT toward ONTs")
+            if source.kind == "olt" and target.kind == "ont":
+                raise ValueError("PON ONTs must be reached through at least one passive splitter")
             if link.segment == "feeder" and source.kind != "olt":
                 raise ValueError("Feeder links must start at OLT")
             if link.segment == "distribution" and source.kind != "splitter":
