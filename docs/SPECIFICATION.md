@@ -78,7 +78,7 @@ No default threshold should be presented as universally valid across vendors, wa
 - Validate imported project files and cap file sizes.
 - Avoid executing imported content.
 - Keep credentials in environment variables or secure OS storage.
-- Provide a security reporting process before public release.
+- Maintain a private vulnerability-reporting path and a documented security policy.
 
 ## 8. Release definition
 

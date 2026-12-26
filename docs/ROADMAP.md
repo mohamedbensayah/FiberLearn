@@ -63,7 +63,8 @@ Accept when: every synthetic value is labelled and each scenario names the affec
 ## Reports and release
 - [~] JSON, CSV and browser print (no dedicated print layout or generated PDF)
 - [ ] Full report contents (inventory, assumptions, warnings, schema version)
-- [ ] Accessibility and security review; first public release notes
+- [ ] Accessibility, security, dependency and performance review
+- [x] Initial public release notes and changelog
 - [ ] Confirm maintainers and project governance
 
 ## First public web release scope
