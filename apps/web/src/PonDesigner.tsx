@@ -9,7 +9,7 @@ const copy = {
   ar: { title: 'مصمم شبكات PON المتشعبة', subtitle: 'أنشئ مسارات التغذية والتوزيع والتوصيل، واحسب ميزانية مستقلة لكل ONT.', addSplitter: 'إضافة مقسم', addOnt: 'إضافة ONT', parent: 'المقسم الأب', ratio: 'نسبة التقسيم', excess: 'الفقد الزائد (dB)', distance: 'طول الوصلة (كم)', sensitivity: 'حساسية ONT (dBm)', export: 'تصدير مخطط PON JSON', olt: 'OLT', splitter: 'مقسم', ont: 'ONT', feeder: 'تغذية', distribution: 'توزيع', drop: 'توصيل نهائي', path: 'المسار', total: 'إجمالي الفقد', rx: 'قدرة الاستقبال', margin: 'الهامش', status: 'التقييم', pass: 'حقق الهامش المطلوب', fail: 'أقل من الهامش المطلوب', invalid: 'يجب تصحيح المخطط', attenuation: 'التوهين (dB/كم)', connectors: 'عدد الموصلات', connectorLoss: 'فقد الموصل (dB)', splices: 'عدد اللحامات', spliceLoss: 'فقد اللحام (dB)', other: 'خسائر أخرى (dB)', disclaimer: 'تقدير تعليمي فقط. القيم افتراضات مدخلة وليست قياسات ميدانية أو شهادة مطابقة للمعايير.' },
 } as const;
 
-const initial: PonDesign = {
+export const initialPonDesign: PonDesign = {
   name: 'GPON access tree', txPowerDbm: 3, requiredMarginDb: 3,
   nodes: [
     { id: 'olt', kind: 'olt', label: 'OLT' },
@@ -35,7 +35,7 @@ const makeLink = (id: string, from: string, to: string, segment: PonLink['segmen
 
 export default function PonDesigner({ language, value, onChange }: { language: Language; value?: PonDesign; onChange?: (design: PonDesign) => void }) {
   const t = copy[language];
-  const [internalDesign, setInternalDesign] = useState<PonDesign>(initial);\n  const design = value ?? internalDesign;\n  const setDesign = (update: PonDesign | ((current: PonDesign) => PonDesign)) => {\n    const next = typeof update === 'function' ? update(design) : update;\n    if (value === undefined) setInternalDesign(next);\n    onChange?.(next);\n  };
+  const [internalDesign, setInternalDesign] = useState<PonDesign>(initialPonDesign);\n  const design = value ?? internalDesign;\n  const setDesign = (update: PonDesign | ((current: PonDesign) => PonDesign)) => {\n    const next = typeof update === 'function' ? update(design) : update;\n    if (value === undefined) setInternalDesign(next);\n    onChange?.(next);\n  };
   const [parent, setParent] = useState('s1');
   const [ratio, setRatio] = useState(8);
   const [length, setLength] = useState(1);
