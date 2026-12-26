@@ -557,3 +557,10 @@ footer { min-height: 75px; border-top: 1px solid var(--line); display: flex; jus
 .academy-references a strong { color: #9be6e7; font-size: 9px; }
 .academy-references a span { color: #879fb0; font-size: 9px; line-height: 1.65; }
 @media (max-width: 620px) { .academy-references > div { grid-template-columns: 1fr; } }
+
+
+.auth-success {
+  color: #8de0b8;
+  font-size: 12px;
+  line-height: 1.7;
+}
