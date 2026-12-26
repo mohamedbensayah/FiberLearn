@@ -10,6 +10,7 @@ type ProjectSummary = {
   slug: string;
   name: string;
   description: string;
+  kind: string | null;
   schema_version: number;
   current_revision: number;
   updated_at: string;

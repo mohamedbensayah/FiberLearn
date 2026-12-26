@@ -87,7 +87,10 @@ class FakeProjectStore:
 
     @staticmethod
     def _public(project: dict) -> dict:
-        return {key: value for key, value in project.items() if key != "owner_subject"}
+        result = {key: value for key, value in project.items() if key != "owner_subject"}
+        document = result.get("document")
+        result.setdefault("kind", document.get("kind") if isinstance(document, dict) else None)
+        return result
 
 
 @pytest.fixture
@@ -210,3 +213,14 @@ def test_revision_document_is_visible_to_its_owner_only(project_client) -> None:
     assert client.get(url.replace("/1", "/0")).status_code == 422
     current_user["sub"] = "user-b"
     assert client.get(url).status_code == 404
+
+
+def test_project_public_summary_exposes_document_kind():
+    project = {
+        "id": PROJECT_ID,
+        "owner_subject": "user-a",
+        "document": {"kind": "fiberlearn-branched-pon", "design": {}},
+    }
+    public = ProjectStore._public(project, 1)
+    assert public["kind"] == "fiberlearn-branched-pon"
+    assert "owner_subject" not in public

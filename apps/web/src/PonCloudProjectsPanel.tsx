@@ -5,7 +5,7 @@ import { validatePonDesign, type PonDesign } from './pon';
 import './cloud-projects.css';
 
 type Language = 'en' | 'fr' | 'ar';
-type Summary = { id: string; slug: string; name: string; description: string; current_revision: number };
+type Summary = { id: string; slug: string; name: string; description: string; kind: string | null; current_revision: number };
 type Details = Summary & { document: { kind?: string; design?: unknown } };
 type Revision = { revision: number; created_at: string };
 const labels = {
@@ -50,7 +50,7 @@ export default function PonCloudProjectsPanel({ language, design, onLoad }: { la
     setBusy(true);
     try {
       const result = await request<{ items: Summary[] }>('/api/v1/projects?limit=100');
-      setProjects(result.items.filter((item) => item.description === 'FiberLearn branched PON design'));
+      setProjects(result.items.filter((item) => item.kind === 'fiberlearn-branched-pon'));
     } catch (error) { showError(error); } finally { setBusy(false); }
   };
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function PonCloudProjectsPanel({ language, design, onLoad }: { la
     if (!session?.user) { setProjects([]); setSelectedId(''); setRevision(0); return () => { active = false; }; }
     setBusy(true);
     void request<{ items: Summary[] }>('/api/v1/projects?limit=100')
-      .then((result) => { if (active) setProjects(result.items.filter((item) => item.description === 'FiberLearn branched PON design')); })
+      .then((result) => { if (active) setProjects(result.items.filter((item) => item.kind === 'fiberlearn-branched-pon')); })
       .catch((error) => { if (active) showError(error); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
@@ -74,7 +74,7 @@ export default function PonCloudProjectsPanel({ language, design, onLoad }: { la
         : await request<Summary>('/api/v1/projects', { method: 'POST', body: JSON.stringify(payload) });
       setSelectedId(saved.id); setRevision(saved.current_revision);
       const result = await request<{ items: Summary[] }>('/api/v1/projects?limit=100');
-      setProjects(result.items.filter((item) => item.description === 'FiberLearn branched PON design'));
+      setProjects(result.items.filter((item) => item.kind === 'fiberlearn-branched-pon'));
       setMessage(t.saved);
     } catch (error) { showError(error); } finally { setBusy(false); }
   };

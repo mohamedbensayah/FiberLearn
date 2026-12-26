@@ -134,6 +134,9 @@ class ProjectStore:
         result = dict(row)
         result.pop("owner_subject", None)
         result["id"] = str(result["id"])
+        if "kind" not in result:
+            document = result.get("document")
+            result["kind"] = document.get("kind") if isinstance(document, dict) else None
         result["current_revision"] = current_revision
         return result
 
@@ -141,6 +144,7 @@ class ProjectStore:
         rows = self.connection.execute(
             """
             SELECT p.id, p.slug, p.name, p.description, p.schema_version,
+                   p.document->>'kind' AS kind,
                    p.created_at, p.updated_at,
                    COALESCE(MAX(r.revision), 0) AS current_revision
             FROM app.projects AS p
