@@ -124,7 +124,7 @@ def test_branched_pon_splitter_accepts_exact_capacity():
             {"id": node_id, "kind": "ont", "label": f"ONT {index:03d}", "sensitivityDbm": -27.0}
         )
         link = dict(design["links"][1])
-        link.update({"id": f"l{index}", "to": node_id})
+        link.update({"id": f"l-extra-{index}", "to": node_id})
         design["links"].append(link)
     validate_project_document(doc)
 
