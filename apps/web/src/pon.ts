@@ -135,7 +135,6 @@ export function calculatePonBudgets(design: PonDesign): { ok: true; budgets: Pon
       budgets.push({ ontId: node.id, ontLabel: node.label, path: [...path, node.label], ...totals, totalLossDb, receivePowerDbm, marginDb, requiredMarginDb: design.requiredMarginDb, meets: marginDb >= design.requiredMarginDb });
     }
     for (const link of children.get(id) ?? []) {
-      const target = byId.get(link.to)!;
       const fiber = link.lengthKm * link.attenuationDbKm;
       const linkTotals = {
         feederLossDb: totals.feederLossDb + (link.segment === 'feeder' ? fiber : 0),
