@@ -108,6 +108,9 @@ export function validatePonDesign(value: unknown): PonIssue[] {
     list.push(link); children.set(link.from, list);
   }
   for (const node of validNodes) {
+    if (node.kind === 'splitter' && (children.get(node.id)?.length ?? 0) > node.ratio) {
+      issues.push({ field: node.id, message: 'Splitter capacity exceeded: 1:' + node.ratio + ' supports at most ' + node.ratio + ' directly connected outputs.' });
+    }
     if (node.kind === 'olt' && (parents.get(node.id) ?? 0) !== 0) issues.push({ field: node.id, message: 'OLT cannot have a parent.' });
     if (node.kind !== 'olt' && (parents.get(node.id) ?? 0) !== 1) issues.push({ field: node.id, message: 'Every splitter and ONT must have exactly one parent.' });
     if (node.kind === 'ont' && (children.get(node.id)?.length ?? 0) !== 0) issues.push({ field: node.id, message: 'ONT cannot have children.' });
