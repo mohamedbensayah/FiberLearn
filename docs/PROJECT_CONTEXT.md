@@ -1,20 +1,19 @@
 # FiberLearn — Project Context, Technical Record, and Long-Term Vision
 
-> **Purpose of this document:** This is the durable hand-off record for anyone (human maintainer or AI assistant) continuing FiberLearn. It records the product's purpose, verified implementation state, technical decisions, outstanding work, and the intended destination. Read this before proposing changes or asking the owner to re-explain the project.
+> **Purpose:** Durable hand-off record for maintainers. This page combines the current implementation snapshot with historical decisions. For the current release decision and acceptance gaps, use `docs/FINAL_RELEASE_REPORT.md` and `docs/FINAL_ENGINEERING_AUDIT.md`.
 >
-> **Snapshot date:** 26 December 2026 — PR #20 merged; branched PON designer and Linux Tauri shell build are in main; PR #20 deployment is live.
+> **Current authoritative snapshot:** 26 December 2026 — PRs #28–#33 merged; current main documentation commit `b0089aead30b9d64b9a69c382a5ef504d977c6ae` (application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`); current CI passed.
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn> (public; Apache-2.0)
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Feature/code release commit:** `f6393b4e73775d5f59fde82b9acf7b9a9d8fdc08` (PR #5).
-> **Previous release-documentation checkpoint:** `90d9b1f502cad2260f884f34ac6680fa4f229ee5` (PR #6; docs-only).
-> **Latest feature release:** PR #20 merged as `ac10f6196887721614e71fff50e13a5e7294b869`.
-> **PR #20 core CI:** run `51949469866` passed 4/4 jobs (web build, API tests on Python 3.12/3.14, Docker build). **Desktop CI:** run `51949469891`, Linux Tauri shell build succeeded.
-> **Render deployment for PR #20:** `dep-dcnreplckfvc73989100` is `live` for commit `ac10f6196887721614e71fff50e13a5e7294b869`.
-> **Last live health evidence before the handoff:** deployment `dep-dcnq94k9v7es73clco1g` logged `GET /` and `GET /api/v1/health` as HTTP 200; the PR #11 deployment was separately confirmed `live` by Render.
-> **Release state:** public Apache-2.0 Web Educational v0.1.0 is live. Neon snapshot-to-branch recovery was tested. Real signed-in two-account acceptance, dedicated SMTP delivery, encrypted external backups, branched PON topology, desktop packaging, and broader accessibility/security/load review remain open.
-> **Detailed history:** see [`docs/PROJECT_HISTORY.md`](PROJECT_HISTORY.md) for the chronological implementation, verification, deployment, infrastructure, decisions, and outstanding work.
+> **Current code status:** branched PON designer and cloud persistence; strict PON web/API validation with shared test fixtures; Neon Auth JWT audience enforcement; Linux Debian/AppImage and Windows NSIS/MSI CI package builds.
+> **Latest main CI:** run `51962343384` passed: 90 web tests, 98 API tests on Python 3.12, 98 API tests on Python 3.14, npm audit with zero vulnerabilities and Docker build.
+> **Latest confirmed Render deployment at audit time:** application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b` deployment `dep-dcnt2sp5efls73e4o3c0` and subsequent documentation commit `b0089aead30b9d64b9a69c382a5ef504d977c6ae` deployment `dep-dcnt4n49v7es73coo3og` are both confirmed `live`.
+> **Readiness:** `READY WITH DOCUMENTED LIMITATIONS` for educational and demonstration use only. Two-account live auth acceptance, external encrypted backup/restore, production email delivery, accessibility/E2E/load/security assurance, and physical instrument validation remain open.
+> **Authoritative audit:** `docs/FINAL_ENGINEERING_AUDIT.md` and `docs/FINAL_RELEASE_REPORT.md`. Older snapshot statements and chronology later in this document are historical and are superseded by this current snapshot and the dated addendum at the end.
+> **Detailed history:** see `docs/PROJECT_HISTORY.md` for chronological implementation and verification records.
 
 ---
+
 
 ## 1. Executive summary
 
@@ -26,7 +25,7 @@ The platform is intended to support **Arabic, French, and English**. It should r
 
 FiberLearn is an educational and engineering-support product. Until each model, workflow, and acceptance criterion has been independently validated against applicable standards, manufacturer data, calibrated instruments, and project specifications, the product must not claim that its simulations are certified field measurements or that its estimates replace professional engineering verification.
 
-Implemented today: the trilingual academy, the Optics Lab (`/lab`), a linear network designer with share links, a link-budget calculator, synthetic fault and OTDR views, reports, accounts with email OTP password recovery, and cloud projects with revision history and restore. The signed-in production journey with independent accounts has not been verified.
+Implemented today: the trilingual academy, the Optics Lab (`/lab`), linear and branched PON designers, per-ONT budgets, cloud project persistence with revision history, a link-budget calculator, synthetic fault and OTDR views, reports, and Neon Auth with email OTP password recovery. The signed-in production journey with independent accounts has not been verified.
 
 ## 2. Product mission and long-term destination
 
@@ -76,7 +75,7 @@ Primary branch: `main`
 The project is a monorepo with the following principal areas:
 
 - `apps/web/` — React, TypeScript, and Vite web application.
-- `apps/desktop/` — Tauri desktop direction/prototype area; desktop packaging is not yet a finished, verified release.
+- `apps/desktop/` — Tauri wrapper with CI package builds for Linux Debian/AppImage and Windows NSIS/MSI; packages are unsigned and full platform installation lifecycle acceptance remains open.
 - `services/api/` — Python and FastAPI backend.
 - `services/api/app/` — API routes, authentication, and database access.
 - `services/api/migrations/` — SQL migrations for application data.
