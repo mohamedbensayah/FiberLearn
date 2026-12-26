@@ -1,47 +1,50 @@
 # FiberLearn
 
-Open-source Fiber Optics Learning & Simulation Platform.
+**FiberLearn** is an open-source optical-fibre learning and engineering-support workspace.
 
-**Targets:** Web + Desktop  
-**Languages:** العربية (ar), Français (fr), English (en)  
-**License:** Apache License 2.0
+- **Public web app:** https://fiberlearn-y6m4.onrender.com
+- **Source code:** https://github.com/mohamedbensayah/FiberLearn
+- **Languages:** Arabic, French and English
+- **License:** Apache-2.0
 
-## Project status
+## First public release: Web Educational v0.1.0
 
-The web application is an early educational release: multilingual academy, interactive optics lab, network designer with share links and revision history, optical calculator, synthetic fault and OTDR views, reports, authentication and per-user cloud projects. It is not a validated engineering simulator. Verify results against equipment data and standards before using them for engineering decisions.
+This release is intended for learning, demonstrations and preliminary engineering exploration.
 
-## Stack
+### Available in the web app
 
-- Frontend: React + TypeScript + Vite
-- Desktop shell: Tauri (not yet packaged)
-- Backend: Python + FastAPI
-- Persistence: Neon PostgreSQL
-- Testing: Pytest and frontend test tooling
-- CI: GitHub Actions
+- Multilingual learning academy with lessons, examples and quizzes.
+- Optical calculator for link-budget estimates, with fibre, connector, splice and splitter-loss terms shown separately.
+- Interactive optics lab for refraction, total internal reflection, numerical aperture, waveguide parameters and chromatic broadening.
+- Linear optical-network designer with local save, JSON import/export and share links.
+- Cloud project storage for signed-in accounts, including project revisions and restore controls.
+- Email one-time-code password recovery through Neon Auth.
+- Educational fault scenarios and illustrative OTDR views using **synthetic data**.
+- Project summaries with JSON, CSV and browser print/save-to-PDF output.
 
-## Repository layout
+The network designer is a linear path model in this release. A branched PON graph with multiple splitter stages and per-ONT budgets is not yet included. The desktop shell is not packaged for distribution.
 
-- `apps/web`: browser interface
-- `apps/desktop`: Tauri desktop shell
-- `services/api`: FastAPI application
-- `packages/optical-engine`: optical calculations and domain models
-- `packages/simulation-engine`: network and scenario simulation
-- `packages/i18n`: localization resources and conventions
-- `docs`: specifications, architecture, roadmap and engineering notes
+## Engineering and safety limits
 
-## Development status
+FiberLearn is not a certified network-planning, acceptance-testing or field-measurement system. Its calculations use user-entered values and documented simplified models. Simulated fault effects and OTDR traces are illustrative and are not measurements from physical equipment.
 
-Do not treat placeholder packages as completed functionality.
+Before using a result in a real deployment, independently validate the wavelength, fibre category, equipment datasheets, connector and splice specifications, reference planes, applicable standards, receiver limits and measurement uncertainty. Never use synthetic traces as evidence of link acceptance.
 
-See [docs/SPECIFICATION.md](docs/SPECIFICATION.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/ROADMAP.md](docs/ROADMAP.md).
+## Getting started
 
-## License
+Open the [hosted web app](https://fiberlearn-y6m4.onrender.com) in a modern browser. Select Arabic, French or English from the language control.
 
-Licensed under Apache License 2.0. See [LICENSE](LICENSE).
+For cloud projects, create an account or sign in in the account panel. Local project save and file export remain available for browser-only workflows. Share links contain the shared design in the URL fragment: anyone with the complete link can view that design.
 
-## Run the API locally
+The hosted service currently uses Render's free web-service plan. An idle service can sleep and take time to wake on the next visit. Cloud account and project workflows should be treated as early access until the live account journey has been verified with independent user accounts.
 
-Requires Python 3.12+ and internet access for the initial dependency installation.
+## Local development
+
+### API
+
+Requires Python 3.12 or newer and a disposable PostgreSQL database for integration tests.
+
+From the repository root:
 
 ```bash
 bash scripts/dev-api.sh setup
@@ -49,13 +52,60 @@ bash scripts/dev-api.sh test
 bash scripts/dev-api.sh start
 ```
 
-The API binds to `127.0.0.1:8787` by default. This avoids the `8765` port used by the user's existing Freefall setup. API documentation is available at `http://127.0.0.1:8787/docs`.
+The API binds to `127.0.0.1:8787` by default. Stop it with:
 
-Stop it with `bash scripts/dev-api.sh stop`.
+```bash
+bash scripts/dev-api.sh stop
+```
 
+### Web application
 
-## Deployment
+From `apps/web`:
 
-A Docker image builds the React frontend and serves it with FastAPI (see `render.yaml`). Set `DATABASE_URL`, `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL` as secrets. Apply migrations with `python -m app.migrate`; see [docs/OPERATIONS.md](docs/OPERATIONS.md).
+```bash
+npm ci
+npm test
+npm run build
+npm run dev
+```
 
-For local Web development, run `npm ci && npm run dev` from `apps/web` and run the API with `bash scripts/dev-api.sh start`. Run web tests with `npm test`. The Vite development proxy forwards `/api` to the local API.
+The Vite development server proxies `/api` to the local API. Run the API separately with the script above.
+
+### Environment
+
+Copy `.env.example` and set development-only values. The API does not load a `.env` file automatically; export the variables in your shell or use your own environment loader.
+
+- `DATABASE_URL`: local or disposable PostgreSQL connection string.
+- `NEON_AUTH_BASE_URL`: Neon Auth base URL for the chosen environment.
+- `NEON_AUTH_JWKS_URL`: matching JWKS endpoint.
+- `NEON_AUTH_AUDIENCE`: optional audience restriction; only set it to a value verified from real tokens.
+
+Never use the production database URL for local development or tests.
+
+## Deployment and operations
+
+The production service is built from the Dockerfile and deployed on Render. The Render blueprint is in `render.yaml`. Required environment variables are configured as service secrets.
+
+Database migrations are applied explicitly with `python -m app.migrate`; deployments do not silently run migrations. See [docs/OPERATIONS.md](docs/OPERATIONS.md) before changing a production schema. Backup and restore limitations and the latest manual drill are recorded there.
+
+## Project structure
+
+- `apps/web`: React, TypeScript and Vite application.
+- `apps/desktop`: planned Tauri desktop packaging.
+- `services/api`: FastAPI API and PostgreSQL migrations.
+- `packages/design-contract`: shared accepted/rejected project-document cases.
+- `packages/optical-engine`, `packages/simulation-engine`: planned standalone domain packages; current production calculations live in `apps/web/src/optical.ts` and `physics.ts`.
+- `packages/i18n`: locale resources and conventions.
+- `docs`: architecture, specification, roadmap and operations.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), follow the [Code of Conduct](CODE_OF_CONDUCT.md), and include focused tests with changes. Please do not include credentials, subscriber information, private network configurations or copyrighted material without permission.
+
+## Security
+
+Please follow [SECURITY.md](SECURITY.md). Do not report exploitable vulnerabilities in public issues.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

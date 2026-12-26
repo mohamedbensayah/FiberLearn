@@ -2,11 +2,11 @@
 
 > **Purpose of this document:** This is the durable hand-off record for anyone (human maintainer or AI assistant) continuing FiberLearn. It records the product's purpose, verified implementation state, technical decisions, outstanding work, and the intended destination. Read this before proposing changes or asking the owner to re-explain the project.
 >
-> **Snapshot date:** 26 December 2026 — validation, concurrency and migration hardening
+> **Snapshot date:** 26 December 2026 — public web release preparation
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn>
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Deployed commit:** `436f239` (PR #3). GitHub Actions run `51935329194` succeeded (4/4 jobs); Render deploy `dep-dcnpge942hec73cfc2gg` is `live`.
-> **Release state:** PR #3 is merged and deployed. The signed-in production journey and backup restoration remain unverified.
+> **Deployed commit:** `aa774581` (PR #4). GitHub Actions run `51937296304` passed 4/4 jobs; Render deploy `dep-dcnpp76q1p3s73c7pndg` is `live`.
+> **Release state:** public Apache-2.0 repository and live educational web application. A manual Neon snapshot-to-branch recovery drill passed; external scheduled backups and the real signed-in two-account production journey remain open.
 
 ---
 
@@ -369,8 +369,8 @@ This section is deliberately explicit so future assistants do not overstate proj
 
 1. **Cloud Projects:** implemented and deployed, but no signed-in create-to-delete journey with two accounts has been verified on production.
 2. Project CRUD must derive `owner_subject` only from the verified JWT subject. Never accept a client-supplied owner identifier as authority.
-3. The migration runner and integration tests exist. Read-only Neon inspection on 26 December 2026 found migration `0001_cloud_project_storage` recorded in `app.schema_migrations`; no scheduled backup or successful restore drill is recorded (`docs/OPERATIONS.md`). Neon history retention is 6 hours.
-4. Authentication should be verified end to end: registration, sign-in, sign-out, session restore after reload, access-token retrieval, invalid/expired tokens, and protected project endpoints.
+3. The migration runner and integration tests exist. Read-only Neon inspection on 26 December 2026 found migration `0001_cloud_project_storage` recorded in `app.schema_migrations`. A manual Neon snapshot was restored to an isolated branch and row counts matched; encrypted external backups and scheduled automation are still absent (`docs/OPERATIONS.md`). Neon history retention is 6 hours.
+4. Authentication should be verified end to end: registration, sign-in, sign-out, session restore after reload, access-token retrieval, invalid/expired tokens, and protected project endpoints. The account panel now includes email OTP password recovery; real delivery testing with a dedicated production mail provider remains open.
 5. README, roadmap and architecture were reconciled in PR #1 (section 4.12).
 6. Calculations are validated and tested in `optical.ts` and `physics.ts`; uncertainty handling, sourced reference values and a separate package are still missing.
 7. Current fault and measurement views are synthetic educational tools. Realistic instrument workflows and equipment-specific behavior require additional work.
@@ -465,9 +465,9 @@ When continuing this project, the assistant should:
 Do not describe FiberLearn as fully complete or production-ready until the following are all evidenced:
 
 - [ ] Current source, documentation, and roadmap agree.
-- [ ] CI passes on the release commit.
-- [ ] Render deploy for that exact commit is `live`.
-- [ ] Public web root and `/api/v1/health` respond successfully.
+- [x] CI passed on deployed commit `aa774581` (4/4 jobs).
+- [x] Render deploy for commit `aa774581` is `live`.
+- [x] Render logs confirm the public web root and `/api/v1/health` responded successfully.
 - [ ] Database health is verified without leaking secrets.
 - [ ] Account registration, sign-in, sign-out, and session restoration work on the live site.
 - [ ] Protected API endpoints reject absent, invalid, and expired credentials.
@@ -483,3 +483,15 @@ Do not describe FiberLearn as fully complete or production-ready until the follo
 ---
 
 **Maintainer note:** Keep this document practical and factual. Update the snapshot commit, deployment, verified features, pending work, and hand-off prompt whenever a substantial milestone lands. Never put secrets or personal account credentials here.
+
+
+## 11. Public educational web release checkpoint — 26 December 2026
+
+- Repository visibility is public and repository license metadata reports Apache-2.0.
+- PR #4 (`aa774581`) is merged; its four CI jobs passed and the matching Render deploy is live.
+- Render logs show the container started and served the web root and API liveness endpoint.
+- Neon read-only inspection found the application migration recorded and no cloud projects or revisions stored at the time of inspection.
+- A manual Neon snapshot (`snap-blue-moon-bghmrbq5`) was restored to a separate branch (`br-fancy-math-bg5l83hv`). Project, revision, auth-user and migration row counts matched.
+- No production data was written as part of the restore drill.
+- The destructive database-test guard, PostgreSQL 18 CI alignment and associated regression tests are being prepared in the release branch; do not consider them merged until CI and PR state confirm it.
+- The signed-in production journey with independent accounts, email verification, real mailbox delivery verification, external scheduled backups, complete PON graph design, desktop packaging, and a full security/accessibility review remain open. Email OTP password-reset UI is implemented in the release branch.

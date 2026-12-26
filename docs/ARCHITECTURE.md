@@ -58,8 +58,9 @@ Request bodies over 1.1 MB receive `413`. Per account and per minute: 120 reads 
 
 ## Account features (Neon Auth settings observed 26 December 2026)
 
-- Email and password sign-up is open; email verification is **off**.
-- No password-reset or verification screen exists in the application.
+- Email and password sign-up is open; email verification during sign-up is **off**.
+- The account panel supports email one-time-code password recovery through Managed Better Auth.
+- Password-reset email delivery still uses Neon's shared provider until a dedicated production SMTP provider is configured and tested with real mailboxes.
 - Neon Auth trusted origins were inspected on 26 December 2026: the production Render origin is listed and `allow_localhost` is false.
 - Google and organisation features are enabled in Neon but not used by the application.
 

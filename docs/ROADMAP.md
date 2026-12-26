@@ -1,8 +1,9 @@
 # Roadmap
 
 Status as of 26 December 2026. `[x]` implemented with source and tests (or a recorded
-check); `[~]` partial; `[ ]` not done. "Live-verified" is tracked separately and no
-signed-in production journey has been verified yet.
+check); `[~]` partial; `[ ]` not done. A manual Neon snapshot-to-branch restore drill
+has passed. A real signed-in production journey and external scheduled backups remain
+unverified.
 
 ## Foundation and delivery
 - [x] Repository scaffold, React shell, FastAPI health endpoint
@@ -37,12 +38,14 @@ topologies are reported.
 - [x] Mandatory optimistic concurrency; limit of 100 enforced under concurrency
 - [x] Backend validation of project documents
 - [~] Migrations: runner and tests exist; production run is manual
-- [~] Backup and restore: procedure written (`OPERATIONS.md`), never exercised
+- [~] Backup and restore: manual Neon snapshot-to-branch restore verified; encrypted external backup and scheduled automation remain open
 - [x] Per-account rate limit, request-size limit, readiness check, translated errors
-- [ ] Limit for unauthenticated requests; email verification and password reset
+- [ ] Limit for unauthenticated requests and authenticated email verification.
+- [x] Password-reset UI using Neon Auth email one-time codes (delivery still needs production SMTP verification).
 - [ ] Live test of the full journey with two accounts
 
-Accept when: register to delete works on production and a restore drill has succeeded.
+Accept when: register to delete works with two independent production accounts, an
+external backup can be restored, and the recovery procedure is documented.
 
 ## Academy
 - [x] Nine structured lessons in three languages with quizzes and local progress
@@ -62,3 +65,22 @@ Accept when: every synthetic value is labelled and each scenario names the affec
 - [ ] Full report contents (inventory, assumptions, warnings, schema version)
 - [ ] Accessibility and security review; first public release notes
 - [ ] Confirm maintainers and project governance
+
+## First public web release scope
+
+The first public release is the Web Educational v0.1.0 scope documented in the root
+README and `RELEASE_NOTES.md`. It is suitable for learning and demonstrations, not
+certified engineering acceptance or physical measurement.
+
+- [x] Public source repository and Apache-2.0 license
+- [x] Web application deployed on Render
+- [x] Arabic, French and English UI, academy, calculator, optics lab and linear designer
+- [x] CI for frontend tests/build, API lint/tests on Python 3.12 and 3.14, and Docker build
+- [x] Manual Neon snapshot and isolated branch-restore drill
+- [ ] Live sign-up/sign-in/session and cloud CRUD journey with two real independent accounts
+- [ ] Encrypted external database backup, scheduled execution and external restore drill
+- [ ] Email verification and password-reset user experience
+- [ ] Authenticated-request rate limiting and distributed rate-limit storage before scaling beyond one API instance
+- [ ] Full RTL, accessibility, security and dependency review
+- [ ] Branched PON topology, richer measurement workflows and dedicated PDF layout
+- [ ] Tauri desktop packaging and platform-specific validation

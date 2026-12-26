@@ -1,7 +1,8 @@
-"""Tests against a real PostgreSQL. Set TEST_DATABASE_URL to a disposable database."""
+"""Tests against a real PostgreSQL. Use only a disposable local test database."""
 
 import os
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import parse_qs, urlsplit
 
 import psycopg
 import pytest
@@ -15,23 +16,80 @@ from app.migrate import MIGRATIONS_DIR, migrate
 from app.projects import MAX_PROJECTS_PER_USER
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
-pytestmark = pytest.mark.skipif(not TEST_DATABASE_URL, reason="TEST_DATABASE_URL is not set")
+
+
+def is_disposable_test_database_url(value: str | None) -> bool:
+    """Accept only a loopback PostgreSQL URL for the dedicated test database."""
+    if not value:
+        return False
+    try:
+        parsed = urlsplit(value)
+        query_keys = set(parse_qs(parsed.query, keep_blank_values=True))
+        port = parsed.port
+        database_name = parsed.path.lstrip("/")
+    except ValueError:
+        return False
+
+    # libpq URI query parameters can override connection routing. Reject them.
+    routing_overrides = {"host", "hostaddr", "port", "dbname", "service", "servicefile"}
+    return (
+        parsed.scheme in {"postgres", "postgresql"}
+        and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+        and port in {None, 5432}
+        and database_name == "fiberlearn_test"
+        and not (query_keys & routing_overrides)
+    )
 
 
 @pytest.fixture
 def database(monkeypatch):
-    # This fixture drops the app schema. Require an explicit opt-in so a
-    # mistaken TEST_DATABASE_URL cannot destroy a developer's or production database.
+    # This fixture drops the app schema. Opt-in alone is not enough: also enforce
+    # a loopback host and a dedicated database name before opening the connection.
+    if not TEST_DATABASE_URL:
+        pytest.skip("TEST_DATABASE_URL is not set")
     if os.environ.get("FIBERLEARN_ALLOW_DESTRUCTIVE_TEST_DATABASE") != "1":
         pytest.skip(
             "Set FIBERLEARN_ALLOW_DESTRUCTIVE_TEST_DATABASE=1 "
             "for a disposable test database"
         )
+    if not is_disposable_test_database_url(TEST_DATABASE_URL):
+        pytest.fail(
+            "Refusing destructive tests: TEST_DATABASE_URL must target the local "
+            "fiberlearn_test database on port 5432."
+        )
+
     monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
     with connect_database() as connection:
         connection.execute("DROP SCHEMA IF EXISTS app CASCADE")
     yield
     app.dependency_overrides.clear()
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "postgresql://postgres:secret@db.example.com:5432/fiberlearn_test",
+        "postgresql://postgres:secret@127.0.0.1:5432/postgres",
+        "postgresql://postgres:secret@127.0.0.1:6543/fiberlearn_test",
+        "postgresql://postgres:secret@127.0.0.1:5432/fiberlearn_test?host=db.example.com",
+        "postgresql://postgres:secret@127.0.0.1:5432/fiberlearn_test?dbname=postgres",
+        "not a database URL",
+    ],
+)
+def test_disposable_database_guard_rejects_unsafe_urls(url):
+    assert not is_disposable_test_database_url(url)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "postgresql://postgres:secret@127.0.0.1:5432/fiberlearn_test",
+        "postgres://postgres:secret@localhost/fiberlearn_test",
+        "postgresql://postgres:secret@[::1]:5432/fiberlearn_test",
+    ],
+)
+def test_disposable_database_guard_accepts_local_test_urls(url):
+    assert is_disposable_test_database_url(url)
 
 
 @pytest.fixture
@@ -58,7 +116,7 @@ def test_migrations_are_idempotent_under_concurrency(database):
 
 
 def test_migration_keeps_data_in_an_existing_schema(database):
-    # Production was created by running 0001 by hand.
+    # The original migration is safe to run against an existing schema.
     with connect_database() as connection:
         connection.execute((MIGRATIONS_DIR / "0001_cloud_project_storage.sql").read_text("utf-8"))
         connection.execute(

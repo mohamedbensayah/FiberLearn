@@ -1,5 +1,38 @@
-# Web App
+# FiberLearn Web
 
-Planned stack: React + TypeScript + Vite.
+The web application is the first distributed FiberLearn client.
 
-This directory is reserved for the shared frontend. The first implementation milestone will add the Vite application, routing, localization provider, and RTL/LTR layout tests.
+## Stack
+
+- React 19 and TypeScript
+- Vite 6
+- React Router
+- Neon Managed Better Auth client
+
+## Commands
+
+Run from this directory:
+
+```bash
+npm ci
+npm test
+npm run build
+npm run dev
+```
+
+The Vite development server binds to `127.0.0.1`. It proxies `/api` to the local FastAPI service; start that service separately with `bash scripts/dev-api.sh start` from the repository root.
+
+## Shipped routes
+
+- `/`: overview and account panel
+- `/learning`: academy and quizzes
+- `/lab`: interactive optics lab
+- `/network`: linear optical path designer and cloud project panel
+- `/calculator`: optical link-budget calculator
+- `/simulator`: educational fault scenarios
+- `/measurements`: illustrative synthetic OTDR explorer
+- `/reports`: project and calculation export/print
+
+The account panel supports email/password sign-up and sign-in, session restoration, sign-out and email one-time-code password recovery. Email verification during sign-up remains disabled on the production auth branch. A dedicated production SMTP provider and real-mailbox delivery verification are still required before relying on account emails at scale.
+
+The UI supports Arabic (RTL), French and English. See the root README, release notes and roadmap for release scope and limitations.

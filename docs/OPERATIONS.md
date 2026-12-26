@@ -17,9 +17,17 @@ Deployment does not run it automatically. To apply a new migration to production
 
 Observed on 26 December 2026: Neon history retention is **6 hours**
 (`history_retention_seconds: 21600`). Point-in-time restore therefore does not cover
-a mistake noticed the next day. No scheduled backup exists yet.
+a mistake noticed the next day.
 
-Proposed minimum (not yet in place):
+A manual pre-release snapshot was created as `fiberlearn-pre-release-2026-12-26`
+(snapshot `snap-blue-moon-bghmrbq5`). It was restored to the isolated branch
+`fiberlearn-restore-drill-2026-12-26` (`br-fancy-math-bg5l83hv`). Read-only checks
+confirmed matching counts for projects, revisions, auth users and migration records
+between production and the restored branch. This validates Neon snapshot-to-branch
+recovery; it is **not** an external dump restore drill. No scheduled external backup
+is configured yet.
+
+External backup requirement (not yet in place):
 
 - Daily `pg_dump --format=custom --schema=app "$DATABASE_URL" > fiberlearn-DATE.dump`,
   with a `pg_dump` at least as new as the server (PostgreSQL 18).
@@ -36,4 +44,7 @@ Proposed minimum (not yet in place):
 
 A backup counts only after this restore has been tested. Record each drill here.
 
-- No drill has been performed yet.
+- 26 December 2026: Neon manual snapshot restored to a separate branch; row counts
+  for `app.projects`, `app.project_revisions`, `neon_auth.user` and
+  `app.schema_migrations` matched the source branch.
+- Pending: encrypted external `pg_dump` restore drill and an automated backup schedule.

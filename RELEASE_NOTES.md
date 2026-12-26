@@ -1,0 +1,32 @@
+# FiberLearn Web Educational v0.1.0
+
+**Release date:** 26 December 2026  
+**Project:** https://github.com/mohamedbensayah/FiberLearn  
+**Live web app:** https://fiberlearn-y6m4.onrender.com  
+**License:** Apache-2.0
+
+## What this release provides
+
+FiberLearn brings optical-fibre learning and preliminary design exercises into a multilingual browser application. It includes an academy with quizzes, optical calculations, an interactive optics lab, a linear network designer, synthetic fault/OTDR education views, local and cloud project workflows, and export/print options.
+
+## Supported use
+
+Use this release for learning, classroom demonstrations and preliminary exploration. It is not a certified engineering simulator, field-measurement instrument, or network-acceptance tool. Verify all real-world design inputs and results against current equipment data, applicable standards, project requirements and measurement uncertainty.
+
+## Release verification
+
+The deployed source commit `aa774581` passed all four GitHub Actions jobs:
+- web tests and production build;
+- API lint and 74 tests on Python 3.12;
+- API lint and 74 tests on Python 3.14;
+- Docker image build.
+
+The corresponding Render deployment is live. Render logs confirm successful application startup and successful responses from the web root and API liveness endpoint.
+
+A manual Neon snapshot-to-branch restore drill completed successfully with matching row counts for project, revision, auth-user and migration tables. This is not a substitute for an encrypted external backup and restore process.
+
+## Not included in v0.1.0
+
+Branched PON topology modelling, a validated field-grade OTDR workflow, synchronised learning progress, dedicated PDF report design, Tauri desktop installers, a fully audited accessibility/security posture, and an externally scheduled backup system are not part of this release.
+
+The sign-in, registration and two-account production journey remains an acceptance item. Password recovery is provided through Neon Auth email one-time codes; production email delivery still needs a dedicated SMTP provider and a real mailbox test. Cloud storage should be treated as early access until that acceptance test is completed.
