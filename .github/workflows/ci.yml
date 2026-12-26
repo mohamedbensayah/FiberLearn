@@ -116,3 +116,31 @@ jobs:
         run: pip-audit --strict
       - name: Validate backup script syntax
         run: bash -n scripts/backup-postgres.sh
+
+  secret-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Scan the pull-request commit for secrets
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: "8.24.3"
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+      - name: Scan every fetched Git ref and its history
+        shell: bash
+        run: |
+          set -euo pipefail
+          gitleaks_bin="/tmp/gitleaks-8.24.3/gitleaks"
+          if [[ ! -x "$gitleaks_bin" ]]; then
+            echo "Pinned Gitleaks binary was not installed at the expected path." >&2
+            exit 1
+          fi
+          "$gitleaks_bin" git --redact --verbose --exit-code 2 --log-opts="--all" .
