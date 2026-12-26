@@ -24,3 +24,7 @@
 .pon-budget dd { margin: 0; color: #c1e3e7; font-variant-numeric: tabular-nums; }
 .pon-budget > strong { color: #9dddc3; font-size: 11px; }
 @media (max-width: 600px) { .pon-link-row { grid-template-columns: 1fr 1fr; } .pon-link-row .workspace-field { grid-column: 1 / -1; } }
+
+.pon-node-fields { display: grid; gap: 6px; margin-top: 7px; }
+.pon-node-fields label, .pon-node > label { display: grid; gap: 4px; color: #8ea7b6; font-size: 9px; }
+.pon-node-fields input, .pon-node-fields select, .pon-node > label input { width: 100%; min-width: 0; padding: 5px 6px; border: 1px solid rgba(108, 145, 165, .3); border-radius: 5px; color: #c7dbe3; background: #091a2a; font: inherit; }
