@@ -50,6 +50,9 @@ export default function PonDesigner({ language }: { language: Language }) {
       : { id, kind, label, sensitivityDbm: -27 };
     setDesign((d) => ({ ...d, nodes: [...d.nodes, node], links: [...d.links, makeLink(`link-${crypto.randomUUID()}`, parent, id, kind === 'ont' ? 'drop' : 'distribution', length)] }));
   };
+  const saveLocal = () => localStorage.setItem('fiberlearn.pon.v1', JSON.stringify(design));
+  const loadLocal = () => { try { const raw = localStorage.getItem('fiberlearn.pon.v1'); if (raw) { const parsed = JSON.parse(raw) as PonDesign; if (calculatePonBudgets(parsed).ok) setDesign(parsed); } } catch { /* keep the current draft */ } };
+  const importFile = async (file?: File) => { if (!file || file.size > 1024 * 1024) return; try { const parsed = JSON.parse(await file.text()) as { schemaVersion?: number; kind?: string; design?: PonDesign }; if (parsed.schemaVersion === 1 && parsed.kind === 'branched-pon' && parsed.design && calculatePonBudgets(parsed.design).ok) setDesign(parsed.design); } catch { /* invalid import leaves current design unchanged */ } };
   const download = () => {
     const blob = new Blob([JSON.stringify({ schemaVersion: 1, application: 'FiberLearn', kind: 'branched-pon', design }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
@@ -65,8 +68,19 @@ export default function PonDesigner({ language }: { language: Language }) {
         <button type="button" className="workspace-button secondary" onClick={() => addNode('splitter')}>{t.addSplitter}</button>
         <button type="button" className="workspace-button primary" onClick={() => addNode('ont')}>{t.addOnt}</button>
       </div>
+      <div className="pon-toolbar">
+        <label className="workspace-field"><span>OLT Tx (dBm)</span><input type="number" min="-60" max="30" step="0.1" value={design.txPowerDbm} onChange={(e) => setDesign((d) => ({ ...d, txPowerDbm: Number(e.target.value) }))}/></label>
+        <label className="workspace-field"><span>Required margin (dB)</span><input type="number" min="0" max="30" step="0.1" value={design.requiredMarginDb} onChange={(e) => setDesign((d) => ({ ...d, requiredMarginDb: Number(e.target.value) }))}/></label>
+      </div>
       <div className="pon-tree">
-        {design.nodes.map((node) => <div className={`pon-node pon-${node.kind}`} key={node.id}><strong>{node.kind === 'olt' ? t.olt : node.kind === 'splitter' ? `1:${node.ratio}` : node.label}</strong><small>{node.label}</small></div>)}
+        {design.nodes.map((node) => <div className={`pon-node pon-${node.kind}`} key={node.id}>
+          <strong>{node.kind === 'olt' ? t.olt : node.kind === 'splitter' ? `1:${node.ratio}` : node.label}</strong><small>{node.label}</small>
+          {node.kind === 'splitter' && <div className="pon-node-fields">
+            <label>1:<select value={node.ratio} onChange={(e) => setDesign((d) => ({ ...d, nodes: d.nodes.map((n) => n.id === node.id && n.kind === 'splitter' ? { ...n, ratio: Number(e.target.value), label: `Splitter 1:${e.target.value}` } : n) }))}>{[2,4,8,16,32,64,128].map((v) => <option key={v} value={v}>{v}</option>)}</select></label>
+            <label>{t.excess}<input type="number" min="0" max="30" step="0.1" value={node.excessLossDb} onChange={(e) => setDesign((d) => ({ ...d, nodes: d.nodes.map((n) => n.id === node.id && n.kind === 'splitter' ? { ...n, excessLossDb: Number(e.target.value) } : n) }))}/></label>
+          </div>}
+          {node.kind === 'ont' && <label>{t.sensitivity}<input type="number" min="-60" max="10" step="0.1" value={node.sensitivityDbm} onChange={(e) => setDesign((d) => ({ ...d, nodes: d.nodes.map((n) => n.id === node.id && n.kind === 'ont' ? { ...n, sensitivityDbm: Number(e.target.value) } : n) }))}/></label>}
+        </div>)}
       </div>
       <div className="pon-links">
         {design.links.map((link) => <div className="pon-link-row" key={link.id}>
@@ -80,7 +94,7 @@ export default function PonDesigner({ language }: { language: Language }) {
         <dl><dt>{t.feeder}</dt><dd>{b.feederLossDb.toFixed(2)} dB</dd><dt>{t.distribution}</dt><dd>{b.distributionLossDb.toFixed(2)} dB</dd><dt>{t.drop}</dt><dd>{b.dropLossDb.toFixed(2)} dB</dd><dt>{t.total}</dt><dd>{b.totalLossDb.toFixed(2)} dB</dd><dt>{t.rx}</dt><dd>{b.receivePowerDbm.toFixed(2)} dBm</dd><dt>{t.margin}</dt><dd>{b.marginDb.toFixed(2)} dB</dd></dl>
         <strong>{t.status}: {b.meets ? t.pass : t.fail}</strong>
       </article>)}</div> : <div className="workspace-warning"><strong>{t.invalid}</strong><ul>{result.issues.map((issue, i) => <li key={i}>{issue.message}</li>)}</ul></div>}
-      <div className="workspace-actions"><button type="button" className="workspace-button secondary" onClick={download}>{t.export}</button></div>
+      <div className="workspace-actions"><button type="button" className="workspace-button primary" onClick={saveLocal}>Save locally</button><button type="button" className="workspace-button secondary" onClick={loadLocal}>Load local</button><label className="workspace-button secondary file-button">Import JSON<input type="file" accept="application/json,.json" onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = ''; }}/></label><button type="button" className="workspace-button secondary" onClick={download}>{t.export}</button></div>
       <p className="workspace-note">{t.disclaimer}</p>
     </section>
   );
