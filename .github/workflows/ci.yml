@@ -27,7 +27,7 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - name: Generate secure Vitest 4.1.12 lockfile candidate
         working-directory: apps/web
-        run: npm install --save-dev --package-lock-only vitest@4.1.12
+        run: npx --yes npm@11 install --save-dev --package-lock-only --ignore-scripts vitest@4.1.12
       - run: npm ci
         working-directory: apps/web
       - name: Report npm audit findings
