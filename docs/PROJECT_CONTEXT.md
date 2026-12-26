@@ -2,16 +2,16 @@
 
 > **Purpose:** Durable hand-off record for maintainers. This page combines the current implementation snapshot with historical decisions. For the current release decision and acceptance gaps, use `docs/FINAL_RELEASE_REPORT.md` and `docs/FINAL_ENGINEERING_AUDIT.md`.
 >
-> **Current authoritative snapshot:** 26 December 2026 — PRs #28–#34 merged. Application-code baseline: `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`; PR #34 published the final audit, release report and corrected operational documentation.
+> **Current authoritative snapshot:** 26 December 2026 — latest merged application commit and main head at this snapshot: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42). PR #42 aligns browser/API PON reachability validation and adds a Python runtime dependency audit to CI.
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn> (public; Apache-2.0)
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Current code status:** branched PON designer and cloud persistence; strict PON web/API validation with shared test fixtures; Neon Auth JWT audience enforcement; Linux Debian/AppImage and Windows NSIS/MSI CI package builds.
-> **Verified CI:** main code run `51962343384` passed (90 web tests, 98 API tests on Python 3.12, 98 on Python 3.14, zero npm audit vulnerabilities and Docker build); PR #34 documentation CI run `51963413404` passed all four jobs.
-> **Render evidence:** application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b` was confirmed `live` as deployment `dep-dcnt2sp5efls73e4o3c0`. Documentation-only commits were also deployed live at the recorded audit cutoff; recheck Render after every subsequent main merge.
-> **Readiness:** `READY WITH DOCUMENTED LIMITATIONS` for educational and demonstration use only. Two-account live auth acceptance, external encrypted backup/restore, production email delivery, accessibility/E2E/load/security assurance, and physical instrument validation remain open.
-> **Authoritative audit:** `docs/FINAL_ENGINEERING_AUDIT.md` and `docs/FINAL_RELEASE_REPORT.md`. Older snapshot statements and chronology later in this document are historical and are superseded by this current snapshot and the dated addendum at the end.
-> **ملف الذاكرة (سجل الإضافات المفصل بالعربية):** `docs/MEMORY.md`.
-> **Detailed history:** see `docs/PROJECT_HISTORY.md` for chronological implementation and verification records.
+> **Verified main CI:** run `51975995996` passed all five jobs: 95 web tests, 100 API tests on Python 3.12, 100 on Python 3.14, Ruff, Docker build, npm audit, and `pip-audit --strict` (no known vulnerabilities reported).
+> **Desktop workflow:** run `51975996074` builds Linux Debian/AppImage and Windows NSIS/MSI artifacts; artifact construction is not clean-machine install/launch/uninstall acceptance.
+> **Render:** the service auto-deploys from `main` after checks. Verify the exact deployment for `59a69d4` in Render before treating it as live; a prior `live` status for an older commit is not evidence for this one.
+> **Readiness:** educational/demo scope only with documented limitations. Production acceptance remains **NOT READY FOR PRODUCTION** per the root `FINAL_ACCEPTANCE_REPORT.md`. See `docs/FINAL_RELEASE_REPORT.md` for the narrower educational release decision.
+> **Repository controls:** `main` was observed without branch protection. Configure required PR review/status checks before production use. Review stale branches individually; do not bulk-delete refs with potentially unique work.
+> **Canonical documents:** `FINAL_ACCEPTANCE_REPORT.md` (production gate), `docs/FINAL_RELEASE_REPORT.md` (educational scope), `docs/FINAL_ENGINEERING_AUDIT.md` (engineering assessment), `docs/OPERATIONS.md`, and `docs/MEMORY.md`.
+> **Detailed history:** see `docs/PROJECT_HISTORY.md`; historical snapshots later in that file are chronology, not current state.
 
 ---
 

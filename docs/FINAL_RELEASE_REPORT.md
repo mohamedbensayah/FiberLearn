@@ -2,12 +2,14 @@
 
 **Date:** 26 December 2026  
 **Repository:** https://github.com/mohamedbensayah/FiberLearn  
-**Application-code baseline:** `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`  
+**Application-code baseline:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42)  
 **Public application:** https://fiberlearn-y6m4.onrender.com
 
 ## Final classification
 
-**READY WITH DOCUMENTED LIMITATIONS**
+**READY WITH DOCUMENTED LIMITATIONS — EDUCATIONAL / DEMONSTRATION SCOPE ONLY**
+
+**Production acceptance:** **NOT READY FOR PRODUCTION**. The root `FINAL_ACCEPTANCE_REPORT.md` is the authoritative production gate.
 
 This classification applies only to the public educational and demonstration scope described in the README. It is not a statement of production-grade security assurance, certified engineering design, physical measurement capability or safety-critical acceptance. Do not use synthetic OTDR/fault outputs as instrument evidence, and do not upload confidential subscriber or customer network data.
 
@@ -24,12 +26,13 @@ This classification applies only to the public educational and demonstration sco
 
 ## Verified checks on main
 
-At application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`, main CI run `51962343384` completed successfully:
-- Web tests: 90 passed.
-- API tests: 98 passed on Python 3.12.
-- API tests: 98 passed on Python 3.14.
+At application-code baseline `59a69d43bf6344149b659ac98ad6ffb6009ebc94`, main CI run `51975995996` completed successfully across five jobs:
+- Web tests: 95 passed across seven test files.
+- API tests: 100 passed on Python 3.12.
+- API tests: 100 passed on Python 3.14.
 - API lint: all checks passed on both Python versions.
-- npm audit: zero vulnerabilities.
+- `npm audit --audit-level=moderate`: zero vulnerabilities.
+- `pip-audit --strict`: no known vulnerabilities found in the audited Python environment.
 - Docker build: passed.
 
 Desktop workflow run `51961487806` built and validated Linux Debian/AppImage and Windows NSIS/MSI packages successfully. They are CI artifacts, unsigned, and not clean-machine installation-acceptance evidence.
@@ -38,7 +41,7 @@ Desktop workflow run `51961487806` built and validated Linux Debian/AppImage and
 
 The Render service is configured to deploy from `main` after checks pass. The application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b` was deployed successfully and confirmed `live` as deployment `dep-dcnt2sp5efls73e4o3c0` (26 December 2026, 14:39 UTC). A later documentation-only main commit `b0089aead30b9d64b9a69c382a5ef504d977c6ae` was also confirmed `live` as deployment `dep-dcnt4n49v7es73coo3og` (14:43 UTC); it contains the same application-code baseline. Recheck Render after any subsequent main commit.
 
-A Render `live` status confirms deployment, not full production readiness. Direct acceptance of the API readiness endpoint, all database-backed paths and real-user workflows remains outstanding.
+A Render `live` status confirms deployment, not full production readiness. Direct acceptance of all database-backed paths and real-user workflows remains outstanding. The service auto-deploys from `main`; record the exact deployment ID for the current code commit before claiming that commit is live.
 
 ## Important limitations
 
@@ -59,8 +62,11 @@ A Render `live` status confirms deployment, not full production readiness. Direc
 - PR #31: strict frontend/API PON document validation with shared fixtures.
 - PR #32: mandatory Neon Managed Auth JWT audience validation.
 - PR #33: remove Starlette TestClient deprecation warning via the HTTPX2 test backend.
+- PR #40: move sign-in into the header and improve the PON designer UX.
+- PR #41: add the Arabic project-memory/handoff documentation.
+- PR #42: reject detached/unreachable PON graph cycles in the browser validator and enforce Python dependency auditing in CI.
 
-All six pull requests are merged to `main`. See `FINAL_ENGINEERING_AUDIT.md` for the detailed technical assessment and `OPERATIONS.md` for recovery and backup steps.
+All listed pull requests are merged to `main`. See `FINAL_ENGINEERING_AUDIT.md` for the detailed technical assessment and `OPERATIONS.md` for recovery and backup steps.
 
 ## Release decision
 

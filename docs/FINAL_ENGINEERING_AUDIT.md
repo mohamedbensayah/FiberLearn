@@ -1,13 +1,15 @@
 # FiberLearn — Final Engineering Audit
 
 **Audit date:** 26 December 2026  
-**Audited main commit:** `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`  
+**Audited main/application commit:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94`  
 **Repository:** `mohamedbensayah/FiberLearn`  
 **Product scope:** educational web application and preview desktop packages.
 
 ## Executive assessment
 
-**Status: READY WITH DOCUMENTED LIMITATIONS**
+**Educational release status: READY WITH DOCUMENTED LIMITATIONS.**
+
+**Production acceptance: NOT READY FOR PRODUCTION** per the root `FINAL_ACCEPTANCE_REPORT.md`.
 
 The educational web scope is implemented, its main CI is green, and the application is deployed on Render. The project is **not** accepted as production-grade engineering software, a certified network-planning system, a physical OTDR/measurement solution, or a safety-critical service. The remaining gaps below are release limitations, not tasks that should be hidden behind a general “complete” claim.
 
@@ -15,12 +17,13 @@ The audit does not assert that every possible code path, production user journey
 
 ## 1. Verified release and CI evidence
 
-At the audited main commit:
-- GitHub Actions main CI run `51962343384` completed successfully: web build, API tests on Python 3.12, API tests on Python 3.14 and Docker build.
-- Web CI reported **90 tests passed** across seven test files.
-- API CI reported **98 tests passed** on Python 3.12 and **98 tests passed** on Python 3.14. Both jobs used an ephemeral PostgreSQL 18 service and exercised guarded destructive integration tests against the dedicated loopback `fiberlearn_test` database.
+At the current main commit:
+- GitHub Actions main CI run `51975995996` passed all five jobs: web build, API tests on Python 3.12 and 3.14, Docker build, and Python dependency audit.
+- Web CI reported **95 tests passed** across seven test files.
+- API CI reported **100 tests passed** on Python 3.12 and **100 tests passed** on Python 3.14. Both jobs used an ephemeral PostgreSQL 18 service and exercised guarded database integration tests against the dedicated loopback `fiberlearn_test` database.
 - API lint reported all checks passed.
 - `npm audit --audit-level=moderate` reported **zero vulnerabilities**.
+- `pip-audit --strict` reported **no known vulnerabilities found** in the audited Python environment.
 - The earlier Starlette TestClient deprecation warning was removed by adding the supported `httpx2` dev dependency; the final API logs reported no pytest warning summary.
 - Docker image build passed.
 - PR #31 desktop workflow completed successfully for Linux Debian/AppImage and Windows NSIS/MSI package builds; outputs were validated and uploaded as CI artifacts.
@@ -42,8 +45,8 @@ CI proves only what its jobs execute. It does not prove live sign-up, SMTP deliv
 
 ### Contract validation
 - Server-side Pydantic document models reject unknown properties and validate linear/PON schema versions and ranges.
-- Browser PON validation rejects unknown and malformed properties and covers matching valid/invalid fixtures shared with Python tests.
-- TypeScript and Python validators remain separate implementations. Shared fixtures reduce drift but do not guarantee formal equivalence for every possible payload or error message.
+- Browser PON validation rejects unknown/malformed properties and checks reachability from the single OLT. PR #42 added a shared detached-splitter-cycle fixture consumed by TypeScript and Python tests.
+- TypeScript and Python validators remain separate implementations; shared fixtures reduce drift but do not prove formal equivalence for every possible payload. Shared fixtures reduce drift but do not guarantee formal equivalence for every possible payload or error message.
 
 ## 3. Security and backend controls
 
@@ -55,7 +58,7 @@ Verified in source and CI:
 - Project endpoints enforce 120 reads and 30 writes per authenticated subject per 60 seconds.
 - Migrations are explicit, transactional and advisory-lock protected.
 - Destructive database integration tests require an explicit flag and a loopback target named exactly `fiberlearn_test`; CI uses a disposable PostgreSQL 18 service.
-- npm moderate-level audit is enforced by CI.
+- npm moderate-level audit and Python `pip-audit --strict` are enforced by CI.
 
 Limitations:
 - Per-account rate-limit state is in process memory. It resets on restart and is not shared across instances. This is only appropriate for the currently observed single-instance Render configuration; use shared storage before scaling.
@@ -63,6 +66,8 @@ Limitations:
 - A real production two-account authentication and ownership journey has not been completed in this audit.
 - Dedicated SMTP and real mailbox delivery/recovery have not been independently accepted.
 - No independent penetration test or production load test was performed.
+- The repository's `main` branch was observed without branch protection. Configure required pull requests/reviews/status checks before production use.
+- A complete Gitleaks scan of the full Git history and a connected GitHub secret-scanning/Dependabot alert review remain unverified.
 
 ## 4. Database recovery and backup
 
@@ -91,6 +96,7 @@ No physical OTDR, optical power meter, calibrated reference source, fibre inspec
 4. Directly verify production readiness and database-backed project operations after deployment.
 5. Complete independent security review and appropriate load testing.
 6. Use a shared rate-limit backend before adding more than one API instance.
+7. Configure and verify branch protection on `main` (PR-only changes, required reviews and CI checks, no force-push).
 
 ### Product maturity
 1. Automated browser E2E tests and keyboard/screen-reader/RTL accessibility testing.
@@ -105,3 +111,8 @@ No physical OTDR, optical power meter, calibrated reference source, fibre inspec
 The audit reviewed the repository tree and the core current implementation and supporting tests/configuration: React shell, workspace, academy, PON designer/domain logic, optical and physics modules, interactive visuals, auth client, cloud project panels, FastAPI auth/limits/projects/documents/database/migration modules, SQL migration, API/security/database tests, CI/desktop/backup workflows, backup script, Docker/Render configuration, README and current architecture/specification/operations/roadmap/history documents.
 
 This is a source-level engineering audit plus CI/deployment evidence, not an exhaustive formal verification or independent external certification.
+
+
+## Current verification addendum — PR #42
+
+The current main commit is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`. PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
