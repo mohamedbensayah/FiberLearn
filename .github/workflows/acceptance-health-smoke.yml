@@ -16,7 +16,7 @@ jobs:
           set -euo pipefail
           base="https://fiberlearn-y6m4.onrender.com"
           echo "APPLICATION_COMMIT=59a69d43bf6344149b659ac98ad6ffb6009ebc94"
-          echo "MAIN_HEAD=fb089f33bc23d486f1813b3e43452ea6d9e52634"
+          echo "MAIN_HEAD=51ea10b7ab1855f42e0c7ccca2c52b01109bf8af"
           for route in "/api/v1/health" "/api/v1/health/ready"; do
             body="$(mktemp)"
             status="$(curl --silent --show-error --connect-timeout 15 --max-time 150 --retry 3 --retry-delay 5 --retry-all-errors --output "$body" --write-out '%{http_code}' "$base$route")"
