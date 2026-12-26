@@ -554,3 +554,11 @@ This addendum supersedes the older current-state snapshots above; those entries 
 - It replaces the duplicate `docs/QUALITY_AUDIT.md` body with a pointer to the canonical `docs/FINAL_ENGINEERING_AUDIT.md`.
 - Render deployment `dep-dcnuqurbc2fs73fo5nr0` is `live` for application commit `59a69d4`. GET-only smoke run `51976859190` returned HTTP 200 for liveness and readiness; database was `ok`, auth was `configured`.
 - Main desktop workflow run `51975996074` passed package builds and format validation for Linux Debian/AppImage and Windows NSIS/MSI. Clean-machine lifecycle acceptance is still open.
+
+
+## 26 December 2026 — PR #43 post-merge main/deployment verification
+
+- PR #43 was merged to main as `aa80ad749e7db005aeb33aa67e6afdd81b35343a`; it is a documentation-only commit. Application code remains at PR #42 baseline `59a69d4`.
+- Main CI run `51977235820` passed all five jobs.
+- Render deployment `dep-dcnutr0m7kps738parkg` for the current main head reached `live` on 26 December 2026 at 16:44 UTC.
+- The prior GET-only readiness probe `51976859190` verified the unchanged application code at `59a69d4`: both health routes returned HTTP 200, database `ok`, auth `configured`.

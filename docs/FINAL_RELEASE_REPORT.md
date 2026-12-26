@@ -3,6 +3,7 @@
 **Date:** 26 December 2026  
 **Repository:** https://github.com/mohamedbensayah/FiberLearn  
 **Application-code baseline:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42)  
+**Current main head:** `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only)  
 **Public application:** https://fiberlearn-y6m4.onrender.com
 
 ## Final classification
@@ -39,9 +40,9 @@ Main desktop workflow run `51975996074` successfully built and validated Linux D
 
 ## Deployment
 
-The Render service is configured to deploy from `main` after checks pass. Application commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42) was deployed and confirmed `live` as deployment `dep-dcnuqurbc2fs73fo5nr0` (26 December 2026, 16:38 UTC). The GET-only production probe [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) returned HTTP 200 for both liveness and readiness; readiness reported database `ok` and auth `configured`. Recheck Render after any subsequent main commit.
+The Render service is configured to deploy from `main` after checks pass. Current main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only) is live as deployment `dep-dcnutr0m7kps738parkg` (26 December 2026, 16:44 UTC). The application-code baseline remains PR #42 commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; its GET-only production probe [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) returned HTTP 200 for both liveness and readiness, with database `ok` and auth `configured`.
 
-A Render `live` status confirms deployment, not full production readiness. Direct acceptance of all database-backed paths and real-user workflows remains outstanding. The service auto-deploys from `main`; record the exact deployment ID for the current code commit before claiming that commit is live.
+A Render `live` status confirms deployment, not full production readiness. Direct acceptance of all database-backed paths and real-user workflows remains outstanding. PR #43 changed documentation only; the live deployment at `aa80ad7` retains application baseline `59a69d4`.
 
 ## Important limitations
 
@@ -71,3 +72,8 @@ All listed pull requests are merged to `main`. See `FINAL_ENGINEERING_AUDIT.md` 
 ## Release decision
 
 The educational release can be presented as an early-access learning and demonstration tool with the above disclosures. It must not be marketed as a complete production engineering platform or a certified field-testing product. The outstanding production-acceptance gates remain open and must be completed before making a stronger readiness claim.
+
+
+## Current main verification after documentation synchronization
+
+Main CI run [#51977235820](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51977235820) passed all five jobs for main head `aa80ad7`. The application-code test results and dependency audit remain those from PR #42 run `51975995996`: 95 web tests, 100 API tests on each Python version, npm audit with zero vulnerabilities, and pip-audit reporting no known vulnerabilities.

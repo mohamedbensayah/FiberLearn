@@ -2,12 +2,12 @@
 
 > **Purpose:** Durable hand-off record for maintainers. This page combines the current implementation snapshot with historical decisions. The root `FINAL_ACCEPTANCE_REPORT.md` is authoritative for production acceptance; `docs/FINAL_RELEASE_REPORT.md` describes educational/demo scope only.
 >
-> **Current authoritative snapshot:** 26 December 2026 — latest merged application commit and main head at this snapshot: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42). PR #42 aligns browser/API PON reachability validation and adds a Python runtime dependency audit to CI.
+> **Current authoritative snapshot:** 26 December 2026 — application-code baseline: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42). Current main head: `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). PR #42 aligns browser/API PON reachability validation and adds a Python runtime dependency audit to CI.
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn> (public; Apache-2.0)
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Verified main CI:** run `51975995996` passed all five jobs: 95 web tests, 100 API tests on Python 3.12, 100 on Python 3.14, Ruff, Docker build, npm audit, and `pip-audit --strict` (no known vulnerabilities reported).
+> **Verified application CI:** run `51975995996` passed all five jobs: 95 web tests, 100 API tests on Python 3.12, 100 on Python 3.14, Ruff, Docker build, npm audit, and `pip-audit --strict` (no known vulnerabilities reported). Current main-head documentation CI run `51977235820` also passed all five jobs.
 > **Desktop workflow:** run `51975996074` successfully built Linux Debian/AppImage and Windows NSIS/MSI artifacts; artifact construction is not clean-machine install/launch/uninstall acceptance.
-> **Render:** application commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94` is `live` as deployment `dep-dcnuqurbc2fs73fo5nr0`. GET-only smoke run `51976859190` returned HTTP 200 for `/api/v1/health` and `/api/v1/health/ready`; readiness reported database `ok` and auth `configured`.
+> **Render:** current main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a` is `live` as deployment `dep-dcnutr0m7kps738parkg` (documentation-only over application baseline `59a69d4`). GET-only smoke run `51976859190` verified application baseline `59a69d4`: both health routes returned HTTP 200; readiness reported database `ok` and auth `configured`.
 > **Readiness:** educational/demo scope only with documented limitations. Production acceptance remains **NOT READY FOR PRODUCTION** per the root `FINAL_ACCEPTANCE_REPORT.md`. See `docs/FINAL_RELEASE_REPORT.md` for the narrower educational release decision.
 > **Repository controls:** `main` was observed without branch protection. Configure required PR review/status checks before production use. Review stale branches individually; do not bulk-delete refs with potentially unique work.
 > **Canonical documents:** `FINAL_ACCEPTANCE_REPORT.md` (production gate), `docs/FINAL_RELEASE_REPORT.md` (educational scope), `docs/FINAL_ENGINEERING_AUDIT.md` (engineering assessment), `docs/OPERATIONS.md`, and `docs/MEMORY.md`.

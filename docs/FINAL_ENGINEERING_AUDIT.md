@@ -1,7 +1,8 @@
 # FiberLearn — Final Engineering Audit
 
 **Audit date:** 26 December 2026  
-**Audited main/application commit:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94`  
+**Application-code baseline:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42)  
+**Current main head:** `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only)  
 **Repository:** `mohamedbensayah/FiberLearn`  
 **Product scope:** educational web application and preview desktop packages.
 
@@ -77,7 +78,7 @@ The repository also contains an encrypted external backup workflow and script us
 
 ## 5. Deployment and desktop distribution
 
-- Render web service is configured for Docker deploys from `main`, using `/api/v1/health` as a liveness path. Application commit `59a69d4` is `live` as deployment `dep-dcnuqurbc2fs73fo5nr0`.
+- Render web service is configured for Docker deploys from `main`, using `/api/v1/health` as a liveness path. Current main head `aa80ad7` is `live` as deployment `dep-dcnutr0m7kps738parkg`; it is documentation-only over application baseline `59a69d4`.
 - GET-only production smoke run `51976859190` returned HTTP 200 for `/api/v1/health` and `/api/v1/health/ready`; readiness reported database `ok` and auth `configured`. This does not prove sign-up, real-user project CRUD, email delivery, or backup recovery.
 - CI builds Linux `.deb` and AppImage packages, and Windows NSIS `.exe` and MSI packages. These are unsigned CI artifacts. macOS builds, signing/notarisation, native secure credential storage, local API sidecar lifecycle, auto-update and complete install/upgrade/uninstall acceptance are not verified.
 
@@ -115,9 +116,14 @@ This is a source-level engineering audit plus CI/deployment evidence, not an exh
 
 ## Current verification addendum — PR #42
 
-The current main commit is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`. PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
+The current application-code baseline is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; current main head at the recorded snapshot is `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
 
 
 ## Current deployment evidence — 26 December 2026
 
-Render deployment `dep-dcnuqurbc2fs73fo5nr0` is live for application commit `59a69d4`. GET-only smoke run `51976859190` returned HTTP 200 for both liveness and readiness; readiness reported database `ok` and auth `configured`. This is an availability/readiness probe, not end-to-end account acceptance.
+Render deployment `dep-dcnutr0m7kps738parkg` is live for current main head `aa80ad7` (documentation-only over application baseline `59a69d4`). GET-only smoke run `51976859190` returned HTTP 200 for both liveness and readiness; readiness reported database `ok` and auth `configured`. This is an availability/readiness probe, not end-to-end account acceptance.
+
+
+## Current main-head verification — PR #43
+
+Documentation synchronization PR #43 produced main head `aa80ad749e7db005aeb33aa67e6afdd81b35343a`. Main CI run `51977235820` passed all five jobs. Render deployed this head as `dep-dcnutr0m7kps738parkg`, status `live`. Since PR #43 changed documentation only, the application-code baseline remains PR #42 commit `59a69d4`; the existing GET-only readiness evidence from run `51976859190` remains tied to that application baseline.
