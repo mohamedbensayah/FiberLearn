@@ -8,7 +8,7 @@
 
 ## 1. Executive decision
 
-The current educational web release is deployed and its latest CI is green. This acceptance run also found and corrected a real PON validation defect before the final audited commit: the API accepted a direct OLT-to-ONT path that the browser rejected. The regression test now runs on both Python versions and passes.
+The current educational web release is deployed and its latest CI is green. The latest main commit is documentation-only commit `92d2e6115c6283cb68815f3c3b17fdba47cd4a09`; the audited application-code commit remains `c1f42ad42c60f236042346c54d94413e7327f9de`. This acceptance run also found and corrected a real PON validation defect before the final audited commit: the API accepted a direct OLT-to-ONT path that the browser rejected. The regression test now runs on both Python versions and passes.
 
 However, production readiness is **not accepted**. The direct HTTP readiness probe is now PASS from a GitHub-hosted runner. Material gates remain blocked or untested: external encrypted-backup restore, real mailbox/password authentication with two independent accounts, clean OS installation/launch/uninstall of all desktop installers, full accessibility/E2E, Python dependency vulnerability scanning, and independent production security/load testing.
 
@@ -18,7 +18,7 @@ This report deliberately distinguishes package-build evidence from installation 
 
 | Acceptance area | Status | Evidence / boundary |
 | --- | --- | --- |
-| Latest `main`, PR state and CI | **PASS** | Main commit `c1f42ad`; no open PRs; PR #36 merged; four latest main CI jobs green. |
+| Latest `main`, PR state and CI | **PASS** | Latest `main` is documentation-only commit `92d2e6115c6283cb68815f3c3b17fdba47cd4a09`; application-code baseline `c1f42ad` is deployed; no open PRs; PRs #36–#38 merged; post-merge CI run #51969537374 passed four jobs. |
 | API test count discrepancy | **PASS** | Old run recorded 92; later runs 98; latest run 99 per Python version. See Section 3. |
 | Render latest commit deployment | **PASS** | Commit `c1f42ad` is deployed and Render reports deployment `dep-dcntqa8m7kps738njtb0` as `live`. |
 | Direct `/api/v1/health/ready` HTTP check | **PASS** | GitHub-hosted probe run [#51969314987](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51969314987) returned HTTP 200 for both liveness and readiness; readiness body reported database `ok` and auth `configured`. |
@@ -41,11 +41,11 @@ This report deliberately distinguishes package-build evidence from installation 
 
 ### Current repository state
 
-- Latest `main` commit: `c1f42ad42c60f236042346c54d94413e7327f9de`.
-- Current open pull requests: **0** at the time of the check.
-- PRs #28 through #36 are merged. PR #36 is the acceptance-discovered correction that closes the direct OLT-to-ONT validation gap.
-- Latest main CI run: [FiberLearn CI #51968159522](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51968159522).
-- All four main CI jobs completed successfully: `web-build`, `api-tests (3.12)`, `api-tests (3.14)`, and `container-build`.
+- Latest `main` commit at report finalization: `92d2e6115c6283cb68815f3c3b17fdba47cd4a09` (documentation-only update to the readiness evidence). The audited application-code commit remains `c1f42ad42c60f236042346c54d94413e7327f9de`.
+- Current open pull requests: **0**.
+- PRs #28 through #38 are merged. PR #36 is the acceptance-discovered correction that closes the direct OLT-to-ONT validation gap; PR #38 updates the readiness probe evidence.
+- Application-code CI run: [#51968159522](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51968159522). Post-report-merge CI on latest `main`: [#51969537374](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51969537374).
+- All four jobs completed successfully on both runs: `web-build`, `api-tests (3.12)`, `api-tests (3.14)`, and `container-build`.
 
 ### API test-count discrepancy: 92 vs 98 vs 99
 
@@ -77,8 +77,8 @@ Render service configuration was inspected:
 - Branch: `main`; auto-deploy waits for checks to pass.
 - Runtime: Docker, Frankfurt region, one instance, free plan.
 - Configured Render health-check path: `/api/v1/health` (liveness).
-- Latest audited application commit: `c1f42ad42c60f236042346c54d94413e7327f9de`.
-- Render deployment: `dep-dcntqa8m7kps738njtb0`; build and deploy events completed successfully and status is `live`.
+- Audited application-code commit: `c1f42ad42c60f236042346c54d94413e7327f9de`; Render deployment `dep-dcntqa8m7kps738njtb0` is `live`.
+- Latest documentation-only main commit: `92d2e6115c6283cb68815f3c3b17fdba47cd4a09`; Render deployment `dep-dcntvq29lscs73c7kg30` is also `live`.
 
 **Direct readiness result: PASS.**
 
