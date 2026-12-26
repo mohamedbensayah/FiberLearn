@@ -5,8 +5,8 @@
 > **Snapshot date:** 26 December 2026 — validation, concurrency and migration hardening
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn>
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
-> **Deployed commit:** `476de35` (PR #2). CI run `51859298331` succeeded; Render deploy `dep-dcnf3kh42hec73c5gngg` is `live`.
-> **Not yet merged or deployed:** section 4.14.
+> **Deployed commit:** `436f239` (PR #3). GitHub Actions run `51935329194` succeeded (4/4 jobs); Render deploy `dep-dcnpge942hec73cfc2gg` is `live`.
+> **Release state:** PR #3 is merged and deployed. The signed-in production journey and backup restoration remain unverified.
 
 ---
 
@@ -304,7 +304,7 @@ Database observation (read-only, 25 December 2026): migration `0001` applied, no
 
 Ideas not started: PON topology editor with splitter trees, PDF report design, lesson progress sync, offline (PWA) support, instructor mode.
 
-### 4.14 Hardening, 26 December 2026 (branch `fix/validation-concurrency-migrations`)
+### 4.14 Hardening, merged and deployed 26 December 2026 (PR #3, commit `436f239`)
 
 - **Validation:** `optical.ts` returns structured errors; invalid or blank values are no longer read as zero, ratios are not rounded, and no result or verdict is shown for invalid input.
 - **Design contract:** one set of limits for imports, share links, cloud documents and the API (`documents.py`), checked with shared cases in `packages/design-contract/`.
@@ -315,7 +315,7 @@ Ideas not started: PON topology editor with splitter trees, PDF report design, l
 
 Added the same day (audit sections 4.9 to 4.11): token tests (expired, wrong issuer, wrong algorithm, wrong key, audience), per-account rate limit, 1.1 MB request limit, `/api/v1/health/ready`, logging without secrets, translated cloud and sign-in errors. `/health/database` no longer returns the database name.
 
-Verification: 58 web tests and 74 API tests passed (including PostgreSQL 16), Ruff passed, the web build passed, and a headless browser checked calculator and designer validation. The cloud panel and sign-in were not exercised in a browser.
+Verification before merge: 58 web tests and 74 API tests passed (including PostgreSQL 16), Ruff passed, the web build passed, and a headless browser checked calculator and designer validation. The cloud panel and sign-in were not exercised in a browser. After merge, GitHub Actions run `51935329194` passed all four jobs: web tests/build, API lint/tests on Python 3.12, API lint/tests on Python 3.14, and Docker build. Render deployment `dep-dcnpge942hec73cfc2gg` for commit `436f239` is `live`.
 
 ## 5. Optical engineering rules that must be preserved
 
@@ -369,7 +369,7 @@ This section is deliberately explicit so future assistants do not overstate proj
 
 1. **Cloud Projects:** implemented and deployed, but no signed-in create-to-delete journey with two accounts has been verified on production.
 2. Project CRUD must derive `owner_subject` only from the verified JWT subject. Never accept a client-supplied owner identifier as authority.
-3. Migrations are run by hand and no backup has been taken or restored (`docs/OPERATIONS.md`). Neon history retention is 6 hours.
+3. The migration runner and integration tests exist. Read-only Neon inspection on 26 December 2026 found migration `0001_cloud_project_storage` recorded in `app.schema_migrations`; no scheduled backup or successful restore drill is recorded (`docs/OPERATIONS.md`). Neon history retention is 6 hours.
 4. Authentication should be verified end to end: registration, sign-in, sign-out, session restore after reload, access-token retrieval, invalid/expired tokens, and protected project endpoints.
 5. README, roadmap and architecture were reconciled in PR #1 (section 4.12).
 6. Calculations are validated and tested in `optical.ts` and `physics.ts`; uncertainty handling, sourced reference values and a separate package are still missing.
@@ -382,9 +382,11 @@ This section is deliberately explicit so future assistants do not overstate proj
 
 ## 7. Recommended roadmap and priority order
 
-### Priority 1 — Merge and release the hardening work (section 4.14)
+### Priority 1 — Production workflow and data protection
 
-- Review, check CI, merge, then confirm the Render deploy and `/api/v1/health`.
+- Verify registration, sign-in, session restoration, cloud create/load/update/restore/delete, and two-account ownership isolation on the live service.
+- Configure encrypted scheduled backups outside Neon and the repository; complete and record a restore drill.
+- Keep migrations backward-compatible and use a Neon staging branch before any future production migration.
 
 ### Priority 2 — Verify cloud projects live and protect the data
 

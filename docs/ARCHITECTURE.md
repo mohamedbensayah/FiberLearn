@@ -46,8 +46,8 @@ Browser drafts with out-of-range values are reopened for correction but not calc
 The owner is always the verified token subject; the API never accepts an owner from the
 client. Every project query is scoped to it and another account receives 404. The JWT
 check verifies signature (EdDSA), issuer, expiry and subject. Audience is checked only
-when `NEON_AUTH_AUDIENCE` is set; it is unset because the `aud` value of a real
-production token has not been confirmed.
+when `NEON_AUTH_AUDIENCE` is set; it remains unset because a real production
+JWT audience contract has not yet been verified. Do not guess an audience value.
 Share links put the design in the URL fragment: anyone holding the link can read it.
 
 ## Limits
@@ -60,7 +60,7 @@ Request bodies over 1.1 MB receive `413`. Per account and per minute: 120 reads 
 
 - Email and password sign-up is open; email verification is **off**.
 - No password-reset or verification screen exists in the application.
-- `localhost` is still an allowed origin on the production branch.
+- Neon Auth trusted origins were inspected on 26 December 2026: the production Render origin is listed and `allow_localhost` is false.
 - Google and organisation features are enabled in Neon but not used by the application.
 
 ## API contract

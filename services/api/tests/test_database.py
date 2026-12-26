@@ -20,6 +20,13 @@ pytestmark = pytest.mark.skipif(not TEST_DATABASE_URL, reason="TEST_DATABASE_URL
 
 @pytest.fixture
 def database(monkeypatch):
+    # This fixture drops the app schema. Require an explicit opt-in so a
+    # mistaken TEST_DATABASE_URL cannot destroy a developer's or production database.
+    if os.environ.get("FIBERLEARN_ALLOW_DESTRUCTIVE_TEST_DATABASE") != "1":
+        pytest.skip(
+            "Set FIBERLEARN_ALLOW_DESTRUCTIVE_TEST_DATABASE=1 "
+            "for a disposable test database"
+        )
     monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
     with connect_database() as connection:
         connection.execute("DROP SCHEMA IF EXISTS app CASCADE")
