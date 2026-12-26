@@ -44,6 +44,11 @@ describe('branched PON calculations', () => {
     expect(result.ok).toBe(false);
   });
 
+  it('rejects malformed imported nodes without throwing', () => {
+    const malformed = { ...design, nodes: [...design.nodes, null] } as unknown as PonDesign;
+    expect(calculatePonBudgets(malformed).ok).toBe(false);
+  });
+
   it('rejects loops and multiple parents', () => {
     const loop = { ...design, links: [...design.links, { ...design.links[1], id: 'loop', from: 's2', to: 's1', segment: 'distribution' as const }] };
     expect(validatePonDesign(loop).length).toBeGreaterThan(0);
