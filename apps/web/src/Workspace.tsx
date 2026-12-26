@@ -6,6 +6,7 @@ import {
 import { FiberAnatomy, FaultTrace, LossWaterfall, NetworkTopology, OtdrExplorer, ReportOverview } from './InteractiveVisuals';
 import { decodeDesign, encodeDesign } from './share';
 import CloudProjectsPanel from './CloudProjectsPanel';
+import PonDesigner from './PonDesigner';
 
 const LearningAcademy = lazy(() => import('./LearningAcademy'));
 
@@ -303,6 +304,7 @@ export default function Workspace({ page, language }: Props) {
 
       {page === 'network' && (
         <>
+          <PonDesigner language={language} />
           <CloudProjectsPanel language={language} design={design} canSave={network.ok} onLoad={setDesign} />
           <div className="workspace-panel"><label className="workspace-field"><span>{t.labels.projectName}</span><input value={design.name} maxLength={MAX_NAME_LENGTH} onChange={(event) => updateDesign('name', event.target.value)} /></label>
             <div className="workspace-fields three"><label className="workspace-field"><span>{t.labels.distance}</span><input type="number" min="0" step="0.1" value={inputValue(design.lengthKm)} onChange={(event) => updateDesign('lengthKm', parseNumber(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.attenuation}</span><input type="number" min="0" step="0.01" value={inputValue(design.attenuationDbKm)} onChange={(event) => updateDesign('attenuationDbKm', parseNumber(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.tx}</span><input type="number" step="0.1" value={inputValue(design.txPowerDbm)} onChange={(event) => updateDesign('txPowerDbm', parseNumber(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.sensitivity}</span><input type="number" step="0.1" value={inputValue(design.rxSensitivityDbm)} onChange={(event) => updateDesign('rxSensitivityDbm', parseNumber(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.designMargin}</span><input type="number" min="0" step="0.1" value={inputValue(design.requiredMarginDb)} onChange={(event) => updateDesign('requiredMarginDb', parseNumber(event.target.value))} /></label></div>

@@ -502,3 +502,21 @@ Do not describe FiberLearn as fully complete or production-ready until the follo
 - The CI database service now uses PostgreSQL 18 and a dedicated `fiberlearn_test` database. Destructive tests require an explicit flag and reject non-loopback URLs, unexpected database names, alternate ports, and URI routing overrides.
 - Neon read-only inspection found no cloud projects or revisions stored at the time of inspection. A manual Neon snapshot (`snap-blue-moon-bghmrbq5`) was restored to an isolated branch (`br-fancy-math-bg5l83hv`); project, revision, auth-user and migration row counts matched. No production data was written during the drill.
 - Remaining acceptance work: real sign-up/sign-in/session and cloud CRUD with two independent accounts; dedicated SMTP and real mailbox testing; encrypted external backups and external restore; complete PON graph design; desktop packaging; and full accessibility/security/load review.
+
+
+## 26 December 2026 — PON, desktop and operations readiness update
+
+A follow-up engineering branch adds a branched passive optical network designer:
+- Explicit OLT, multi-stage splitter and ONT nodes with feeder, distribution and drop fibre sections.
+- Per-ONT loss budgets, including separate fibre, connector, splice, ideal splitter division, splitter excess and other-loss terms.
+- Validation for splitter ratios, missing/disconnected nodes, multiple parents, invalid segment types and loops.
+- Arabic, French and English UI, local browser save/load and versioned JSON import/export.
+- Unit tests cover different per-ONT paths and malformed/disconnected topologies.
+
+The same branch adds a Tauri v2 desktop shell scaffold and a Linux shell build workflow. This is not yet a signed distributable or a fully offline desktop client: no local FastAPI sidecar, native secret storage, auto-update, or Windows/macOS packaging has been acceptance-tested.
+
+Encrypted external backup code has been added: daily GitHub Actions workflow, pg_dump custom-format script, age encryption, S3-compatible upload, daily/weekly retention, and restore-drill instructions. It is not operational until the owner configures the external bucket and required GitHub Actions secrets/variables. No external backup restore drill has been completed.
+
+Production Neon Auth state was inspected: the Render origin is trusted, email/password is enabled, email OTP is configured for password recovery, and session revocation on password reset is enabled. The app name is set to FiberLearn. The configured sender remains Neon's shared SMTP; no dedicated SMTP delivery test or two-account production acceptance has been performed.
+
+The changes are under review in PR #19 (final verification branch). Merge only after all checks pass on the exact final head. PON cloud-project persistence is not yet integrated; PON projects currently use local save/import/export.

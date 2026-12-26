@@ -1,0 +1,35 @@
+name: FiberLearn Encrypted Backup
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL 18 client, age and rclone
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo ${VERSION_CODENAME})-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y age rclone postgresql-client-18
+      - name: Create encrypted external backup
+        env:
+          DATABASE_URL: ${{ secrets.FIBERLEARN_DATABASE_URL }}
+          AGE_RECIPIENT: ${{ secrets.FIBERLEARN_BACKUP_AGE_RECIPIENT }}
+          RCLONE_REMOTE: ${{ vars.FIBERLEARN_BACKUP_REMOTE }}
+          RCLONE_CONFIG_S3_TYPE: s3
+          RCLONE_CONFIG_S3_PROVIDER: ${{ vars.FIBERLEARN_S3_PROVIDER }}
+          RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${{ secrets.FIBERLEARN_BACKUP_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${{ secrets.FIBERLEARN_BACKUP_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_S3_REGION: ${{ vars.FIBERLEARN_S3_REGION }}
+          RCLONE_CONFIG_S3_ENDPOINT: ${{ vars.FIBERLEARN_S3_ENDPOINT }}
+        run: bash scripts/backup-postgres.sh

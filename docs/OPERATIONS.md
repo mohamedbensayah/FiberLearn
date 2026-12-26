@@ -48,3 +48,23 @@ A backup counts only after this restore has been tested. Record each drill here.
   for `app.projects`, `app.project_revisions`, `neon_auth.user` and
   `app.schema_migrations` matched the source branch.
 - Pending: encrypted external `pg_dump` restore drill and an automated backup schedule.
+
+
+## Automated encrypted external backups
+
+A GitHub Actions workflow and `scripts/backup-postgres.sh` now provide the backup job implementation. The workflow runs daily at 03:17 UTC and can also be started manually. It requires an external S3-compatible bucket and repository configuration before it can succeed.
+
+Configure these GitHub Actions secrets:
+
+- `FIBERLEARN_DATABASE_URL`: Neon **direct** PostgreSQL connection string for the production branch (never the pooled endpoint).
+- `FIBERLEARN_BACKUP_AGE_RECIPIENT`: age public recipient. Keep the age identity/private key offline and outside GitHub.
+- `FIBERLEARN_BACKUP_ACCESS_KEY_ID` and `FIBERLEARN_BACKUP_SECRET_ACCESS_KEY`: write/delete credentials restricted to the backup bucket.
+
+Configure these GitHub Actions variables:
+
+- `FIBERLEARN_BACKUP_REMOTE`: for example `s3:fiberlearn-backups` (use the actual bucket).
+- `FIBERLEARN_S3_PROVIDER`, `FIBERLEARN_S3_REGION`, and `FIBERLEARN_S3_ENDPOINT`: values for the chosen S3-compatible provider; use the provider's documented endpoint and region.
+
+The workflow encrypts custom-format dumps containing `app` and `neon_auth` before upload. It writes daily copies and a weekly copy on Mondays; daily objects older than seven days and weekly objects older than 35 days are expired. The script requires `pg_dump` 18 or newer. The schedule is **not operational until the external bucket and the secrets/variables above are configured**. Never put the private age identity or database URL in the repository.
+
+After configuration, run the workflow manually and verify the encrypted object exists. Then restore it to a new isolated Neon branch with `pg_restore`, compare the application/auth/migration row counts, and record the result here. Do not restore over production.
