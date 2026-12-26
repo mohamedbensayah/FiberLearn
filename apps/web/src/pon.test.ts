@@ -44,6 +44,22 @@ describe('branched PON calculations', () => {
     expect(result.ok).toBe(false);
   });
 
+  it('accepts a splitter at its exact output capacity and rejects overflow', () => {
+    const extraNodes = [1, 2, 3].map((n) => ({ id: 'extra' + n, kind: 'ont' as const, label: 'Extra ONT ' + n, sensitivityDbm: -27 }));
+    const extraLinks = extraNodes.map((node, index) => ({
+      ...design.links[2], id: 'extra-link-' + (index + 1), from: 's1', to: node.id,
+    }));
+    const atCapacity = {
+      ...design,
+      nodes: [...design.nodes, ...extraNodes.slice(0, 2)],
+      links: [...design.links, ...extraLinks.slice(0, 2)],
+    };
+    expect(validatePonDesign(atCapacity)).toEqual([]);
+    const overCapacity = { ...design, nodes: [...design.nodes, ...extraNodes], links: [...design.links, ...extraLinks] };
+    expect(validatePonDesign(overCapacity).some((issue) => issue.message.includes('Splitter capacity exceeded'))).toBe(true);
+    expect(calculatePonBudgets(overCapacity).ok).toBe(false);
+  });
+
   it('rejects malformed imported nodes without throwing', () => {
     const malformed = { ...design, nodes: [...design.nodes, null] } as unknown as PonDesign;
     expect(calculatePonBudgets(malformed).ok).toBe(false);
