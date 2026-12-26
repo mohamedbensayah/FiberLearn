@@ -27,21 +27,38 @@ def connect_database():
 
 
 def check_database_connection() -> dict[str, str]:
-    """Check that the project tables exist and every shipped migration is applied."""
+    """Check every required project table and all shipped migrations."""
     try:
         with connect_database() as connection, connection.cursor() as cursor:
-            cursor.execute("SELECT to_regclass('app.projects') IS NOT NULL AS present")
-            present = cursor.fetchone()["present"]
+            cursor.execute(
+                """
+                SELECT
+                    to_regclass('app.projects') IS NOT NULL AS projects_present,
+                    to_regclass('app.project_revisions') IS NOT NULL AS revisions_present,
+                    to_regclass('app.schema_migrations') IS NOT NULL AS migrations_present
+                """
+            )
+            tables = cursor.fetchone()
             applied: set[str] = set()
-            if present:
+            if tables["migrations_present"]:
                 cursor.execute("SELECT version FROM app.schema_migrations")
                 applied = {row["version"] for row in cursor.fetchall()}
     except (DatabaseUnavailable, psycopg.Error) as exc:
         raise DatabaseUnavailable("Database connection failed") from exc
 
     pending = {path.stem for path in MIGRATIONS_DIR.glob("*.sql")} - applied
+    required_tables_present = all(
+        tables[key]
+        for key in ("projects_present", "revisions_present", "migrations_present")
+    )
+    ready = required_tables_present and not pending
+
     return {
-        "status": "ok" if present and not pending else "degraded",
-        "projects_table": "present" if present else "missing",
+        "status": "ok" if ready else "degraded",
+        "projects_table": "present" if tables["projects_present"] else "missing",
+        "project_revisions_table": (
+            "present" if tables["revisions_present"] else "missing"
+        ),
+        "migrations_table": "present" if tables["migrations_present"] else "missing",
         "migrations": "pending" if pending else "applied",
     }
