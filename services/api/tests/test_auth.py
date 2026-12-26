@@ -56,6 +56,7 @@ def test_verify_neon_token_accepts_valid_ed25519_token(monkeypatch) -> None:
     token = jwt.encode(
         {
             "iss": "https://auth.example",
+            "aud": "https://auth.example",
             "sub": "user-123",
             "exp": datetime.now(UTC) + timedelta(minutes=5),
         },

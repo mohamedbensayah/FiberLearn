@@ -32,6 +32,7 @@ def neon(monkeypatch):
 def token(key=KEY, algorithm="EdDSA", **changes):
     claims = {
         "iss": "https://auth.example",
+        "aud": "https://auth.example",
         "sub": "user-1",
         "exp": datetime.now(UTC) + timedelta(minutes=5),
         **changes,
@@ -57,10 +58,9 @@ def test_bad_tokens_are_rejected(bad):
         auth.verify_neon_token(token(**bad))
 
 
-def test_audience_is_enforced_when_configured(monkeypatch):
-    monkeypatch.setenv("NEON_AUTH_AUDIENCE", "fiberlearn")
-    assert auth.verify_neon_token(token(aud="fiberlearn")) == {"sub": "user-1"}
-    for bad in (token(), token(aud="other")):
+def test_audience_is_required_and_matches_managed_neon_auth_origin():
+    assert auth.verify_neon_token(token()) == {"sub": "user-1"}
+    for bad in (token(aud=None), token(aud="https://other.example")):
         with pytest.raises(InvalidNeonToken):
             auth.verify_neon_token(bad)
 
