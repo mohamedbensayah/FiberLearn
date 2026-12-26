@@ -73,6 +73,12 @@ describe('branched PON calculations', () => {
     const multiParent = { ...design, links: [...design.links, { ...design.links[2], id: 'extra', from: 's1', to: 'ont1' }] };
     expect(validatePonDesign(multiParent).length).toBeGreaterThan(0);
   });
+
+  it('rejects a detached splitter cycle in the shared contract', () => {
+    const invalid = ponCases.invalid['unreachable splitter cycle'].design as PonDesign;
+    expect(validatePonDesign(invalid)).not.toEqual([]);
+    expect(calculatePonBudgets(invalid).ok).toBe(false);
+  });
 });
 
 describe('shared PON document contract', () => {

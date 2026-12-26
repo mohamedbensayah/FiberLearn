@@ -185,7 +185,34 @@ export function validatePonDesign(value: unknown): PonIssue[] {
     if (node.kind === 'splitter' && childCount === 0) issues.push({ field: node.id, message: 'Splitter must feed at least one downstream node.' });
   }
   const olts = validNodes.filter((node) => node.kind === 'olt');
-  if (olts.length !== 1) issues.push({ field: 'nodes', message: 'Exactly one OLT is required.' });
+  if (olts.length !== 1) {
+    issues.push({ field: 'nodes', message: 'Exactly one OLT is required.' });
+  } else {
+    // Match the API contract: all nodes must be reachable from the single OLT.
+    // Parent counts alone still allow a detached cycle of splitters.
+    const visited = new Set<string>();
+    const active = new Set<string>();
+    let hasCycle = false;
+
+    const walk = (nodeId: string) => {
+      if (active.has(nodeId)) {
+        hasCycle = true;
+        return;
+      }
+      if (visited.has(nodeId)) return;
+
+      active.add(nodeId);
+      for (const child of children.get(nodeId) ?? []) walk(child);
+      active.delete(nodeId);
+      visited.add(nodeId);
+    };
+
+    walk(olts[0].id);
+    if (hasCycle) issues.push({ field: 'links', message: 'Topology contains a loop.' });
+    if (visited.size !== validNodes.length) {
+      issues.push({ field: 'nodes', message: 'Topology contains disconnected or unreachable nodes.' });
+    }
+  }
   return issues;
 }
 export function calculatePonBudgets(design: PonDesign): { ok: true; budgets: PonOntBudget[] } | { ok: false; issues: PonIssue[] } {

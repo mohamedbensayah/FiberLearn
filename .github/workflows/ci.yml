@@ -80,3 +80,31 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t fiberlearn-ci .
+
+  api-security-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: services/api/pyproject.toml
+      - name: Install API runtime dependencies and pip-audit
+        working-directory: services/api
+        run: |
+          python -m pip install --upgrade pip
+          python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+
+          with open("pyproject.toml", "rb") as project_file:
+              dependencies = tomllib.load(project_file)["project"]["dependencies"]
+
+          subprocess.check_call([sys.executable, "-m", "pip", "install", *dependencies])
+          PY
+          python -m pip install pip-audit
+      - name: Audit Python runtime dependencies
+        run: pip-audit --strict
