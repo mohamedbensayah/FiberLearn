@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased] — 26 December 2026
+
+- Hardened frontend and API PON validation with shared contract fixtures and splitter-capacity checks.
+- Classified cloud PON projects by their structured document kind.
+- Required Managed Neon Auth JWT audience matching the configured Auth URL origin.
+- Updated the Starlette TestClient development backend to HTTPX2.
+- Enforced npm dependency auditing in CI and resolved vulnerable frontend test dependencies.
+- Added final engineering audit and release-readiness documentation, including backup, production-acceptance and desktop-distribution limits.
+
 All notable FiberLearn changes are recorded here.
 
 ## [0.1.0] — 2026-12-26
