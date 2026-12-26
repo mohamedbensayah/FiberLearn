@@ -15,11 +15,18 @@ export function resolveAuthBaseUrl(
   try {
     parsed = new URL(value);
   } catch {
-    throw new Error('VITE_NEON_AUTH_URL must be a valid HTTPS URL.');
+    throw new Error('VITE_NEON_AUTH_URL must be a valid HTTPS URL without credentials, query parameters, or a fragment.');
   }
 
-  if (parsed.protocol !== 'https:' || !parsed.hostname) {
-    throw new Error('VITE_NEON_AUTH_URL must be a valid HTTPS URL.');
+  if (
+    parsed.protocol !== 'https:' ||
+    !parsed.hostname ||
+    parsed.username ||
+    parsed.password ||
+    parsed.search ||
+    parsed.hash
+  ) {
+    throw new Error('VITE_NEON_AUTH_URL must be a valid HTTPS URL without credentials, query parameters, or a fragment.');
   }
 
   return parsed.toString().replace(/\/$/, '');
