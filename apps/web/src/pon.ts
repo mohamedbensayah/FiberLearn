@@ -58,7 +58,7 @@ export function validatePonDesign(value: unknown): PonIssue[] {
       if (!allowed.includes(key)) issues.push({ field: `${field}.${key}`, message: 'Unknown field.' });
     }
   };
-  const validText = (candidate: unknown, min: number, max: number) =>
+  const validText = (candidate: unknown, min: number, max: number): candidate is string =>
     typeof candidate === 'string' && candidate.length >= min && candidate.length <= max;
 
   if (!isRecord(value)) return [{ field: 'design', message: 'Design must be an object.' }];
