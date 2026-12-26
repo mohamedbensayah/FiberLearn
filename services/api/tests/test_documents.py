@@ -100,4 +100,4 @@ def test_api_accepts_branched_pon_document(project_client):
     })
     assert response.status_code == 201
     assert response.json()["current_revision"] == 1
-    assert store.projects[str(PROJECT_ID)]["document"]["kind"] == "fiberlearn-branched-pon"
+    assert store.projects[response.json()["id"]]["document"]["kind"] == "fiberlearn-branched-pon"
