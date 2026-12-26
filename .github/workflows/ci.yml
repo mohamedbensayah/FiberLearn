@@ -138,9 +138,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gitleaks_bin="$(find /tmp -maxdepth 3 -type f -name gitleaks -perm -111 -print -quit)"
-          if [[ -z "$gitleaks_bin" ]]; then
-            echo "Gitleaks binary installed by the preceding action was not found." >&2
+          gitleaks_bin="/tmp/gitleaks-8.24.3/gitleaks"
+          if [[ ! -x "$gitleaks_bin" ]]; then
+            echo "Pinned Gitleaks binary was not installed at the expected path." >&2
             exit 1
           fi
           "$gitleaks_bin" git --redact --verbose --exit-code 2 --log-opts="--all" .
