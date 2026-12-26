@@ -196,8 +196,11 @@ export function calculateNetworkBudget(design: Design) {
   const splitters = design.nodes.filter((node) => node.kind === 'splitter');
   const splitterDivision = splitters.reduce((sum, node) => sum + splitDivisionDb(node.splitRatio!), 0);
   const splitterExcess = splitters.reduce((sum, node) => sum + node.excessLossDb!, 0);
-  const componentLoss = design.nodes.reduce((sum, node) => sum + nodeLossDb(node), 0);
-  const total = fiberLoss + componentLoss;
+  // Keep non-splitter components separate from the splitter terms shown below.
+  const componentLoss = design.nodes
+    .filter((node) => node.kind !== 'splitter')
+    .reduce((sum, node) => sum + node.lossDb, 0);
+  const total = fiberLoss + componentLoss + splitterDivision + splitterExcess;
   const receive = design.txPowerDbm - total;
   const margin = receive - design.rxSensitivityDbm;
   const requiredMargin = design.requiredMarginDb;
