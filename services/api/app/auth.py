@@ -50,10 +50,10 @@ def verify_neon_token(token: str) -> dict:
         raise AuthServiceUnavailable
 
     parsed = urlsplit(base_url)
-    # Audience is checked only when configured: the value Neon Auth puts in "aud" has
-    # not been confirmed against a real production token.
-    audience = os.getenv("NEON_AUTH_AUDIENCE") or None
+    # Managed Neon Auth sets both "iss" and "aud" to the Auth URL origin.
+    # Enforce that documented audience even when no optional environment override exists.
     issuer = f"{parsed.scheme}://{parsed.netloc}"
+    audience = issuer
 
     try:
         signing_key = get_jwks_client(jwks_url).get_signing_key_from_jwt(token)
@@ -64,8 +64,8 @@ def verify_neon_token(token: str) -> dict:
             issuer=issuer,
             audience=audience,
             options={
-                "verify_aud": audience is not None,
-                "require": ["exp", "iss", "sub", *(["aud"] if audience else [])],
+                "verify_aud": True,
+                "require": ["exp", "iss", "sub", "aud"],
             },
         )
     except PyJWKClientConnectionError as exc:
