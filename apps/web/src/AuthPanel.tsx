@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { authClient } from './auth';
 import { authFailureKind } from './cloudErrors';
 
@@ -105,6 +105,17 @@ export default function AuthPanel({ language }: { language: Language }) {
   const [message, setMessage] = useState('');
   const [messageSuccess, setMessageSuccess] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const area = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    const onPointer = (event: PointerEvent) => { if (!area.current?.contains(event.target as Node)) setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointer); };
+  }, [open]);
 
   function changeMode(next: Mode) {
     setMode(next);
@@ -192,7 +203,11 @@ export default function AuthPanel({ language }: { language: Language }) {
   }
 
   return (
-    <section className="auth-area" aria-label={t.title}>
+    <div className="auth-menu" ref={area}>
+      <button type="button" className="auth-toggle" aria-expanded={open} aria-controls="auth-panel" onClick={() => setOpen((current) => !current)}>
+        {session?.user ? session.user.name || session.user.email : language === 'ar' ? 'دخول' : t.signin}
+      </button>
+    <section id="auth-panel" className="auth-area" aria-label={t.title} hidden={!open}>
       <div className="auth-card">
         <div className="auth-heading">
           <span className="eyebrow">FIBERLEARN IDENTITY</span>
@@ -345,5 +360,6 @@ export default function AuthPanel({ language }: { language: Language }) {
         )}
       </div>
     </section>
+    </div>
   );
 }

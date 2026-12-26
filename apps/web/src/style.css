@@ -124,11 +124,10 @@ footer { min-height: 75px; border-top: 1px solid var(--line); display: flex; jus
 
 
 /* FiberLearn authentication */
-.auth-area {
-  display: flex;
-  justify-content: flex-end;
-  padding: 25px 0 5px;
-}
+.auth-menu { position: relative; }
+.auth-toggle { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e8eef8; background: #172438; border: 1px solid var(--line); padding: 9px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+.auth-area { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 50; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow: auto; }
+.auth-area[hidden] { display: none; }
 .auth-card {
   width: min(100%, 430px);
   padding: 22px;
@@ -575,3 +574,7 @@ textarea:focus-visible,
   outline: 2px solid var(--cyan, #55dce8);
   outline-offset: 3px;
 }
+@media (max-width: 760px) { .auth-area { position: fixed; top: 76px; inset-inline: 16px; width: auto; } .auth-toggle { max-width: 96px; } }
+.menu-toggle { flex-shrink: 0; }
+@media (max-width: 400px) { .topbar { gap: 8px; } .auth-toggle { max-width: 84px; padding-inline: 8px; font-size: 11px; } }
+@media (max-width: 360px) { .brand { font-size: 16px; gap: 6px; } .topbar { gap: 6px; } .header-actions { gap: 4px; } .header-actions select { padding: 8px 4px; } .menu-toggle { width: 36px; padding: 8px; } }

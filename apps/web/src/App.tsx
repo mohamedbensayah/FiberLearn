@@ -229,6 +229,7 @@ export default function App() {
         </nav>
 
         <div className="header-actions">
+          <AuthPanel language={language} />
           <label className="language-label" htmlFor="language">{t.language}</label>
           <select
             id="language"
@@ -242,8 +243,6 @@ export default function App() {
           </select>
         </div>
       </header>
-
-      <AuthPanel language={language} />
 
       {activePath === "/" ? (
         <>

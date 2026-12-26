@@ -229,3 +229,20 @@ export function calculatePonBudgets(design: PonDesign): { ok: true; budgets: Pon
   if (visited.size !== design.nodes.length) return { ok: false, issues: [{ field: 'nodes', message: 'Topology contains disconnected or unreachable nodes.' }] };
   return { ok: true, budgets };
 }
+
+// Removes a node with everything downstream of it. The OLT cannot be removed.
+export function removePonSubtree(design: PonDesign, id: string): PonDesign {
+  if (design.nodes.find((node) => node.id === id)?.kind === 'olt') return design;
+  const removed = new Set([id]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const link of design.links) {
+      if (removed.has(link.from) && !removed.has(link.to)) { removed.add(link.to); grew = true; }
+    }
+  }
+  return {
+    ...design,
+    nodes: design.nodes.filter((node) => !removed.has(node.id)),
+    links: design.links.filter((link) => !removed.has(link.from) && !removed.has(link.to)),
+  };
+}

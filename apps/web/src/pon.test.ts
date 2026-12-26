@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ponCases from '../../../packages/design-contract/pon-cases.json';
-import { calculatePonBudgets, validatePonDesign, type PonDesign } from './pon';
+import { calculatePonBudgets, removePonSubtree, validatePonDesign, type PonDesign } from './pon';
+import { ponIssueMessage, ponIssueSubject } from './ponMessages';
 
 const design: PonDesign = {
   name: 'GPON training tree', txPowerDbm: 3, requiredMarginDb: 3,
@@ -85,5 +86,33 @@ describe('shared PON document contract', () => {
     for (const [name, value] of Object.entries(ponCases.invalid)) {
       expect(validatePonDesign(value.design), name).not.toEqual([]);
     }
+  });
+});
+
+describe('editing a PON tree', () => {
+  it('removes a splitter with everything below it', () => {
+    const next = removePonSubtree(design, 's2');
+    expect(next.nodes.map((node) => node.id)).toEqual(['olt', 's1', 'ont3']);
+    expect(next.links.map((link) => link.id)).toEqual(['l1', 'l5']);
+    expect(calculatePonBudgets(next).ok).toBe(true);
+  });
+
+  it('never removes the OLT', () => {
+    expect(removePonSubtree(design, 'olt')).toBe(design);
+  });
+
+  it('rejects an empty number instead of reading it as zero', () => {
+    const result = calculatePonBudgets({ ...design, txPowerDbm: Number.NaN });
+    expect(result.ok).toBe(false);
+  });
+
+  it('translates every report and names its subject', () => {
+    const broken = { ...design, name: '', nodes: design.nodes.filter((node) => node.id !== 'ont3') };
+    for (const issue of validatePonDesign(broken)) {
+      expect(ponIssueMessage('ar', issue)).not.toBe(issue.message);
+      expect(ponIssueMessage('fr', issue)).not.toBe(issue.message);
+    }
+    const [issue] = validatePonDesign({ ...design, nodes: design.nodes.map((node) => node.kind === 'ont' && node.id === 'ont1' ? { ...node, sensitivityDbm: Number.NaN } : node) });
+    expect(ponIssueSubject(issue, design.nodes, design.links)).toBe('ONT 1');
   });
 });
