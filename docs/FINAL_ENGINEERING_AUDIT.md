@@ -1,0 +1,107 @@
+# FiberLearn — Final Engineering Audit
+
+**Audit date:** 26 December 2026  
+**Audited main commit:** `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`  
+**Repository:** `mohamedbensayah/FiberLearn`  
+**Product scope:** educational web application and preview desktop packages.
+
+## Executive assessment
+
+**Status: READY WITH DOCUMENTED LIMITATIONS**
+
+The educational web scope is implemented, its main CI is green, and the application is deployed on Render. The project is **not** accepted as production-grade engineering software, a certified network-planning system, a physical OTDR/measurement solution, or a safety-critical service. The remaining gaps below are release limitations, not tasks that should be hidden behind a general “complete” claim.
+
+The audit does not assert that every possible code path, production user journey or real-world engineering input has been exhaustively verified. It distinguishes repository tests, build/deployment evidence and external acceptance that is still missing.
+
+## 1. Verified release and CI evidence
+
+At the audited main commit:
+- GitHub Actions main CI run `51962343384` completed successfully: web build, API tests on Python 3.12, API tests on Python 3.14 and Docker build.
+- Web CI reported **90 tests passed** across seven test files.
+- API CI reported **98 tests passed** on Python 3.12 and **98 tests passed** on Python 3.14. Both jobs used an ephemeral PostgreSQL 18 service and exercised guarded destructive integration tests against the dedicated loopback `fiberlearn_test` database.
+- API lint reported all checks passed.
+- `npm audit --audit-level=moderate` reported **zero vulnerabilities**.
+- The earlier Starlette TestClient deprecation warning was removed by adding the supported `httpx2` dev dependency; the final API logs reported no pytest warning summary.
+- Docker image build passed.
+- PR #31 desktop workflow completed successfully for Linux Debian/AppImage and Windows NSIS/MSI package builds; outputs were validated and uploaded as CI artifacts.
+- PR #28–#33 changes are merged into main. Key engineering fixes include dependency security updates, PON splitter output capacity, cloud-project classification by a structured `kind` field, strict shared PON contract fixtures, mandatory Neon Auth audience verification and removal of the TestClient deprecation warning.
+
+CI proves only what its jobs execute. It does not prove live sign-up, SMTP delivery, all production database journeys, restored external backups, keyboard/screen-reader usability, load capacity or instrument accuracy.
+
+## 2. Product functionality verified in source
+
+### Learning and optical engineering
+- Arabic, French and English academy content with lessons, worked examples and quizzes.
+- Link-budget calculator with separate fibre, connector, splice, splitter ideal-division, splitter excess and other-loss terms.
+- Optics Lab covering Snell refraction, critical angle/total internal reflection, numerical aperture, waveguide V-number/cutoff, bounded approximations and first-order chromatic broadening.
+- Linear FTTH design workflows and branched PON designer.
+- Branched PON supports OLT, multiple splitter stages, multiple ONTs, feeder/distribution/drop segments, per-ONT budget output and graph checks for parent cardinality, splitter capacity, cycles and reachability.
+- PON cloud persistence uses the authenticated project API and revision mechanism. Project classification now uses the structured `kind` field rather than a description-string convention.
+- Fault simulator and OTDR explorer are synthetic teaching views and carry educational/illustrative disclaimers.
+- JSON/CSV exports and browser print/save-to-PDF are implemented. A dedicated, versioned PDF report generator is not.
+
+### Contract validation
+- Server-side Pydantic document models reject unknown properties and validate linear/PON schema versions and ranges.
+- Browser PON validation rejects unknown and malformed properties and covers matching valid/invalid fixtures shared with Python tests.
+- TypeScript and Python validators remain separate implementations. Shared fixtures reduce drift but do not guarantee formal equivalence for every possible payload or error message.
+
+## 3. Security and backend controls
+
+Verified in source and CI:
+- Neon Managed Auth EdDSA/JWKS token validation requires `exp`, `iss`, `sub`, and `aud`; issuer and audience must equal the origin of `NEON_AUTH_BASE_URL`.
+- Project ownership is derived from the verified JWT subject. Project SQL is scoped to that subject; client-provided owner IDs are not accepted as owner authority.
+- Project CRUD includes revision snapshots, optimistic concurrency, project-count limits and cross-account isolation tests.
+- Project documents are limited to 1 MB; request bodies over 1.1 MB are rejected.
+- Project endpoints enforce 120 reads and 30 writes per authenticated subject per 60 seconds.
+- Migrations are explicit, transactional and advisory-lock protected.
+- Destructive database integration tests require an explicit flag and a loopback target named exactly `fiberlearn_test`; CI uses a disposable PostgreSQL 18 service.
+- npm moderate-level audit is enforced by CI.
+
+Limitations:
+- Per-account rate-limit state is in process memory. It resets on restart and is not shared across instances. This is only appropriate for the currently observed single-instance Render configuration; use shared storage before scaling.
+- This API limiter does not constitute a full unauthenticated rate-limit policy for public identity-provider endpoints.
+- A real production two-account authentication and ownership journey has not been completed in this audit.
+- Dedicated SMTP and real mailbox delivery/recovery have not been independently accepted.
+- No independent penetration test or production load test was performed.
+
+## 4. Database recovery and backup
+
+A manual Neon snapshot-to-isolated-branch recovery drill on 26 December 2026 recorded matching counts for projects, project revisions, Neon Auth users and migration records.
+
+The repository also contains an encrypted external backup workflow and script using PostgreSQL 18 `pg_dump`, `age` and `rclone`, with S3-compatible storage and retention. This audit did **not** verify an external backup upload or an external dump restore. The workflow must not be treated as operational/recoverable until its destination and secrets are configured, a successful backup object is verified, and an isolated restore drill passes.
+
+## 5. Deployment and desktop distribution
+
+- Render web service is configured for Docker deploys from `main`, using `/api/v1/health` as a liveness path. The most recent verified deployment at the time of this audit is recorded in `FINAL_RELEASE_REPORT.md`.
+- Render reporting a deployment as `live` confirms deployment state, not all routes or real user journeys. The readiness endpoint was not directly acceptance-tested against all production dependencies in this audit.
+- CI builds Linux `.deb` and AppImage packages, and Windows NSIS `.exe` and MSI packages. These are unsigned CI artifacts. macOS builds, signing/notarisation, native secure credential storage, local API sidecar lifecycle, auto-update and complete install/upgrade/uninstall acceptance are not verified.
+
+## 6. Engineering integrity and standards boundaries
+
+The optical models use explicit units and simplified assumptions; splitter ideal division and excess loss are separate. Source tests cover representative and boundary values. The academy cites ITU-T G.652 (08/2024), ITU-T G.657 (08/2024), ITU-T G.9807.1 including Amendment 1 (05/2025), and IEC 61280-4-2:2024. References do not by themselves certify every model or field procedure.
+
+No physical OTDR, optical power meter, calibrated reference source, fibre inspection instrument or manufacturer-specific dataset was used to validate the synthetic measurement workflows. Real instrument-file import and traceable field acceptance evidence are not implemented.
+
+## 7. Outstanding work ranked by release impact
+
+### Must complete before production-data / high-assurance use
+1. End-to-end production acceptance with two independent accounts: registration, sign-in, session restoration, sign-out, password recovery, cloud CRUD, revision restore and cross-account denial.
+2. Verify real mailbox delivery and set/accept a dedicated SMTP policy; decide whether email verification is required.
+3. Configure the encrypted external backup destination, verify scheduled/manual uploads, and pass an isolated external restore drill.
+4. Directly verify production readiness and database-backed project operations after deployment.
+5. Complete independent security review and appropriate load testing.
+6. Use a shared rate-limit backend before adding more than one API instance.
+
+### Product maturity
+1. Automated browser E2E tests and keyboard/screen-reader/RTL accessibility testing.
+2. Expert review of all engineering lesson examples and domain-specific defaults; manufacturer-specific configuration profiles and uncertainty handling.
+3. Real instrument import and calibrated OTDR/power-meter workflows.
+4. Dedicated structured PDF report layout.
+5. Desktop signing, platform acceptance and documented install/upgrade/uninstall lifecycle; macOS remains unbuilt.
+6. Locale extraction and refactoring of large modules; current `packages/i18n`, optical-engine and simulation-engine packages are not yet the shipped single source of truth / complete executable packages.
+
+## 8. Files and components inspected
+
+The audit reviewed the repository tree and the core current implementation and supporting tests/configuration: React shell, workspace, academy, PON designer/domain logic, optical and physics modules, interactive visuals, auth client, cloud project panels, FastAPI auth/limits/projects/documents/database/migration modules, SQL migration, API/security/database tests, CI/desktop/backup workflows, backup script, Docker/Render configuration, README and current architecture/specification/operations/roadmap/history documents.
+
+This is a source-level engineering audit plus CI/deployment evidence, not an exhaustive formal verification or independent external certification.
