@@ -129,6 +129,11 @@ class BranchedPonDesign(Strict):
             parents[link.to] = parents.get(link.to, 0) + 1
             children.setdefault(link.from_, []).append(link.to)
         for node in self.nodes:
+            if node.kind == "splitter" and len(children.get(node.id, [])) > node.ratio:
+                raise ValueError(
+                    f"Splitter capacity exceeded: 1:{node.ratio} supports at most "
+                    f"{node.ratio} directly connected outputs"
+                )
             expected = 0 if node.kind == "olt" else 1
             if parents.get(node.id, 0) != expected:
                 raise ValueError("Every non-OLT node must have exactly one parent")
