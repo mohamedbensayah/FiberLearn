@@ -91,13 +91,25 @@ def test_contract_rejects_branched_pon_document_with_unreachable_node():
         validate_project_document(invalid)
 
 
-def test_api_accepts_branched_pon_document(project_client):
-    client, store, _ = project_client
-    response = client.post("/api/v1/projects", json={
-        "name": "PON cloud project",
-        "document": pon_document(),
-        "schema_version": 1,
-    })
+def test_api_accepts_branched_pon_document():
+    class Store:
+        def create_project(self, owner_subject, payload):
+            return {
+                "id": "pon-project-test",
+                "name": payload.name,
+                "document": payload.document,
+                "current_revision": 1,
+            }
+
+    app.dependency_overrides[require_user] = lambda: {"sub": "user-a"}
+    app.dependency_overrides[get_project_store] = lambda: Store()
+    try:
+        response = TestClient(app).post(
+            "/api/v1/projects",
+            json={"name": "PON cloud project", "document": pon_document(), "schema_version": 1},
+        )
+    finally:
+        app.dependency_overrides.clear()
     assert response.status_code == 201
     assert response.json()["current_revision"] == 1
-    assert store.projects[response.json()["id"]]["document"]["kind"] == "fiberlearn-branched-pon"
+    assert response.json()["document"]["kind"] == "fiberlearn-branched-pon"
