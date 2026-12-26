@@ -113,3 +113,32 @@ def test_api_accepts_branched_pon_document():
     assert response.status_code == 201
     assert response.json()["current_revision"] == 1
     assert response.json()["document"]["kind"] == "fiberlearn-branched-pon"
+
+
+def test_branched_pon_splitter_accepts_exact_capacity():
+    doc = pon_document()
+    design = doc["design"]
+    for index in (3, 4):
+        node_id = f"ont{index}"
+        design["nodes"].append(
+            {"id": node_id, "kind": "ont", "label": f"ONT {index:03d}", "sensitivityDbm": -27.0}
+        )
+        link = dict(design["links"][1])
+        link.update({"id": f"l-extra-{index}", "to": node_id})
+        design["links"].append(link)
+    validate_project_document(doc)
+
+
+def test_branched_pon_splitter_rejects_capacity_overflow():
+    doc = pon_document()
+    design = doc["design"]
+    for index in (3, 4, 5):
+        node_id = f"ont{index}"
+        design["nodes"].append(
+            {"id": node_id, "kind": "ont", "label": f"ONT {index:03d}", "sensitivityDbm": -27.0}
+        )
+        link = dict(design["links"][1])
+        link.update({"id": f"l-overflow-{index}", "to": node_id})
+        design["links"].append(link)
+    with pytest.raises(ValueError, match="Splitter capacity exceeded"):
+        validate_project_document(doc)
