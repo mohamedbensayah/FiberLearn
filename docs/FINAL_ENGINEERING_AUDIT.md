@@ -24,7 +24,7 @@ At the current main commit:
 - API CI reported **100 tests passed** on Python 3.12 and **100 tests passed** on Python 3.14. Both jobs used an ephemeral PostgreSQL 18 service and exercised guarded database integration tests against the dedicated loopback `fiberlearn_test` database.
 - API lint reported all checks passed.
 - `npm audit --audit-level=moderate` reported **zero vulnerabilities**.
-- `pip-audit --strict` reported **no known vulnerabilities found** in the audited Python environment.
+- `pip-audit --strict` reported **no known vulnerabilities found** with declared runtime, optional development and build-system dependencies installed (PR #45).
 - The earlier Starlette TestClient deprecation warning was removed by adding the supported `httpx2` dev dependency; the final API logs reported no pytest warning summary.
 - Docker image build passed.
 - Main desktop workflow run `51975996074` successfully built and validated Linux Debian/AppImage and Windows NSIS/MSI package artifacts. These are unsigned artifacts, not clean-machine installation acceptance.
@@ -59,7 +59,7 @@ Verified in source and CI:
 - Project endpoints enforce 120 reads and 30 writes per authenticated subject per 60 seconds.
 - Migrations are explicit, transactional and advisory-lock protected.
 - Destructive database integration tests require an explicit flag and a loopback target named exactly `fiberlearn_test`; CI uses a disposable PostgreSQL 18 service.
-- npm moderate-level audit and Python `pip-audit --strict` are enforced by CI.
+- npm moderate-level audit and Python `pip-audit --strict` (runtime/development/build dependencies) are enforced by CI. CI also checks `bash -n scripts/backup-postgres.sh`.
 
 Limitations:
 - Per-account rate-limit state is in process memory. It resets on restart and is not shared across instances. This is only appropriate for the currently observed single-instance Render configuration; use shared storage before scaling.
@@ -116,7 +116,7 @@ This is a source-level engineering audit plus CI/deployment evidence, not an exh
 
 ## Current verification addendum — PR #42
 
-The current application-code baseline is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; current main head at the recorded snapshot is `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
+The current application-code baseline is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; current main head at the recorded snapshot is `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). PR #45 further widens Python dependency auditing to development/build requirements and checks backup shell syntax. PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
 
 
 ## Current deployment evidence — 26 December 2026

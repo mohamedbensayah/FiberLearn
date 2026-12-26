@@ -562,3 +562,11 @@ This addendum supersedes the older current-state snapshots above; those entries 
 - Main CI run `51977235820` passed all five jobs.
 - Render deployment `dep-dcnutr0m7kps738parkg` for the current main head reached `live` on 26 December 2026 at 16:44 UTC.
 - The prior GET-only readiness probe `51976859190` verified the unchanged application code at `59a69d4`: both health routes returned HTTP 200, database `ok`, auth `configured`.
+
+
+## 26 December 2026 — PR #45 Python dependency and backup-script CI hardening
+
+- PR #45 expands `pip-audit --strict` from runtime-only packages to the declared runtime, optional development and build-system requirements in `services/api/pyproject.toml`.
+- The same CI job validates `scripts/backup-postgres.sh` syntax with `bash -n`.
+- PR checks passed; the expanded Python environment reported no known vulnerabilities.
+- This validates dependency metadata and shell syntax only. It does not prove that a real external encrypted backup can be uploaded or restored; S3 destination/credentials and an isolated restore drill remain outstanding.

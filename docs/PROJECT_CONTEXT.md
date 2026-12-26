@@ -2,7 +2,7 @@
 
 > **Purpose:** Durable hand-off record for maintainers. This page combines the current implementation snapshot with historical decisions. The root `FINAL_ACCEPTANCE_REPORT.md` is authoritative for production acceptance; `docs/FINAL_RELEASE_REPORT.md` describes educational/demo scope only.
 >
-> **Current authoritative snapshot:** 26 December 2026 — application-code baseline: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42). Current main head: `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). PR #42 aligns browser/API PON reachability validation and adds a Python runtime dependency audit to CI.
+> **Current authoritative snapshot:** 26 December 2026 — application-code baseline: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42). Current main head: `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). PR #42 aligns browser/API PON reachability validation; PR #45 expands Python dependency auditing across runtime, development and build requirements and syntax-checks the backup script.
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn> (public; Apache-2.0)
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
 > **Verified application CI:** run `51975995996` passed all five jobs: 95 web tests, 100 API tests on Python 3.12, 100 on Python 3.14, Ruff, Docker build, npm audit, and `pip-audit --strict` (no known vulnerabilities reported). Current main-head documentation CI run `51977235820` also passed all five jobs.

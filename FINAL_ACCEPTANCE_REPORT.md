@@ -33,7 +33,7 @@ This report deliberately distinguishes package-build evidence from installation 
 | PON/API topology validation | **PASS — shared regression coverage** | PR #36 rejects direct OLT-to-ONT paths; PR #42 rejects detached/unreachable splitter cycles in both browser and API shared fixtures. Current API suite: 100 tests per Python version. |
 | Independent mathematical reference calculations | **PASS — SELECTED CASES** | Hand-computed PON, splitter and optics examples agree with documented equations; not a full standards or instrument validation. |
 | npm dependency audit | **PASS** | Latest CI `npm audit --audit-level=moderate`: zero vulnerabilities. |
-| Python dependency vulnerability audit | **PASS — current CI scope** | `pip-audit --strict` on declared runtime dependencies; main run #51975995996 reported `No known vulnerabilities found`. This is not a full source/history secret scan. |
+| Python dependency vulnerability audit | **PASS — runtime, development and build scope** | PR #45 expands `pip-audit --strict` to declared runtime dependencies, optional `dev` dependencies and PEP 517 build requirements; the audit reports `No known vulnerabilities found`. A full Git-history secret scan remains separate. |
 | Secret-pattern search | **PASS — LIMITED SEARCH ONLY** | Targeted GitHub code searches returned no matches for common token/private-key patterns; this is not a full secret-scanning service result. |
 | GitHub secret-scanning / Dependabot alert inventory | **BLOCKED** | The connected GitHub integration did not expose the alert inventory. A complete Gitleaks/history scan remains outstanding. |
 | Main branch protection | **NOT CONFIGURED** | The repository's `main` branch was observed with `protected=false`; require PR reviews and successful checks before production use. |
@@ -46,7 +46,7 @@ This report deliberately distinguishes package-build evidence from installation 
 
 - Current main head: `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only); current application-code baseline: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42).
 - No open pull requests were reported after PR #43 merged.
-- PRs #28 through #43 are merged. PR #36 rejects direct OLT-to-ONT links; PR #42 rejects disconnected/unreachable splitter cycles and adds Python dependency auditing; PR #43 reconciles current handoff/release documents.
+- PRs #28 through #43 are merged at the recorded main snapshot. PR #36 rejects direct OLT-to-ONT links; PR #42 rejects disconnected/unreachable splitter cycles and adds Python dependency auditing; PR #43 reconciles release documentation. PR #45 adds development/build dependency coverage and backup-script syntax validation to CI.
 - Application-code CI: [#51975995996](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51975995996). Final main-head CI after PR #43: [#51977235820](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51977235820).
 - Both runs passed all five jobs: `web-build`, `api-tests (3.12)`, `api-tests (3.14)`, `container-build`, and `api-security-audit`.
 
@@ -236,7 +236,7 @@ Not verified:
 ### Dependency review
 
 - Latest npm audit in CI: **zero reported vulnerabilities** at moderate-or-higher threshold.
-- Python dependency vulnerability audit: **PASS — runtime dependency scope**. Main run #51975995996 executes `pip-audit --strict` and reports `No known vulnerabilities found`. The audit scans the declared runtime dependency environment, not a complete lockfile or every development/build tool. Python dependencies still use version ranges rather than a fully locked/reproducible requirements set.
+- Python dependency vulnerability audit: **PASS — declared runtime, development and build dependencies**. PR #45 expands the `pip-audit --strict` environment to all three declared groups. This still does not create a fully locked/reproducible requirements set; Python version ranges remain in use.
 
 ## 10. Production safety boundary
 
@@ -253,7 +253,7 @@ The following were deliberately not done:
 1. Run the exact `GET /api/v1/health/ready` probe from a network that can resolve the Render hostname; capture timestamp, HTTP status and response body. Also exercise `/api/v1/health`.
 2. Configure a dedicated SMTP provider and execute sign-up, sign-in, session restoration, sign-out, OTP recovery and password-reset revocation using two controlled test mailboxes and two isolated test accounts. Verify cross-account project access is denied.
 3. Configure the external S3-compatible backup secrets/variables, run the scheduled/manual encrypted backup, verify the object and perform an isolated external `pg_restore` with row-count/hash checks.
-4. Run a complete secret/history scan (e.g. Gitleaks) and review GitHub Dependabot/secret-scanning alerts; the runtime Python dependency audit (`pip-audit --strict`) is now enforced in CI, but development/build dependency coverage and full Git-history secret scanning remain separate.
+4. Run a complete secret/history scan (e.g. Gitleaks) and review GitHub Dependabot/secret-scanning alerts. Python runtime, development and build dependencies are now audited in CI; the full Git-history secret scan remains separate.
 5. Add and pass browser E2E tests for the main learner, designer, cloud-project and auth paths; run keyboard, focus, contrast, screen-reader and RTL accessibility acceptance.
 6. Perform clean OS acceptance for Debian and AppImage on a supported Linux desktop, and NSIS/MSI on clean Windows VMs: install, launch, sign-in path where configured, upgrade, uninstall and residual-file review. Sign packages or explicitly document unsigned distribution.
 7. Perform independent domain-expert review of representative optical budgets against vendor/standard reference cases, and validate any measurement workflow before claiming field accuracy.
