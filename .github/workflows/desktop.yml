@@ -99,8 +99,13 @@ jobs:
           if data[:8] != b"\x89PNG\r\n\x1a\n":
               raise SystemExit("Configured desktop icon is not a PNG")
           # ICO directory with an embedded PNG payload (supported by modern Windows).
+          width, height = struct.unpack(">II", data[16:24])
+          if width != height:
+              raise SystemExit(f"Windows app icon must be square, got {width}x{height}")
+          ico_width = 0 if width >= 256 else width
+          ico_height = 0 if height >= 256 else height
           header = struct.pack("<HHH", 0, 1, 1)
-          entry = struct.pack("<BBBBHHII", 32, 32, 0, 0, 1, 32, len(data), 22)
+          entry = struct.pack("<BBBBHHII", ico_width, ico_height, 0, 0, 1, 32, len(data), 22)
           ico.write_bytes(header + entry + data)
           config_path = root / "tauri.conf.json"
           config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -112,9 +117,11 @@ jobs:
       - name: Install web dependencies
         run: npm ci --prefix apps/web
       - name: Install desktop CLI
-        run: npm install --prefix apps/desktop --no-package-lock
+        working-directory: apps/desktop
+        run: npm install --no-package-lock
       - name: Build Windows NSIS and MSI installers
-        run: npm run tauri --prefix apps/desktop -- build --bundles nsis,msi
+        working-directory: apps/desktop
+        run: npm run tauri -- build --bundles nsis,msi
       - name: Validate Windows installers
         shell: pwsh
         run: |
