@@ -35,11 +35,11 @@ At application-code baseline `59a69d43bf6344149b659ac98ad6ffb6009ebc94`, main CI
 - `pip-audit --strict`: no known vulnerabilities found in the audited Python environment.
 - Docker build: passed.
 
-Desktop workflow run `51961487806` built and validated Linux Debian/AppImage and Windows NSIS/MSI packages successfully. They are CI artifacts, unsigned, and not clean-machine installation-acceptance evidence.
+Main desktop workflow run `51975996074` successfully built and validated Linux Debian/AppImage and Windows NSIS/MSI package artifacts. They are unsigned CI artifacts, not clean-machine installation-acceptance evidence.
 
 ## Deployment
 
-The Render service is configured to deploy from `main` after checks pass. The application-code baseline `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b` was deployed successfully and confirmed `live` as deployment `dep-dcnt2sp5efls73e4o3c0` (26 December 2026, 14:39 UTC). A later documentation-only main commit `b0089aead30b9d64b9a69c382a5ef504d977c6ae` was also confirmed `live` as deployment `dep-dcnt4n49v7es73coo3og` (14:43 UTC); it contains the same application-code baseline. Recheck Render after any subsequent main commit.
+The Render service is configured to deploy from `main` after checks pass. Application commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42) was deployed and confirmed `live` as deployment `dep-dcnuqurbc2fs73fo5nr0` (26 December 2026, 16:38 UTC). The GET-only production probe [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) returned HTTP 200 for both liveness and readiness; readiness reported database `ok` and auth `configured`. Recheck Render after any subsequent main commit.
 
 A Render `live` status confirms deployment, not full production readiness. Direct acceptance of all database-backed paths and real-user workflows remains outstanding. The service auto-deploys from `main`; record the exact deployment ID for the current code commit before claiming that commit is live.
 

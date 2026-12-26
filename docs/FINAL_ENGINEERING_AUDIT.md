@@ -26,7 +26,7 @@ At the current main commit:
 - `pip-audit --strict` reported **no known vulnerabilities found** in the audited Python environment.
 - The earlier Starlette TestClient deprecation warning was removed by adding the supported `httpx2` dev dependency; the final API logs reported no pytest warning summary.
 - Docker image build passed.
-- PR #31 desktop workflow completed successfully for Linux Debian/AppImage and Windows NSIS/MSI package builds; outputs were validated and uploaded as CI artifacts.
+- Main desktop workflow run `51975996074` successfully built and validated Linux Debian/AppImage and Windows NSIS/MSI package artifacts. These are unsigned artifacts, not clean-machine installation acceptance.
 - PR #28–#33 changes are merged into main. Key engineering fixes include dependency security updates, PON splitter output capacity, cloud-project classification by a structured `kind` field, strict shared PON contract fixtures, mandatory Neon Auth audience verification and removal of the TestClient deprecation warning.
 
 CI proves only what its jobs execute. It does not prove live sign-up, SMTP delivery, all production database journeys, restored external backups, keyboard/screen-reader usability, load capacity or instrument accuracy.
@@ -46,7 +46,7 @@ CI proves only what its jobs execute. It does not prove live sign-up, SMTP deliv
 ### Contract validation
 - Server-side Pydantic document models reject unknown properties and validate linear/PON schema versions and ranges.
 - Browser PON validation rejects unknown/malformed properties and checks reachability from the single OLT. PR #42 added a shared detached-splitter-cycle fixture consumed by TypeScript and Python tests.
-- TypeScript and Python validators remain separate implementations; shared fixtures reduce drift but do not prove formal equivalence for every possible payload. Shared fixtures reduce drift but do not guarantee formal equivalence for every possible payload or error message.
+- TypeScript and Python validators remain separate implementations; shared fixtures reduce drift but do not guarantee formal equivalence for every possible payload or error message.
 
 ## 3. Security and backend controls
 
@@ -77,8 +77,8 @@ The repository also contains an encrypted external backup workflow and script us
 
 ## 5. Deployment and desktop distribution
 
-- Render web service is configured for Docker deploys from `main`, using `/api/v1/health` as a liveness path. The most recent verified deployment at the time of this audit is recorded in `FINAL_RELEASE_REPORT.md`.
-- Render reporting a deployment as `live` confirms deployment state, not all routes or real user journeys. The readiness endpoint was not directly acceptance-tested against all production dependencies in this audit.
+- Render web service is configured for Docker deploys from `main`, using `/api/v1/health` as a liveness path. Application commit `59a69d4` is `live` as deployment `dep-dcnuqurbc2fs73fo5nr0`.
+- GET-only production smoke run `51976859190` returned HTTP 200 for `/api/v1/health` and `/api/v1/health/ready`; readiness reported database `ok` and auth `configured`. This does not prove sign-up, real-user project CRUD, email delivery, or backup recovery.
 - CI builds Linux `.deb` and AppImage packages, and Windows NSIS `.exe` and MSI packages. These are unsigned CI artifacts. macOS builds, signing/notarisation, native secure credential storage, local API sidecar lifecycle, auto-update and complete install/upgrade/uninstall acceptance are not verified.
 
 ## 6. Engineering integrity and standards boundaries
@@ -116,3 +116,8 @@ This is a source-level engineering audit plus CI/deployment evidence, not an exh
 ## Current verification addendum — PR #42
 
 The current main commit is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`. PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
+
+
+## Current deployment evidence — 26 December 2026
+
+Render deployment `dep-dcnuqurbc2fs73fo5nr0` is live for application commit `59a69d4`. GET-only smoke run `51976859190` returned HTTP 200 for both liveness and readiness; readiness reported database `ok` and auth `configured`. This is an availability/readiness probe, not end-to-end account acceptance.

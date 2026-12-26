@@ -11,7 +11,7 @@
 
 PR #42 is merged as application commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94`. It closes a second PON validation-parity gap: the browser validator now rejects splitter cycles or disconnected nodes that are not reachable from the single OLT, matching the API contract. Main CI run `51975995996` passed all five jobs: 95 web tests, 100 API tests on Python 3.12, 100 on Python 3.14, lint, Docker build, npm audit, and `pip-audit --strict`; the Python audit reported `No known vulnerabilities found`.
 
-However, production readiness is **not accepted**. The direct HTTP readiness probe is now PASS from a GitHub-hosted runner. Material gates remain blocked or untested: external encrypted-backup restore, real mailbox/password authentication with two independent accounts, clean OS installation/launch/uninstall of all desktop installers, full accessibility/E2E, Python dependency vulnerability scanning, and independent production security/load testing.
+However, production readiness is **not accepted**. Remaining material gates are external encrypted-backup/restore, real mailbox/password authentication with two independent accounts, clean OS install/launch/uninstall, full accessibility/E2E, complete secret/history scanning, independent security/load testing, expert optical review, and branch protection. The new Python dependency audit passed; it does not replace these controls.
 
 This report deliberately distinguishes package-build evidence from installation evidence, Neon snapshot restoration from an external encrypted backup, and source-level review from executed acceptance tests. No production records were changed, no production migration was run, and no production restore was attempted.
 
@@ -19,15 +19,15 @@ This report deliberately distinguishes package-build evidence from installation 
 
 | Acceptance area | Status | Evidence / boundary |
 | --- | --- | --- |
-| Latest `main`, PR state and CI | **PASS** | Latest `main` is documentation-only commit `92d2e6115c6283cb68815f3c3b17fdba47cd4a09`; application-code baseline `c1f42ad` is deployed; no open PRs; PRs #36–#38 merged; post-merge CI run #51969537374 passed four jobs. |
-| API test count discrepancy | **PASS** | Old run recorded 92; later runs 98; latest run 99 per Python version. See Section 3. |
-| Render latest commit deployment | **PASS** | Commit `c1f42ad` is deployed and Render reports deployment `dep-dcntqa8m7kps738njtb0` as `live`. |
-| Direct `/api/v1/health/ready` HTTP check | **PASS** | GitHub-hosted probe run [#51969314987](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51969314987) returned HTTP 200 for both liveness and readiness; readiness body reported database `ok` and auth `configured`. |
+| Latest `main`, PR state and CI | **PASS** | Application commit `59a69d4` (PR #42) is merged; main CI run #51975995996 passed all five jobs, including the Python dependency audit. PR #43 is documentation synchronization only. |
+| API test count discrepancy | **PASS** | Historical counts progressed from 92 to 98 to 99; latest main run #51975995996 has 100 API tests passed on Python 3.12 and 100 on Python 3.14. |
+| Render latest commit deployment | **PASS** | Application commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94` is `live` as Render deployment `dep-dcnuqurbc2fs73fo5nr0`. |
+| Direct `/api/v1/health/ready` HTTP check | **PASS — current commit** | GitHub-hosted GET-only smoke run [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) targeted commit `59a69d4`: `/api/v1/health` and `/api/v1/health/ready` both returned HTTP 200; readiness reported database `ok`, auth `configured`. |
 | Isolated Neon snapshot/restore | **PASS** | Synthetic three-row dataset restored to a separate branch with matching row count and MD5. |
 | Encrypted external S3 backup and restore | **BLOCKED** | `pg_dump`, `age`, `rclone` and an accessible S3 target/credentials were not available here. |
 | Production two-account sign-in/password-reset/email journey | **NOT TESTED** | No production accounts were created and no email was sent. Production email provider is shared and not configured as a dedicated provider. |
 | Isolated identity records | **PASS — LIMITED** | Two synthetic Better Auth user records were created on a separate test project; they have no passwords and no emails were sent. This does not test sign-in or recovery. |
-| Desktop package build and file-format inspection | **PASS** | Four GitHub Actions artifacts downloaded; ZIP integrity and package/container formats inspected. |
+| Desktop package build and file-format inspection | **PASS** | Main desktop workflow run #51975996074 successfully built and validated Linux Debian/AppImage and Windows NSIS/MSI artifacts. This remains artifact evidence, not clean-machine install/launch/uninstall acceptance. |
 | Clean OS install, launch and uninstall | **BLOCKED / NOT TESTED** | No clean Windows VM; Debian test host lacked WebKit runtime; AppImage GUI launch lacked host GLES library; no clean-machine install/uninstall acceptance. |
 | PON/API topology validation | **PASS — shared regression coverage** | PR #36 rejects direct OLT-to-ONT paths; PR #42 rejects detached/unreachable splitter cycles in both browser and API shared fixtures. Current API suite: 100 tests per Python version. |
 | Independent mathematical reference calculations | **PASS — SELECTED CASES** | Hand-computed PON, splitter and optics examples agree with documented equations; not a full standards or instrument validation. |
@@ -44,7 +44,7 @@ This report deliberately distinguishes package-build evidence from installation 
 ### Current repository state
 
 - Latest main/application commit at this update: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42). The previous detailed acceptance baseline is `c1f42ad42c60f236042346c54d94413e7327f9de`; PR #42's graph-parity correction and Python security gate are covered by current post-merge CI.
-- Open pull-request count at the PR #42 merge point: **0** (the later documentation synchronization PR is tracked separately).
+- Open pull-request count at the PR #42 merge point: **0**. PR #43 is a documentation-only synchronization of these records and does not change application code.
 - PRs #28 through #42 are merged at this code update point. PR #36 rejects direct OLT-to-ONT links; PR #42 rejects disconnected/unreachable splitter cycles and adds Python dependency auditing.
 - Current post-merge main CI run: [#51975995996](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51975995996).
 - All five jobs passed: `web-build`, `api-tests (3.12)`, `api-tests (3.14)`, `container-build`, and `api-security-audit`.
@@ -270,4 +270,7 @@ The current main build and deployment are green, and selected engineering/snapsh
 - Current main/application commit: `59a69d43bf6344149b659ac98ad6ffb6009ebc94`.
 - PR #42 fixes frontend PON graph reachability/cycle validation and shares an invalid detached-cycle fixture with Python tests.
 - Main CI run [#51975995996](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51975995996): all five jobs passed; 95 web tests; 100 API tests on Python 3.12 and 100 on Python 3.14; lint and Docker build passed; npm audit passed; `pip-audit --strict` reported no known vulnerabilities.
-- This update does not close the real two-account/email flow, external encrypted backup/restore, clean desktop OS acceptance, E2E/accessibility, full Gitleaks/history review, independent penetration/load testing, expert optical review, or branch-protection gates.
+- Current Render deployment: `dep-dcnuqurbc2fs73fo5nr0` (`live`) for commit `59a69d4`.
+- GET-only production smoke run [#51976859190](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51976859190) returned HTTP 200 for both liveness and readiness; the response reported database `ok` and auth `configured`.
+- Main desktop workflow run `51975996074` successfully built and validated the Linux and Windows artifact formats.
+- This update does not close real two-account/email acceptance, external encrypted backup/restore, clean desktop OS acceptance, E2E/accessibility, full Gitleaks/history review, independent penetration/load testing, expert optical review, or branch-protection gates.

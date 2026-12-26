@@ -1,13 +1,13 @@
 # FiberLearn — Project Context, Technical Record, and Long-Term Vision
 
-> **Purpose:** Durable hand-off record for maintainers. This page combines the current implementation snapshot with historical decisions. For the current release decision and acceptance gaps, use `docs/FINAL_RELEASE_REPORT.md` and `docs/FINAL_ENGINEERING_AUDIT.md`.
+> **Purpose:** Durable hand-off record for maintainers. This page combines the current implementation snapshot with historical decisions. The root `FINAL_ACCEPTANCE_REPORT.md` is authoritative for production acceptance; `docs/FINAL_RELEASE_REPORT.md` describes educational/demo scope only.
 >
 > **Current authoritative snapshot:** 26 December 2026 — latest merged application commit and main head at this snapshot: `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42). PR #42 aligns browser/API PON reachability validation and adds a Python runtime dependency audit to CI.
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn> (public; Apache-2.0)
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
 > **Verified main CI:** run `51975995996` passed all five jobs: 95 web tests, 100 API tests on Python 3.12, 100 on Python 3.14, Ruff, Docker build, npm audit, and `pip-audit --strict` (no known vulnerabilities reported).
-> **Desktop workflow:** run `51975996074` builds Linux Debian/AppImage and Windows NSIS/MSI artifacts; artifact construction is not clean-machine install/launch/uninstall acceptance.
-> **Render:** the service auto-deploys from `main` after checks. Verify the exact deployment for `59a69d4` in Render before treating it as live; a prior `live` status for an older commit is not evidence for this one.
+> **Desktop workflow:** run `51975996074` successfully built Linux Debian/AppImage and Windows NSIS/MSI artifacts; artifact construction is not clean-machine install/launch/uninstall acceptance.
+> **Render:** application commit `59a69d43bf6344149b659ac98ad6ffb6009ebc94` is `live` as deployment `dep-dcnuqurbc2fs73fo5nr0`. GET-only smoke run `51976859190` returned HTTP 200 for `/api/v1/health` and `/api/v1/health/ready`; readiness reported database `ok` and auth `configured`.
 > **Readiness:** educational/demo scope only with documented limitations. Production acceptance remains **NOT READY FOR PRODUCTION** per the root `FINAL_ACCEPTANCE_REPORT.md`. See `docs/FINAL_RELEASE_REPORT.md` for the narrower educational release decision.
 > **Repository controls:** `main` was observed without branch protection. Configure required PR review/status checks before production use. Review stale branches individually; do not bulk-delete refs with potentially unique work.
 > **Canonical documents:** `FINAL_ACCEPTANCE_REPORT.md` (production gate), `docs/FINAL_RELEASE_REPORT.md` (educational scope), `docs/FINAL_ENGINEERING_AUDIT.md` (engineering assessment), `docs/OPERATIONS.md`, and `docs/MEMORY.md`.

@@ -545,3 +545,12 @@ This addendum supersedes the older current-state snapshots above; those entries 
 - Post-merge main CI run `51975995996` passed all five jobs: 95 web tests; 100 API tests on Python 3.12; 100 on Python 3.14; Ruff; Docker build; npm audit; and pip-audit. The Python audit output was `No known vulnerabilities found`.
 - Production status remains **NOT READY FOR PRODUCTION**. Real two-account/SMTP acceptance, external encrypted backup and restore, clean desktop OS lifecycle tests, E2E/accessibility, complete history/secret scanning, independent penetration/load tests and expert optical acceptance remain open.
 - GitHub `main` was observed without branch protection. Require PR review and green checks before production use. Review old branch refs individually; do not bulk-delete unreviewed branches or merge the incomplete `feature/pon-topology` branch.
+
+
+## 26 December 2026 — PR #43 documentation synchronization
+
+- PR #43 refreshes the project context, Arabic memory, release report, engineering audit and production acceptance report after PR #42.
+- It clarifies the scope distinction: educational/demo release may be presented with documented limitations, while production acceptance remains **NOT READY FOR PRODUCTION**.
+- It replaces the duplicate `docs/QUALITY_AUDIT.md` body with a pointer to the canonical `docs/FINAL_ENGINEERING_AUDIT.md`.
+- Render deployment `dep-dcnuqurbc2fs73fo5nr0` is `live` for application commit `59a69d4`. GET-only smoke run `51976859190` returned HTTP 200 for liveness and readiness; database was `ok`, auth was `configured`.
+- Main desktop workflow run `51975996074` passed package builds and format validation for Linux Debian/AppImage and Windows NSIS/MSI. Clean-machine lifecycle acceptance is still open.
