@@ -10,7 +10,7 @@
 
 The current educational web release is deployed and its latest CI is green. This acceptance run also found and corrected a real PON validation defect before the final audited commit: the API accepted a direct OLT-to-ONT path that the browser rejected. The regression test now runs on both Python versions and passes.
 
-However, production readiness is **not accepted**. Several mandatory acceptance areas remain blocked or untested: direct HTTP readiness verification from this execution environment, external encrypted-backup restore, real mailbox/password authentication with two independent accounts, clean OS installation/launch/uninstall of all desktop installers, full accessibility/E2E, Python dependency vulnerability scanning, and independent production security/load testing.
+However, production readiness is **not accepted**. The direct HTTP readiness probe is now PASS from a GitHub-hosted runner. Material gates remain blocked or untested: external encrypted-backup restore, real mailbox/password authentication with two independent accounts, clean OS installation/launch/uninstall of all desktop installers, full accessibility/E2E, Python dependency vulnerability scanning, and independent production security/load testing.
 
 This report deliberately distinguishes package-build evidence from installation evidence, Neon snapshot restoration from an external encrypted backup, and source-level review from executed acceptance tests. No production records were changed, no production migration was run, and no production restore was attempted.
 
@@ -21,7 +21,7 @@ This report deliberately distinguishes package-build evidence from installation 
 | Latest `main`, PR state and CI | **PASS** | Main commit `c1f42ad`; no open PRs; PR #36 merged; four latest main CI jobs green. |
 | API test count discrepancy | **PASS** | Old run recorded 92; later runs 98; latest run 99 per Python version. See Section 3. |
 | Render latest commit deployment | **PASS** | Commit `c1f42ad` is deployed and Render reports deployment `dep-dcntqa8m7kps738njtb0` as `live`. |
-| Direct `/api/v1/health/ready` HTTP check | **BLOCKED** | The execution environment could not resolve the Render hostname; browser open also reported URL inaccessible. No HTTP status or response body was obtained. |
+| Direct `/api/v1/health/ready` HTTP check | **PASS** | GitHub-hosted probe run [#51969314987](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51969314987) returned HTTP 200 for both liveness and readiness; readiness body reported database `ok` and auth `configured`. |
 | Isolated Neon snapshot/restore | **PASS** | Synthetic three-row dataset restored to a separate branch with matching row count and MD5. |
 | Encrypted external S3 backup and restore | **BLOCKED** | `pg_dump`, `age`, `rclone` and an accessible S3 target/credentials were not available here. |
 | Production two-account sign-in/password-reset/email journey | **NOT TESTED** | No production accounts were created and no email was sent. Production email provider is shared and not configured as a dedicated provider. |
@@ -80,11 +80,16 @@ Render service configuration was inspected:
 - Latest audited application commit: `c1f42ad42c60f236042346c54d94413e7327f9de`.
 - Render deployment: `dep-dcntqa8m7kps738njtb0`; build and deploy events completed successfully and status is `live`.
 
-**Direct readiness result: BLOCKED / NOT TESTED.**
+**Direct readiness result: PASS.**
 
-An HTTP request to `https://fiberlearn-y6m4.onrender.com/api/v1/health/ready` was attempted from the execution container, but DNS resolution failed with `Could not resolve host: fiberlearn-y6m4.onrender.com`. The browser retrieval path also returned “URL is not accessible.” No HTTP response code or JSON body was received. Render's configured liveness path is `/api/v1/health`, not `/api/v1/health/ready`; a `live` deployment does not prove the readiness endpoint's database and auth checks passed. Render request-log search returned no matching request records for the readiness path in the inspected window.
+The container used for source inspection could not resolve the Render hostname, so a temporary, read-only smoke workflow was executed on a GitHub-hosted Ubuntu 24.04 runner. Workflow run [#51969314987](https://github.com/mohamedbensayah/FiberLearn/actions/runs/51969314987), on branch `acceptance/health-smoke-probe` (probe commit `d4cac1e51d6c5fc7bedc1734f549ff8b71642734`), issued GET requests only:
 
-The route's source contract returns HTTP 200 and `{"status":"ready","database":"ok","auth":"configured"}` only when the database schema/migrations and auth configuration both pass; otherwise it returns HTTP 503 with `not_ready`. This is source inspection, not a live endpoint result.
+- `GET /api/v1/health` — **HTTP 200**, body: `{"status":"ok","service":"fiberlearn-api","version":"0.1.0"}`.
+- `GET /api/v1/health/ready` — **HTTP 200**, body: `{"status":"ready","database":"ok","auth":"configured"}`.
+
+The probe asserted both HTTP status codes and JSON fields; the GitHub Actions job completed **success**. No authorization, account action, database write or migration was involved. The probe workflow was temporary and remains on its acceptance branch; it was not merged into the product workflows.
+
+At the time of the probe, Render had confirmed the application-code baseline `c1f42ad42c60f236042346c54d94413e7327f9de` live as deployment `dep-dcntqa8m7kps738njtb0` and the subsequent documentation-only main commit `0ff9337e8634db78641bcf43c3b382ab116edf7a` live as deployment `dep-dcnttutckfvc739bk010`. The latter contains the same application code. Render's configured health-check path remains `/api/v1/health`; this separate smoke workflow directly tested the readiness endpoint as requested.
 
 ## 5. Backup and restore acceptance
 
