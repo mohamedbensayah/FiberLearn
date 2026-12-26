@@ -33,9 +33,9 @@ const makeLink = (id: string, from: string, to: string, segment: PonLink['segmen
   spliceCount: 1, spliceLossDb: 0.1, otherLossDb: 0,
 });
 
-export default function PonDesigner({ language }: { language: Language }) {
+export default function PonDesigner({ language, value, onChange }: { language: Language; value?: PonDesign; onChange?: (design: PonDesign) => void }) {
   const t = copy[language];
-  const [design, setDesign] = useState<PonDesign>(initial);
+  const [internalDesign, setInternalDesign] = useState<PonDesign>(initial);\n  const design = value ?? internalDesign;\n  const setDesign = (update: PonDesign | ((current: PonDesign) => PonDesign)) => {\n    const next = typeof update === 'function' ? update(design) : update;\n    if (value === undefined) setInternalDesign(next);\n    onChange?.(next);\n  };
   const [parent, setParent] = useState('s1');
   const [ratio, setRatio] = useState(8);
   const [length, setLength] = useState(1);
