@@ -6,10 +6,13 @@ browser: it derives `owner_subject` from the verified Neon Auth bearer token.
 
 ## Authentication
 
-Send `Authorization: Bearer <Neon Auth JWT>` with every request. Unauthenticated or
-invalid-token requests receive `401`; an unavailable identity provider or database
-receives `503`. A project owned by another account is reported as `404` so the API
-does not disclose its existence.
+Send `Authorization: Bearer <Neon Auth JWT>` with every request. The API verifies
+the EdDSA signature against the configured JWKS and requires `exp`, `iss`, `sub`
+and `aud`; both `iss` and `aud` must equal the origin of `NEON_AUTH_BASE_URL`,
+as specified for Managed Neon Auth. Unauthenticated or invalid-token requests
+receive `401`; an unavailable identity provider or database receives `503`.
+A project owned by another account is reported as `404` so the API does not
+disclose its existence.
 
 ## Endpoints
 
