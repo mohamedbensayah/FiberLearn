@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { authClient } from './auth';
-import { isDesign, type Design } from './optical';
+import { hasDesignShape, type Design } from './optical';
 import './cloud-projects.css';
 
 type Language = 'en' | 'fr' | 'ar';
@@ -15,7 +15,7 @@ type ProjectSummary = {
 };
 type ProjectDetails = ProjectSummary & { document: Record<string, unknown> };
 type Revision = { revision: number; created_at: string };
-type Props = { language: Language; design: Design; onLoad: (design: Design) => void };
+type Props = { language: Language; design: Design; canSave: boolean; onLoad: (design: Design) => void };
 
 const labels = {
   en: {
@@ -53,6 +53,12 @@ async function accessToken(): Promise<string> {
   return data.token;
 }
 
+class ApiError extends Error {
+  constructor(readonly status: number, readonly currentRevision?: number) {
+    super(`HTTP ${status}`);
+  }
+}
+
 async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await accessToken();
   const response = await fetch(path, {
@@ -64,14 +70,15 @@ async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   if (!response.ok) {
     const payload = await response.json().catch(() => null) as { detail?: unknown } | null;
-    const detail = typeof payload?.detail === 'string' ? payload.detail : '';
-    throw new Error(detail || `HTTP ${response.status}`);
+    const detail = payload?.detail as { current_revision?: unknown } | undefined;
+    const revision = typeof detail?.current_revision === 'number' ? detail.current_revision : undefined;
+    throw new ApiError(response.status, revision);
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
 
-export default function CloudProjectsPanel({ language, design, onLoad }: Props) {
+export default function CloudProjectsPanel({ language, design, canSave, onLoad }: Props) {
   const t = labels[language];
   const { data: session, isPending } = authClient.useSession();
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
@@ -88,7 +95,7 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
     setMessage('');
     setError(false);
     try {
-      const response = await apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=50');
+      const response = await apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=100');
       setProjects(response.items);
       setHistory(null);
       if (selectedId && !response.items.some((project) => project.id === selectedId)) {
@@ -113,7 +120,7 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
       return () => { active = false; };
     }
     setBusy(true);
-    void apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=50')
+    void apiRequest<{ items: ProjectSummary[] }>('/api/v1/projects?limit=100')
       .then((response) => { if (active) setProjects(response.items); })
       .catch(() => { if (active) { setError(true); setMessage(t.failed); } })
       .finally(() => { if (active) setBusy(false); });
@@ -147,9 +154,9 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
       setError(false);
       setMessage(t.saved);
     } catch (reason) {
-      const detail = reason instanceof Error ? reason.message : '';
+      const conflict = reason instanceof ApiError && reason.currentRevision !== undefined ? reason.currentRevision : null;
       setError(true);
-      setMessage(detail.includes('409') || detail.includes('changed') ? t.conflict : t.failed);
+      setMessage(conflict === null ? t.failed : `${t.conflict} (${t.revision} ${conflict})`);
     } finally {
       setBusy(false);
     }
@@ -162,7 +169,7 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
     try {
       const loaded = await apiRequest<ProjectDetails>(`/api/v1/projects/${project.id}`);
       const document = loaded.document as { kind?: string; design?: Design };
-      if (document?.kind !== 'fiberlearn-network-design' || !isDesign(document.design)) {
+      if (document?.kind !== 'fiberlearn-network-design' || !hasDesignShape(document.design)) {
         throw new Error('invalid project document');
       }
       onLoad(document.design);
@@ -221,7 +228,7 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
     setError(false);
     try {
       const old = await apiRequest<{ document: { kind?: string; design?: unknown } }>(`/api/v1/projects/${project.id}/revisions/${revision}`);
-      if (old.document?.kind !== 'fiberlearn-network-design' || !isDesign(old.document.design)) throw new Error('invalid project document');
+      if (old.document?.kind !== 'fiberlearn-network-design' || !hasDesignShape(old.document.design)) throw new Error('invalid project document');
       onLoad(old.document.design);
       setSelectedId(project.id);
       setSelectedRevision(project.current_revision);
@@ -268,8 +275,8 @@ export default function CloudProjectsPanel({ language, design, onLoad }: Props) 
             ))}
           </div>
           <div className="cloud-project-actions">
-            <button type="button" className="workspace-button primary" onClick={() => void saveProject(false)} disabled={busy}>{openProject ? `${t.saveChanges} «${openProject.name}»` : t.save}</button>
-            {openProject && <button type="button" className="workspace-button secondary" onClick={() => void saveProject(true)} disabled={busy}>{t.saveNew}</button>}
+            <button type="button" className="workspace-button primary" onClick={() => void saveProject(false)} disabled={busy || !canSave}>{openProject ? `${t.saveChanges} «${openProject.name}»` : t.save}</button>
+            {openProject && <button type="button" className="workspace-button secondary" onClick={() => void saveProject(true)} disabled={busy || !canSave}>{t.saveNew}</button>}
           </div>
         </>
       )}

@@ -1,37 +1,57 @@
 # Architecture
 
-## High-level structure
+## Current structure
 
 ```text
-React + TypeScript UI
-       | HTTP / JSON
+React + TypeScript UI (apps/web)
+  optical.ts   link budget, design contract, input validation (no React)
+  physics.ts   Optics Lab equations (no React)
+       | HTTP / JSON + Neon Auth bearer token
        v
-FastAPI application
-       |
-       +-- application services
-       +-- optical-engine (pure domain calculations)
-       +-- simulation-engine (domain models and scenarios)
-       +-- persistence adapters (Neon PostgreSQL; schema migration 0001 provisioned)
-       +-- report/export adapters
+FastAPI (services/api/app)
+  auth.py       JWT verification
+  projects.py   routes, request models, owner-scoped SQL
+  documents.py  versioned project-document contract
+  migrate.py    migration runner
+       v
+Neon PostgreSQL (app.projects, app.project_revisions)
 
-Tauri desktop shell hosts the same frontend.
-In desktop mode, the local API binds to 127.0.0.1 only.
+packages/design-contract/cases.json  accept/reject cases run by both test suites
 ```
+
+`packages/optical-engine` and `packages/simulation-engine` are placeholders. Domain
+logic lives in the two TypeScript modules above; extract a package when a second
+consumer exists.
 
 ## Architectural rules
 
-1. `optical-engine` must not depend on FastAPI, React, Tauri, or a database.
-2. `simulation-engine` may depend on domain types, not UI components.
+1. `optical.ts` and `physics.ts` do not import React or browser APIs.
+2. UI components present and collect values; equations belong in those modules.
+   Remaining exceptions: synthetic trace drawing and event values in the visual
+   components and the measurement table, and the dBm to mW converter.
 3. API routes validate and translate requests; they do not implement equations.
-4. UI components must not contain engineering constants or formulas.
-5. Every persisted project has an explicit schema version.
-6. Units are explicit at API boundaries and in exported reports.
+4. Every persisted project has an explicit schema version.
+5. Units are explicit in field names and reports.
 
-## Initial API contract
+## Project documents and versioning
 
-- `GET /api/v1/health` — service health.
-- `/api/v1/projects/*` — authenticated per-user projects.
-- Future: `/api/v1/calculations/*`, `/api/v1/lessons/*`.
+A stored document is `{}` or `{"kind": "fiberlearn-network-design", "design": {...}}`
+with `schema_version` 1. Unknown kinds, unknown fields and other versions are rejected.
+The limits are defined in `optical.ts` and mirrored in `documents.py`; change both and
+the shared cases together. A new project type is registered in `DOCUMENT_MODELS`.
+Browser drafts with out-of-range values are reopened for correction but not calculated.
+
+## Authentication and ownership
+
+The owner is always the verified token subject; the API never accepts an owner from the
+client. Every project query is scoped to it and another account receives 404. The JWT
+check verifies signature (EdDSA), issuer, expiry and subject; audience is not checked.
+Share links put the design in the URL fragment: anyone holding the link can read it.
+
+## API contract
+
+- `GET /api/v1/health`, `GET /api/v1/health/database`, `GET /api/v1/auth/me`
+- `/api/v1/projects/*`: see `CLOUD_PROJECTS_API.md`
 
 ## Desktop strategy
 
@@ -39,7 +59,7 @@ Tauri is the desktop shell. The frontend is shared with web. The Python service 
 
 ## Data strategy
 
-Neon PostgreSQL is provisioned for cloud-first project storage. Keep persistence behind repository interfaces. Project routes require a verified Neon Auth token. Migration automation is still required.
+Neon PostgreSQL stores cloud projects. Migrations and backups: see `OPERATIONS.md`.
 
 
 ## Cloud-first deployment and data status

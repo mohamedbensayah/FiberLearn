@@ -15,7 +15,7 @@ export function decodeDesign(text: string): Design | null {
   try {
     const binary = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
     const value: unknown = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0))));
-    return isDesign(value) && value.nodes.length <= 200 ? value : null;
+    return isDesign(value) ? value : null;
   } catch {
     return null;
   }

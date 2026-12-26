@@ -4,6 +4,8 @@ WORKDIR /src
 COPY apps/web/package.json apps/web/package-lock.json ./apps/web/
 RUN npm ci --prefix apps/web
 COPY apps/web ./apps/web
+# The web build type-checks tests that read the shared design contract.
+COPY packages/design-contract ./packages/design-contract
 RUN npm run build --prefix apps/web
 
 # Run FastAPI and serve the compiled React application from one Render service.

@@ -15,21 +15,24 @@ does not disclose its existence.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/v1/projects?limit=50&offset=0` | List the signed-in user's projects |
+| `GET` | `/api/v1/projects?limit=50&offset=0` (limit up to 100) | List the signed-in user's projects |
 | `POST` | `/api/v1/projects` | Create a project and revision 1 |
 | `GET` | `/api/v1/projects/{id}` | Fetch one project document |
 | `PATCH` | `/api/v1/projects/{id}` | Update project metadata/document and append a revision |
 | `GET` | `/api/v1/projects/{id}/revisions` | List revision metadata |
+| `GET` | `/api/v1/projects/{id}/revisions/{revision}` | Fetch one revision document |
 | `DELETE` | `/api/v1/projects/{id}` | Delete an owned project and its revisions |
 
-Project documents must be JSON objects no larger than 1 MB. `schema_version` is
-explicit and defaults to `1`. `POST` rejects unknown properties, including any
-attempt to provide `owner_subject`.
+Project documents are at most 1 MB and must be `{}` or a
+`fiberlearn-network-design` document that passes the contract in
+`services/api/app/documents.py`. `schema_version` must be `1`. Unknown properties,
+including any attempt to provide `owner_subject`, are rejected. Invalid requests
+receive `422` with `type`, `loc` and `msg` for each error.
 
-For updates, clients should send `expected_revision`. The API locks the project row,
-compares the supplied revision with the latest revision and returns `409` when another
-save has already advanced it. Each successful update appends a complete document
-snapshot to `app.project_revisions`.
+`PATCH` requires `expected_revision`. The API locks the project row and returns `409`
+with `{"detail": {"message": ..., "current_revision": N}}` when another save has
+already advanced it. Each successful update appends a full document snapshot.
+An account holds at most 100 projects (`403`), enforced under concurrent requests.
 
 ## Frontend integration
 
@@ -39,8 +42,6 @@ are scoped to the current signed-in account.
 
 ## Operational notes
 
-The current Neon schema already contains both project tables, so this feature does not
-alter production data or require a schema migration. Keep `DATABASE_URL`,
-`NEON_AUTH_BASE_URL`, and `NEON_AUTH_JWKS_URL` configured on the Render service.
-Backup/restore automation and end-to-end verification with separate user accounts
-remain release-readiness tasks.
+Keep `DATABASE_URL`, `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL` configured on the
+Render service. Migrations and backups: see `OPERATIONS.md`. A production journey with
+two separate accounts has not been verified.

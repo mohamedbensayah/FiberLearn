@@ -1,8 +1,9 @@
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.auth import require_user
 from app.database import DatabaseUnavailable, check_database_connection
@@ -14,6 +15,13 @@ app = FastAPI(
     description="API for the FiberLearn learning and simulation platform.",
 )
 app.include_router(projects_router)
+
+
+@app.exception_handler(RequestValidationError)
+def invalid_request(_: Request, exc: RequestValidationError) -> JSONResponse:
+    # The rejected input is not echoed: it may be large or not JSON-serialisable (NaN).
+    errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 
 @app.get("/api/v1/health", tags=["system"])

@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -112,7 +113,7 @@ def test_create_project_uses_verified_owner_and_rejects_owner_override(project_c
         "/api/v1/projects",
         json={
             "name": "FTTH field design",
-            "document": {"kind": "fiberlearn-network-design"},
+            "document": {},
             "owner_subject": "attacker-controlled-owner",
         },
     )
@@ -121,7 +122,7 @@ def test_create_project_uses_verified_owner_and_rejects_owner_override(project_c
 
     response = client.post(
         "/api/v1/projects",
-        json={"name": "FTTH field design", "document": {"length_km": 10}},
+        json={"name": "FTTH field design"},
     )
     assert response.status_code == 201
     assert response.json()["current_revision"] == 1
@@ -173,6 +174,9 @@ def test_project_limit_is_enforced_before_insert():
         def __init__(self):
             self.queries = []
 
+        def transaction(self):
+            return nullcontext()
+
         def execute(self, query, params):
             self.queries.append(query)
             return self
@@ -183,7 +187,8 @@ def test_project_limit_is_enforced_before_insert():
     connection = Connection()
     with pytest.raises(ProjectLimitReached):
         ProjectStore(connection).create_project("user-a", ProjectCreate(name="One too many"))
-    assert len(connection.queries) == 1
+    assert "pg_advisory_xact_lock" in connection.queries[0]
+    assert not any("INSERT" in query for query in connection.queries)
 
 
 def test_revision_document_is_visible_to_its_owner_only(project_client) -> None:
