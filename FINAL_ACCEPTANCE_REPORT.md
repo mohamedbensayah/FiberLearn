@@ -253,7 +253,7 @@ The following were deliberately not done:
 1. Run the exact `GET /api/v1/health/ready` probe from a network that can resolve the Render hostname; capture timestamp, HTTP status and response body. Also exercise `/api/v1/health`.
 2. Configure a dedicated SMTP provider and execute sign-up, sign-in, session restoration, sign-out, OTP recovery and password-reset revocation using two controlled test mailboxes and two isolated test accounts. Verify cross-account project access is denied.
 3. Configure the external S3-compatible backup secrets/variables, run the scheduled/manual encrypted backup, verify the object and perform an isolated external `pg_restore` with row-count/hash checks.
-4. Run Python dependency scanning (e.g. pip-audit) and a complete secret/history scan; review any findings.
+4. Run a complete secret/history scan (e.g. Gitleaks) and review GitHub Dependabot/secret-scanning alerts; the runtime Python dependency audit (`pip-audit --strict`) is now enforced in CI, but development/build dependency coverage and full Git-history secret scanning remain separate.
 5. Add and pass browser E2E tests for the main learner, designer, cloud-project and auth paths; run keyboard, focus, contrast, screen-reader and RTL accessibility acceptance.
 6. Perform clean OS acceptance for Debian and AppImage on a supported Linux desktop, and NSIS/MSI on clean Windows VMs: install, launch, sign-in path where configured, upgrade, uninstall and residual-file review. Sign packages or explicitly document unsigned distribution.
 7. Perform independent domain-expert review of representative optical budgets against vendor/standard reference cases, and validate any measurement workflow before claiming field accuracy.

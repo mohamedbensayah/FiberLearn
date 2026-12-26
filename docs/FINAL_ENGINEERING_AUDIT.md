@@ -116,7 +116,7 @@ This is a source-level engineering audit plus CI/deployment evidence, not an exh
 
 ## Current verification addendum — PR #42
 
-The current main commit is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`. PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
+The current application-code baseline is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; current main head at the recorded snapshot is `aa80ad749e7db005aeb33aa67e6afdd81b35343a` (PR #43, documentation-only). PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
 
 
 ## Current deployment evidence — 26 December 2026
