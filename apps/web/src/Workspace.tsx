@@ -132,6 +132,12 @@ function downloadFile(filename: string, content: string, type: string) {
   URL.revokeObjectURL(url);
 }
 
+const designerNames = {
+  en: { pon: 'Branched PON', link: 'Single link' },
+  fr: { pon: 'PON arborescent', link: 'Liaison simple' },
+  ar: { pon: 'شبكة PON متشعبة', link: 'وصلة واحدة' },
+};
+
 type Props = { page: WorkspacePage; language: Language };
 
 export default function Workspace({ page, language }: Props) {
@@ -140,6 +146,7 @@ export default function Workspace({ page, language }: Props) {
   const [design, setDesign] = useState<Design>(() => readDesign(DRAFT_KEY) ?? readDesign(PROJECT_KEY) ?? defaultDesign);
   const [ponDesign, setPonDesign] = useState<PonDesign>(initialPonDesign);
   const [message, setMessage] = useState('');
+  const [designer, setDesigner] = useState<'pon' | 'link'>(() => (window.location.hash.startsWith('#d=') ? 'link' : 'pon'));
   const [powerDbm, setPowerDbm] = useState(-10);
   const [fault, setFault] = useState<Fault>('clean');
   const [severity, setSeverity] = useState(1);
@@ -308,9 +315,14 @@ ${shared.name}`)) {
 
       {page === 'network' && (
         <>
+          <div className="design-tabs" role="group">
+            {(['pon', 'link'] as const).map((key) => <button type="button" key={key} className={`workspace-button ${designer === key ? 'primary' : 'secondary'}`} aria-pressed={designer === key} onClick={() => setDesigner(key)}>{designerNames[language][key]}</button>)}
+          </div>
+          <div className="design-view" hidden={designer !== 'pon'}>
           <PonDesigner language={language} value={ponDesign} onChange={setPonDesign} />
           <PonCloudProjectsPanel language={language} design={ponDesign} onLoad={setPonDesign} />
-          <CloudProjectsPanel language={language} design={design} canSave={network.ok} onLoad={setDesign} />
+          </div>
+          <div className="design-view" hidden={designer !== 'link'}>
           <div className="workspace-panel"><label className="workspace-field"><span>{t.labels.projectName}</span><input value={design.name} maxLength={MAX_NAME_LENGTH} onChange={(event) => updateDesign('name', event.target.value)} /></label>
             <div className="workspace-fields three"><label className="workspace-field"><span>{t.labels.distance}</span><input type="number" min="0" step="0.1" value={inputValue(design.lengthKm)} onChange={(event) => updateDesign('lengthKm', parseNumber(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.attenuation}</span><input type="number" min="0" step="0.01" value={inputValue(design.attenuationDbKm)} onChange={(event) => updateDesign('attenuationDbKm', parseNumber(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.tx}</span><input type="number" step="0.1" value={inputValue(design.txPowerDbm)} onChange={(event) => updateDesign('txPowerDbm', parseNumber(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.sensitivity}</span><input type="number" step="0.1" value={inputValue(design.rxSensitivityDbm)} onChange={(event) => updateDesign('rxSensitivityDbm', parseNumber(event.target.value))} /></label><label className="workspace-field"><span>{t.labels.designMargin}</span><input type="number" min="0" step="0.1" value={inputValue(design.requiredMarginDb)} onChange={(event) => updateDesign('requiredMarginDb', parseNumber(event.target.value))} /></label></div>
           </div>
@@ -321,6 +333,8 @@ ${shared.name}`)) {
           </div>
           {network.ok && <div className="results-grid"><div className="result-tile"><small>{t.labels.fiberLoss}</small><strong>{network.fiberLoss.toFixed(2)} dB</strong></div><div className="result-tile"><small>{t.labels.component}</small><strong>{network.componentLoss.toFixed(2)} dB</strong></div><div className="result-tile"><small>{t.labels.splitDivision}</small><strong>{network.splitterDivision.toFixed(2)} dB</strong></div><div className="result-tile"><small>{t.labels.splitExcess}</small><strong>{network.splitterExcess.toFixed(2)} dB</strong></div><div className="result-tile"><small>{t.labels.totalLoss}</small><strong>{network.total.toFixed(2)} dB</strong></div><div className="result-tile"><small>{t.labels.rx}</small><strong>{network.receive.toFixed(2)} dBm</strong></div><div className="result-tile"><small>{t.labels.availableMargin}</small><strong>{network.margin.toFixed(2)} dB</strong></div></div>}
           <div className="workspace-panel"><div className="workspace-actions"><button type="button" className="workspace-button primary" onClick={saveDesign} disabled={!network.ok}>{t.labels.save}</button><button type="button" className="workspace-button secondary" onClick={loadDesign}>{t.labels.load}</button><button type="button" className="workspace-button secondary" onClick={exportDesign} disabled={!network.ok}>{t.labels.export}</button><button type="button" className="workspace-button secondary" onClick={() => void shareDesign()} disabled={!network.ok}>{t.labels.share}</button><label className="workspace-button secondary file-button">{t.labels.import}<input type="file" accept="application/json,.json" onChange={importDesign} /></label></div><p className="workspace-note">{t.labels.localOnly}</p>{message && <p className="workspace-success">{message}</p>}</div>
+          <CloudProjectsPanel language={language} design={design} canSave={network.ok} onLoad={setDesign} />
+          </div>
         </>
       )}
 
