@@ -1,70 +1,83 @@
-# Operations: migrations, backup, restore
+# Operations: migrations, backups and restore
 
-## Migrations
+**Operational status date:** 26 December 2026. Review this document before any production database or infrastructure change.
 
-`python -m app.migrate` (from `services/api`, with `DATABASE_URL` set) applies the
-pending files of `services/api/migrations` in name order. The run is one transaction
-behind an advisory lock: two runs cannot overlap and a failure applies nothing.
+## Production topology
 
-Deployment does not run it automatically. To apply a new migration to production:
+The hosted application is a Render Docker web service connected to an external Neon PostgreSQL database and Neon Managed Auth. Render auto-deploys from `main` after checks pass. The service's liveness path is `/api/v1/health`; readiness is exposed separately at `/api/v1/health/ready`.
 
-1. Take a backup (below).
-2. Run it against a Neon branch copied from production and check the application.
-3. Run it against production, then deploy the code that needs it. Keep migrations
-   backward compatible with the running version; never drop user tables or rows.
+A deployment marked `live` is not proof that real-user authentication, email delivery, every database path or recovery has passed acceptance. Do not upload subscriber data, credentials or confidential network/customer information.
 
-## Backup
+## Database migrations
 
-Observed on 26 December 2026: Neon history retention is **6 hours**
-(`history_retention_seconds: 21600`). Point-in-time restore therefore does not cover
-a mistake noticed the next day.
+Run from `services/api` with the intended `DATABASE_URL` set:
 
-A manual pre-release snapshot was created as `fiberlearn-pre-release-2026-12-26`
-(snapshot `snap-blue-moon-bghmrbq5`). It was restored to the isolated branch
-`fiberlearn-restore-drill-2026-12-26` (`br-fancy-math-bg5l83hv`). Read-only checks
-confirmed matching counts for projects, revisions, auth users and migration records
-between production and the restored branch. This validates Neon snapshot-to-branch
-recovery; it is **not** an external dump restore drill. No scheduled external backup
-is configured yet.
+```bash
+python -m app.migrate
+```
 
-External backup requirement (not yet in place):
+The runner applies pending migration files in name order inside one transaction and holds an advisory lock, preventing overlapping migration runs. A failed migration rolls back the transaction. Production migrations are not run automatically at deploy time.
 
-- Daily `pg_dump --format=custom --schema=app "$DATABASE_URL" > fiberlearn-DATE.dump`,
-  with a `pg_dump` at least as new as the server (PostgreSQL 18).
-- Keep 7 daily and 4 weekly copies, encrypted, outside the repository and outside Neon.
-  Dumps contain user data: never commit them or attach them to CI artifacts.
-- Deleted projects disappear from backups when the last copy containing them expires.
+Before a production migration:
 
-## Restore
+1. Verify the target database/branch and current schema.
+2. Take and verify a recoverable backup.
+3. Apply to an isolated Neon branch copied from production.
+4. Run the application and relevant integration checks against that branch.
+5. Apply to production only after the rehearsal succeeds.
+6. Deploy compatible code and verify readiness and affected workflows.
 
-1. Create an empty Neon branch or database; never restore over production first.
-2. `pg_restore --no-owner --dbname "$TARGET_URL" fiberlearn-DATE.dump`
-3. Compare row counts of `app.projects` and `app.project_revisions`, and open a project.
-4. For a recent mistake (under 6 hours), Neon's branch restore is the faster path.
+Keep migrations backward-compatible with the currently running application. Do not drop production user tables or rows as part of routine deployment.
 
-A backup counts only after this restore has been tested. Record each drill here.
+## Recovery already rehearsed
 
-- 26 December 2026: Neon manual snapshot restored to a separate branch; row counts
-  for `app.projects`, `app.project_revisions`, `neon_auth.user` and
-  `app.schema_migrations` matched the source branch.
-- Pending: encrypted external `pg_dump` restore drill and an automated backup schedule.
+On 26 December 2026 a manual Neon snapshot named `fiberlearn-pre-release-2026-12-26` was restored to the isolated branch `fiberlearn-restore-drill-2026-12-26`. Read-only checks recorded matching counts for:
+- `app.projects`
+- `app.project_revisions`
+- `neon_auth.user`
+- `app.schema_migrations`
 
+This validates Neon snapshot-to-branch recovery. It is not a restore of an independently encrypted external PostgreSQL dump. Neon history retention was observed as six hours at the time of that drill; do not rely on short history retention as the only backup.
 
-## Automated encrypted external backups
+## Encrypted external backup workflow
 
-A GitHub Actions workflow and `scripts/backup-postgres.sh` now provide the backup job implementation. The workflow runs daily at 03:17 UTC and can also be started manually. It requires an external S3-compatible bucket and repository configuration before it can succeed.
+The repository contains `.github/workflows/backup.yml` and `scripts/backup-postgres.sh`. The workflow is scheduled daily at 03:17 UTC and supports manual dispatch. The script:
+- requires PostgreSQL 18-or-newer `pg_dump`;
+- dumps `app` and `neon_auth` in custom format;
+- encrypts the dump with `age`;
+- uploads it to an S3-compatible destination with `rclone`;
+- writes daily objects and Monday weekly copies;
+- removes daily objects older than seven days and weekly copies older than 35 days.
 
-Configure these GitHub Actions secrets:
+Required GitHub Actions secrets:
+- `FIBERLEARN_DATABASE_URL`: direct Neon PostgreSQL connection string (not a pooled URL).
+- `FIBERLEARN_BACKUP_AGE_RECIPIENT`: public age recipient. Keep the private identity offline.
+- `FIBERLEARN_BACKUP_ACCESS_KEY_ID`
+- `FIBERLEARN_BACKUP_SECRET_ACCESS_KEY`
 
-- `FIBERLEARN_DATABASE_URL`: Neon **direct** PostgreSQL connection string for the production branch (never the pooled endpoint).
-- `FIBERLEARN_BACKUP_AGE_RECIPIENT`: age public recipient. Keep the age identity/private key offline and outside GitHub.
-- `FIBERLEARN_BACKUP_ACCESS_KEY_ID` and `FIBERLEARN_BACKUP_SECRET_ACCESS_KEY`: write/delete credentials restricted to the backup bucket.
+Required GitHub Actions variables:
+- `FIBERLEARN_BACKUP_REMOTE`
+- `FIBERLEARN_S3_PROVIDER`
+- `FIBERLEARN_S3_REGION`
+- `FIBERLEARN_S3_ENDPOINT`
 
-Configure these GitHub Actions variables:
+**Acceptance state:** workflow code exists, but this audit did not verify a successful external backup run, confirm an encrypted object in the target bucket, or restore an external dump. Therefore external backups are not yet counted as operational. A configured schedule is not evidence of recoverability.
 
-- `FIBERLEARN_BACKUP_REMOTE`: for example `s3:fiberlearn-backups` (use the actual bucket).
-- `FIBERLEARN_S3_PROVIDER`, `FIBERLEARN_S3_REGION`, and `FIBERLEARN_S3_ENDPOINT`: values for the chosen S3-compatible provider; use the provider's documented endpoint and region.
+After provisioning the destination and credentials, run the workflow manually. Verify the uploaded encrypted object and retention layout. Then download the object to a secure isolated environment, decrypt it using the private age identity, restore it to a new empty isolated PostgreSQL/Neon target, compare project/revision/auth/migration counts, and open a restored project. Record the run, backup timestamp, target and test result here. Never restore over production first.
 
-The workflow encrypts custom-format dumps containing `app` and `neon_auth` before upload. It writes daily copies and a weekly copy on Mondays; daily objects older than seven days and weekly objects older than 35 days are expired. The script requires `pg_dump` 18 or newer. The schedule is **not operational until the external bucket and the secrets/variables above are configured**. Never put the private age identity or database URL in the repository.
+Do not place database URLs, cloud access keys, age private identities or backup files in source control or ordinary CI artifacts.
 
-After configuration, run the workflow manually and verify the encrypted object exists. Then restore it to a new isolated Neon branch with `pg_restore`, compare the application/auth/migration row counts, and record the result here. Do not restore over production.
+## Rate limiting and scaling
+
+Project endpoints currently allow 120 reads and 30 writes per authenticated subject per 60-second window. The counters are in application memory and reset on restart. This matches the currently configured single Render instance but does not provide cross-instance enforcement. Add a shared rate-limit store before horizontal scaling. A complete unauthenticated rate-limiting policy for public auth endpoints remains outstanding.
+
+## Release verification
+
+For each deployment record:
+- exact main commit and Render deployment ID/status;
+- main CI and desktop workflow results;
+- health/readiness checks and relevant application/request logs;
+- whether a production sign-in and cloud-project flow was tested;
+- whether the latest external backup and restore were tested.
+
+Current automated CI executes web audit/tests/build, API lint/tests on Python 3.12 and 3.14 against disposable PostgreSQL 18, and Docker build. Desktop package workflow separately builds/validates Linux Debian/AppImage and Windows NSIS/MSI bundles. These checks do not replace real-account, SMTP, accessibility, load or field-instrument acceptance.
