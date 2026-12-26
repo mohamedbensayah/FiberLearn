@@ -489,3 +489,24 @@ PR #22 was merged to `main` as `7d2a01a41ee5e0974f951a85649e93b9753190e5`. All P
 ## 26 December 2026 — Linux desktop package
 
 PR #24 merged as `ea1a41449558663a01ef454a45f0822bbf91254d`. All five CI checks passed, including Tauri Linux Debian bundling and artifact upload. Workflow run `51952210163` produced `FiberLearn_0.1.0_amd64.deb` (3,201,148 bytes; package `fiber-learn`, version `0.1.0`, architecture `amd64`; SHA-256 `8f1903f6f0998f3d98c88b1c529d5da9878a5880a2aca837a43be32c6e854f79`). Package metadata and archive contents were inspected with `dpkg-deb --info` and `--contents`. This confirms a valid Debian package artifact, not a clean-machine install/runtime test or signed release. GitHub Actions artifact expires 25 January 2027. Linux package depends on `libwebkit2gtk-4.1-0` and `libgtk-3-0`.
+
+
+## 26 December 2026 — PR #24: Linux Debian desktop package
+
+PR #24 merged as `ea1a41449558663a01ef454a45f0822bbf91254d`. The Linux desktop workflow built a Debian package and uploaded it as a GitHub Actions artifact. The package was inspected with `dpkg-deb`; metadata and dependencies are recorded in the current context snapshot. This was package production and metadata inspection, not a clean-machine installation or full GUI acceptance test.
+
+## 26 December 2026 — PR #25: project hand-off documentation
+
+PR #25 merged as `47a8c4f24d28f81c521360a96aa1f825f6da4612`, updating the durable project hand-off documentation to include the Linux Debian package and current project state.
+
+## 26 December 2026 — PR #26: Linux AppImage packaging
+
+PR #26 merged as `694a2051f67ad193dc301a9fe90794c542aa2115`. The Tauri desktop workflow now builds Debian and AppImage bundles on Ubuntu 24.04 and uploads separate artifacts. The initial AppImage attempt exposed the absence of a usable square PNG icon in the Tauri bundle configuration; the bundle was corrected to use `icons/icon.png`, after which all PR checks passed. CI run `51954001766` produced artifact `17914910489` (`fiberlearn-linux-appimage`) and artifact `17914318750` (`fiberlearn-linux-deb`), with artifact retention through 25 January 2027.
+
+The downloaded AppImage was 81,783,288 bytes, x86-64 ELF, AppImage type 2; its `--appimage-version` check succeeded. SHA-256: `c557c0b74d4cccf9d63fa2f53ec4a0d8a3668b5338d79e05b71c4441e3d14f35`. The Debian package was 3,201,148 bytes, package `fiber-learn` version `0.1.0`, architecture `amd64`, with runtime dependencies `libwebkit2gtk-4.1-0` and `libgtk-3-0`; SHA-256: `8f1903f6f0998f3d98c88b1c529d5da9878a5880a2aca837a43be32c6e854f79`.
+
+These checks establish that CI produced structurally valid Linux package artifacts and that the AppImage runtime identifies itself. They do not establish a clean-machine install, GUI launch, upgrade/uninstall, local API lifecycle, or signed release. The artifacts were available as GitHub Actions artifacts until 25 January 2027. The owner was given local copies during the conversation; the durable reproducible source is the workflow and its artifacts, not a temporary assistant download path.
+
+## 26 December 2026 — desktop platform work still outstanding
+
+Windows packaging (NSIS `.exe` and MSI) and macOS packaging are not yet verified. Code signing requires platform-specific signing credentials/certificates and is not implied by unsigned CI bundles. Linux clean-install acceptance, Windows/macOS build acceptance, sidecar lifecycle, secure native secret storage, auto-update, and install/upgrade/uninstall tests remain separate acceptance tasks. Do not describe FiberLearn Desktop as a fully validated cross-platform release.

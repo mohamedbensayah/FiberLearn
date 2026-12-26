@@ -549,3 +549,30 @@ PR #22 (`feat: persist branched PON designs in cloud projects`) is merged to `ma
 ## 26 December 2026 — Linux desktop package
 
 PR #24 merged as `ea1a41449558663a01ef454a45f0822bbf91254d`. All five CI checks passed, including Tauri Linux Debian bundling and artifact upload. Workflow run `51952210163` produced `FiberLearn_0.1.0_amd64.deb` (3,201,148 bytes; package `fiber-learn`, version `0.1.0`, architecture `amd64`; SHA-256 `8f1903f6f0998f3d98c88b1c529d5da9878a5880a2aca837a43be32c6e854f79`). Package metadata and archive contents were inspected with `dpkg-deb --info` and `--contents`. This confirms a valid Debian package artifact, not a clean-machine install/runtime test or signed release. GitHub Actions artifact expires 25 January 2027. Linux package depends on `libwebkit2gtk-4.1-0` and `libgtk-3-0`.
+
+
+## 26 December 2026 — current verified hand-off (PR #26 and Linux desktop artifacts)
+
+This section supersedes older snapshot statements above wherever they conflict. The repository's current state must still be rechecked before further work.
+
+- Current main commit: `694a2051f67ad193dc301a9fe90794c542aa2115` (PR #26, Linux AppImage packaging).
+- PR #24 merged Linux Debian packaging as `ea1a41449558663a01ef454a45f0822bbf91254d`; PR #25 updated the durable project documentation as `47a8c4f24d28f81c521360a96aa1f825f6da4612`; PR #26 added AppImage packaging and merged as `694a2051f67ad193dc301a9fe90794c542aa2115`.
+- PR #26 checks passed: API tests on Python 3.12 and 3.14, container build, web build, and Linux desktop shell/package workflow.
+- Linux workflow run `51954001766` produced Actions artifacts `fiberlearn-linux-appimage` (artifact ID `17914910489`) and `fiberlearn-linux-deb` (artifact ID `17914318750`), each retained by GitHub Actions until 25 January 2027.
+- AppImage downloaded and inspected in the maintainer session: `FiberLearn_0.1.0_amd64.AppImage`, 81,783,288 bytes, x86-64 ELF, AppImage type 2; `--appimage-version` succeeded. SHA-256: `c557c0b74d4cccf9d63fa2f53ec4a0d8a3668b5338d79e05b71c4441e3d14f35`.
+- Debian package: `FiberLearn_0.1.0_amd64.deb`, 3,201,148 bytes, package `fiber-learn`, version `0.1.0`, architecture `amd64`; dependencies `libwebkit2gtk-4.1-0` and `libgtk-3-0`. SHA-256: `8f1903f6f0998f3d98c88b1c529d5da9878a5880a2aca837a43be32c6e854f79`.
+- The Debian package metadata/archive and AppImage executable format were inspected. Neither package has yet been installed and acceptance-tested on a clean user machine. The AppImage runtime version check is not a full GUI launch test.
+- Desktop workflow now builds both `deb` and `appimage` bundles on Ubuntu 24.04 and uploads them as separate Actions artifacts. The Tauri bundle uses `apps/desktop/src-tauri/icons/icon.png`.
+- User-facing artifact files were assembled in the assistant's temporary session for delivery; the authoritative reproducible outputs remain the GitHub Actions artifacts. Do not treat temporary download paths as repository files.
+
+### Desktop release status and boundaries
+
+Implemented and CI-produced: Linux Debian and AppImage packages. Not yet proven: clean-install/upgrade/uninstall, full GUI launch on the owner's machine, desktop local API sidecar lifecycle, secure native secret storage, automatic updates, code signing, Windows/macOS packaging, and platform acceptance. Windows CI is being added as a separate work item; until its run passes, do not claim Windows installers exist. No macOS build is currently claimed.
+
+### Current infrastructure and operational caveats
+
+- Production web app: <https://fiberlearn-y6m4.onrender.com>.
+- Neon manual snapshot-to-branch recovery drill was completed and documented earlier; this is not an external encrypted backup restore.
+- External encrypted backup automation still requires owner-provisioned S3-compatible destination and GitHub secrets/variables, including an age recipient. No real external backup upload or restore has been verified.
+- Dedicated SMTP and real mailbox delivery / two-account production acceptance remain unverified. Do not turn on sign-up email verification or claim end-to-end account acceptance without this evidence.
+- Never write secret values, access tokens, database URLs, SMTP credentials, or private keys into these documents.
