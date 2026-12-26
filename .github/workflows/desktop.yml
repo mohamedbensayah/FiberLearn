@@ -66,3 +66,73 @@ jobs:
           path: apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: error
           retention-days: 30
+
+
+  windows-installers:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Windows bundler prerequisites
+        shell: pwsh
+        run: choco install nsis wixtoolset -y --no-progress
+      - name: Prepare Windows ICO bundle icon
+        shell: pwsh
+        run: |
+          @'
+          import json
+          import struct
+          from pathlib import Path
+
+          root = Path("apps/desktop/src-tauri")
+          png = root / "icons" / "icon.png"
+          ico = root / "icons" / "icon.ico"
+          data = png.read_bytes()
+          if data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+              raise SystemExit("Configured desktop icon is not a PNG")
+          # ICO directory with an embedded PNG payload (supported by modern Windows).
+          header = struct.pack("<HHH", 0, 1, 1)
+          entry = struct.pack("<BBBBHHII", 32, 32, 0, 0, 1, 32, len(data), 22)
+          ico.write_bytes(header + entry + data)
+          config_path = root / "tauri.conf.json"
+          config = json.loads(config_path.read_text(encoding="utf-8"))
+          icons = config.setdefault("bundle", {}).setdefault("icon", [])
+          if "icons/icon.ico" not in icons:
+              icons.append("icons/icon.ico")
+          config_path.write_text(json.dumps(config, indent=2) + "\\n", encoding="utf-8")
+          '@ | python -
+      - name: Install web dependencies
+        run: npm ci --prefix apps/web
+      - name: Install desktop CLI
+        run: npm install --prefix apps/desktop --no-package-lock
+      - name: Build Windows NSIS and MSI installers
+        run: npm run tauri --prefix apps/desktop -- build --bundles nsis,msi
+      - name: Validate Windows installers
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem apps/desktop/src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
+          $msi = Get-ChildItem apps/desktop/src-tauri/target/release/bundle/msi/*.msi | Select-Object -First 1
+          if (-not $exe -or $exe.Length -le 0) { throw "NSIS installer missing or empty" }
+          if (-not $msi -or $msi.Length -le 0) { throw "MSI installer missing or empty" }
+      - name: Upload Windows NSIS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: fiberlearn-windows-nsis
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Windows MSI installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: fiberlearn-windows-msi
+          path: apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 30
