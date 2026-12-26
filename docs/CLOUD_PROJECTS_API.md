@@ -26,9 +26,12 @@ disclose its existence.
 | `GET` | `/api/v1/projects/{id}/revisions/{revision}` | Fetch one revision document |
 | `DELETE` | `/api/v1/projects/{id}` | Delete an owned project and its revisions |
 
-Project documents are at most 1 MB and must be `{}` or a
-`fiberlearn-network-design` document that passes the contract in
-`services/api/app/documents.py`. `schema_version` must be `1`. Unknown properties,
+Project documents are at most 1 MB and must be `{}`, a
+`fiberlearn-network-design` document, or a `fiberlearn-branched-pon` document
+that passes the corresponding strict contract in `services/api/app/documents.py`.
+Both document kinds currently use `schema_version: 1`. PON validation includes OLT,
+splitter and ONT node rules, feeder/distribution/drop link direction, unique IDs,
+splitter output capacity, topology cycles and reachability. Unknown properties,
 including any attempt to provide `owner_subject`, are rejected. Invalid requests
 receive `422` with `type`, `loc` and `msg` for each error.
 
