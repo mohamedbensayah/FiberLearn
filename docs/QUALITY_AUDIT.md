@@ -7,7 +7,7 @@
 
 ## Executive assessment
 
-<badge color="warning">READY WITH DOCUMENTED LIMITATIONS</badge>
+**Status: READY WITH DOCUMENTED LIMITATIONS**
 
 The educational web scope is implemented, its main CI is green, and the application is deployed on Render. The project is **not** accepted as production-grade engineering software, a certified network-planning system, a physical OTDR/measurement solution, or a safety-critical service. The remaining gaps below are release limitations, not tasks that should be hidden behind a general “complete” claim.
 
