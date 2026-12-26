@@ -479,3 +479,8 @@ This release supersedes earlier entries that said PR #20 was awaiting merge or t
 ## 26 December 2026 — branched PON cloud persistence implementation
 
 A follow-up implementation branch adds a strict schema-v1 `fiberlearn-branched-pon` project document alongside the existing linear network document. Backend validation rejects malformed topology, duplicate IDs, invalid edge direction/segment combinations, non-unique parents, unreachable nodes and cycles. API contract tests cover a valid branched design and an unreachable ONT. The React PON designer is now controllable by the workspace and a dedicated cloud panel supports account-scoped save/update, revision-guarded writes, load, history, opening a prior revision and deletion. Pending PR/CI and live production verification at the time this entry was authored.
+
+
+## 26 December 2026 — PR #22 merged: PON cloud persistence
+
+PR #22 was merged to `main` as `7d2a01a41ee5e0974f951a85649e93b9753190e5`. All PR checks succeeded: web build, API lint/tests on Python 3.12, API lint/tests on Python 3.14, container build, and Linux Tauri shell build. This adds a strict versioned `fiberlearn-branched-pon` project document contract, graph validation on the API, and account-scoped cloud save/update with optimistic revision checks, list/load, revision history/open old revision, and delete. Existing linear network document support remains unchanged. The merge commit's main-branch workflows and Render production deployment were still pending when this entry was written; record their exact results after completion.

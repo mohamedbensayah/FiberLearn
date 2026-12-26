@@ -539,3 +539,8 @@ This section supersedes earlier forward-looking statements in this document that
 ## 26 December 2026 — branched PON cloud persistence
 
 PR in progress: `feat/pon-cloud-projects`. The existing owner-scoped cloud project API now has a strict `fiberlearn-branched-pon` schema-v1 document contract in addition to linear network designs. The API validates node/link shape, unique identifiers, exactly one OLT, parent cardinality, segment direction, splitter/ONT constraints, graph reachability and cycles. The web workspace now keeps the PON design in parent state and provides a PON-specific cloud project panel for create/update (optimistic revision guard), list/load, revision history/open old revision and delete. PON records are tagged with a dedicated description so they are separated from linear network projects in the panel. This does not prove production two-account acceptance; real mailbox/account isolation tests remain required.
+
+
+## 26 December 2026 — PR #22 merged: PON cloud projects
+
+PR #22 (`feat: persist branched PON designs in cloud projects`) is merged to `main` as `7d2a01a41ee5e0974f951a85649e93b9753190e5`. The PR head passed all five checks: web build, API tests/lint on Python 3.12, API tests/lint on Python 3.14, container build, and Linux Tauri shell build. The PR adds the `fiberlearn-branched-pon` schema-v1 document contract and a dedicated cloud panel for PON save/update, load, revision history/open-old-revision, and delete, reusing the authenticated owner-scoped project API. Production Render deployment for this commit is pending at the time of this snapshot; verify the deploy before claiming the PON cloud workflow is live.
