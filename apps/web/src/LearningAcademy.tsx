@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { optionOrder } from './quizOrder';
+import { normalizeCompletedLessonIds } from './academyProgress';
 
 type Language = 'en' | 'fr' | 'ar';
 type Quiz = { q: string; options: string[]; answer: number; why: string };
@@ -660,7 +661,8 @@ const STORAGE_KEY = 'fiberlearn.academy.progress.v1';
 function readProgress(): string[] {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+    const knownLessonIds = course.en.lessons.map((lesson) => lesson.id);
+    return normalizeCompletedLessonIds(value, knownLessonIds);
   } catch {
     return [];
   }

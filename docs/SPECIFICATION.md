@@ -71,8 +71,9 @@ No default threshold should be presented as universally valid across vendors, wa
 
 ## 7. Security and privacy
 
-- Cloud-first persistence is the target. Neon PostgreSQL project/revision tables are provisioned; authentication and API-level CRUD remain pending.
-- Authentication is deferred until a real multi-user service is required.
+- The web client uses Neon Managed Auth for email/password sign-up, sign-in, session restoration, sign-out and email-OTP password recovery.
+- FastAPI verifies Neon Auth bearer JWTs and scopes PostgreSQL project CRUD and revision history to the verified subject.
+- Production two-account acceptance, real-mailbox delivery checks and dedicated SMTP remain outstanding; implemented functionality is not the same as production acceptance.
 - API binds to loopback by default in desktop mode.
 - Validate imported project files and cap file sizes.
 - Avoid executing imported content.
@@ -84,7 +85,7 @@ No default threshold should be presented as universally valid across vendors, wa
 The first public release is reached only when:
 - the API and UI start from documented instructions;
 - supported calculations have tests and references;
-- three language resources exist for shipped UI strings;
+- shipped user-facing flows are available in Arabic, French and English; full string externalization and language-parity validation remain outstanding;
 - import/export has schema versioning;
 - CI passes;
 - licensing and third-party notices are reviewed;
