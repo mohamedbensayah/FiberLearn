@@ -2,14 +2,14 @@
 
 > **Purpose of this document:** This is the durable hand-off record for anyone (human maintainer or AI assistant) continuing FiberLearn. It records the product's purpose, verified implementation state, technical decisions, outstanding work, and the intended destination. Read this before proposing changes or asking the owner to re-explain the project.
 >
-> **Snapshot date:** 26 December 2026 — Web Educational v0.1.0 deployed; project history and handoff documentation merged through PR #11.
+> **Snapshot date:** 26 December 2026 — PR #20 merged; branched PON designer and Linux Tauri shell build are in main; PR #20 deployment is live.
 > **Repository:** <https://github.com/mohamedbensayah/FiberLearn> (public; Apache-2.0)
 > **Production URL:** <https://fiberlearn-y6m4.onrender.com>
 > **Feature/code release commit:** `f6393b4e73775d5f59fde82b9acf7b9a9d8fdc08` (PR #5).
 > **Previous release-documentation checkpoint:** `90d9b1f502cad2260f884f34ac6680fa4f229ee5` (PR #6; docs-only).
-> **Full project-history handoff:** PR #11 merged as `dda382286d8c7ec94c4a345d7ead3bc98639af89` (docs-only).
-> **Post-merge CI:** run `51941767908` passed 4/4 jobs: web tests/build, API lint/tests on Python 3.12, API lint/tests on Python 3.14, and Docker build.
-> **Render deployment for the history handoff:** `dep-dcnqcggm7kps738j96ng` is `live` for commit `dda382286d8c7ec94c4a345d7ead3bc98639af89`.
+> **Latest feature release:** PR #20 merged as `ac10f6196887721614e71fff50e13a5e7294b869`.
+> **PR #20 core CI:** run `51949469866` passed 4/4 jobs (web build, API tests on Python 3.12/3.14, Docker build). **Desktop CI:** run `51949469891`, Linux Tauri shell build succeeded.
+> **Render deployment for PR #20:** `dep-dcnreplckfvc73989100` is `live` for commit `ac10f6196887721614e71fff50e13a5e7294b869`.
 > **Last live health evidence before the handoff:** deployment `dep-dcnq94k9v7es73clco1g` logged `GET /` and `GET /api/v1/health` as HTTP 200; the PR #11 deployment was separately confirmed `live` by Render.
 > **Release state:** public Apache-2.0 Web Educational v0.1.0 is live. Neon snapshot-to-branch recovery was tested. Real signed-in two-account acceptance, dedicated SMTP delivery, encrypted external backups, branched PON topology, desktop packaging, and broader accessibility/security/load review remain open.
 > **Detailed history:** see [`docs/PROJECT_HISTORY.md`](PROJECT_HISTORY.md) for the chronological implementation, verification, deployment, infrastructure, decisions, and outstanding work.
@@ -520,3 +520,17 @@ Encrypted external backup code has been added: daily GitHub Actions workflow, pg
 Production Neon Auth state was inspected: the Render origin is trusted, email/password is enabled, email OTP is configured for password recovery, and session revocation on password reset is enabled. The app name is set to FiberLearn. The configured sender remains Neon's shared SMTP; no dedicated SMTP delivery test or two-account production acceptance has been performed.
 
 The changes are under review in PR #19 (final verification branch). Merge only after all checks pass on the exact final head. PON cloud-project persistence is not yet integrated; PON projects currently use local save/import/export.
+
+
+## 26 December 2026 — authoritative PR #20 release status
+
+This section supersedes earlier forward-looking statements in this document that described branched PON and the Linux Tauri shell as not yet implemented or still awaiting merge. Historical chronology below is retained for auditability.
+
+- PR #20, “Finalize PON engineering controls, Tauri and operations foundations”, was merged to `main` as `ac10f6196887721614e71fff50e13a5e7294b869`.
+- Core CI run `51949469866` passed all four jobs: web build, API tests/lint on Python 3.12, API tests/lint on Python 3.14, and container build.
+- Desktop workflow run `51949469891` completed successfully; the Linux Tauri shell build step passed. This verifies compilation of the Linux shell, not signed installers, Windows/macOS packages, a local API sidecar, auto-update, or full install/upgrade/uninstall acceptance.
+- Render deployment `dep-dcnreplckfvc73989100` is `live` for the exact PR #20 merge commit above. Production URL: https://fiberlearn-y6m4.onrender.com.
+- The PON designer supports branched OLT/splitter/ONT topologies, multi-stage splitters, feeder/distribution/drop links, per-ONT budgets, input validation, Arabic/French/English UI, local persistence and versioned JSON import/export. PON designs are not yet integrated with authenticated cloud-project persistence.
+- The encrypted PostgreSQL backup script and scheduled workflow are merged, but no external bucket/credentials have been configured and no external encrypted backup/restore drill is verified. The existing Neon snapshot-to-branch drill is not a substitute.
+- Neon Auth configuration has the production Render origin trusted, email/password enabled, and OTP password recovery configured. Dedicated SMTP delivery and real-mailbox/two-account production acceptance remain unverified. Sign-up email verification remains disabled.
+- Do not describe FiberLearn as 100% production accepted. The remaining gates are real-account/mailbox acceptance, external encrypted backup plus restore, PON cloud persistence, and complete desktop distribution/lifecycle work.

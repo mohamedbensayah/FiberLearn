@@ -450,3 +450,27 @@ Continue FiberLearn from the current `main` branch. Read `docs/PROJECT_CONTEXT.m
 - Added Tauri v2 shell scaffold with Linux CI compilation; desktop packaging and sidecar lifecycle remain incomplete.
 - Added an encrypted external backup script and scheduled GitHub Actions workflow. The external destination and credentials remain owner-configured prerequisites; backup restore has not yet been proven.
 - Inspected Neon Auth production configuration, confirmed the deployed origin is trusted and email/password OTP recovery is enabled, and set the application name to FiberLearn. Dedicated SMTP and real-mailbox/two-account acceptance remain open.
+
+
+## 26 December 2026 — PR #20 merged and production deployment verified
+
+The PON, desktop and operations-readiness work was finalized in PR #20, **“Finalize PON engineering controls, Tauri and operations foundations”**, and merged to `main` as commit `ac10f6196887721614e71fff50e13a5e7294b869`.
+
+Verification evidence:
+- Main CI run `51949469866`: all four core jobs succeeded (web build; API lint/tests on Python 3.12; API lint/tests on Python 3.14; container build).
+- Desktop workflow run `51949469891`: job `linux-shell` completed successfully, including the “Build desktop shell” step. This is a successful Linux Tauri shell compile, not proof of signed/distributable installers or Windows/macOS support.
+- Render deploy `dep-dcnreplckfvc73989100`: status `live`, exact commit `ac10f6196887721614e71fff50e13a5e7294b869`.
+
+Delivered in PR #20:
+- Branched PON graph engine and designer with OLT, multi-stage splitters, ONTs, feeder/distribution/drop segments, per-ONT optical budgets, validation, editable engineering parameters, local save and versioned JSON import/export.
+- Tauri v2 application shell and Linux CI compilation workflow.
+- PostgreSQL custom-format backup script using age encryption and S3-compatible upload, with a scheduled workflow and retention logic.
+- Neon Auth application naming/configuration alignment and documented production acceptance boundaries.
+
+Remaining verified limitations:
+- PON designs currently save locally/export to JSON; authenticated cloud-project persistence for the branched design is not yet integrated.
+- The external backup destination, age recipient and required GitHub Actions secrets/variables have not been configured; no external encrypted backup or external restore drill is claimed.
+- Dedicated SMTP and real-mailbox sign-up/sign-in/password-recovery tests, plus a two-independent-account ownership/isolation acceptance test, remain outstanding.
+- Tauri is a compiled Linux shell scaffold. Signed installers, Windows/macOS builds, local API sidecar lifecycle, secure native secret storage, auto-update, and install/upgrade/uninstall acceptance remain outstanding.
+
+This release supersedes earlier entries that said PR #20 was awaiting merge or that the PON graph and Linux shell build were still pending. Older entries remain as historical chronology and must not be used as the current project state.
