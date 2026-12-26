@@ -11,7 +11,7 @@ First public **web educational** release.
 - Nine structured academy lessons with examples and quizzes.
 - Optical link-budget calculator and interactive optics lab.
 - Linear optical network designer, JSON import/export, local save and share links.
-- Neon Auth integration and account-scoped cloud projects with revision history.
+- Neon Auth integration, email one-time-code password recovery, and account-scoped cloud projects with revision history.
 - Synthetic educational fault scenarios and illustrative OTDR explorer.
 - JSON/CSV and browser print/save-to-PDF reports.
 - FastAPI service, Neon PostgreSQL persistence, and Render Docker deployment.
@@ -23,6 +23,7 @@ First public **web educational** release.
 - The network designer models a linear path; multi-branch PON topology and per-ONT budgets are not yet included.
 - Cloud account/project workflows still need a real production sign-up/sign-in and two-account acceptance run.
 - Automated encrypted off-provider backups are not yet configured; a manual Neon snapshot-to-branch restore drill has passed.
-- A complete password reset/email verification user experience, desktop packaging, advanced PDF layout, and full accessibility/security reviews remain planned.
+- Password-reset UI is included; email verification during sign-up and real production email delivery still need configuration and mailbox acceptance testing.
+- Desktop packaging, advanced PDF layout, and full accessibility/security reviews remain planned.
 
 See [README.md](README.md) and [docs/ROADMAP.md](docs/ROADMAP.md) for the supported scope.
