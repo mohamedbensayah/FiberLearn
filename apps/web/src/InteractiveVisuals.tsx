@@ -156,7 +156,7 @@ export function FaultTrace({ language, fault, severity }: { language: Language; 
   return (
     <section className="visual-panel fault-panel" aria-labelledby="fault-trace-title">
       <div className="visual-heading"><div><span className="visual-kicker">04 / SIGNAL INTEGRITY</span><h2 id="fault-trace-title">{t.trace}</h2><p>{t.traceText}</p></div><span className={`visual-status ${fault === 'clean' ? 'healthy' : 'faulted'}`}>{fault === 'clean' ? t.healthy : t.fault}</span></div>
-      <svg className="fault-svg" viewBox="0 0 900 150" role="img" aria-label={t.trace}>
+      <svg direction="ltr" className="fault-svg" viewBox="0 0 900 150" role="img" aria-label={t.trace}>
         <defs><linearGradient id="fault-line" x1="0" x2="1"><stop stopColor="#4de5ee"/><stop offset=".52" stopColor="#9af6ff"/><stop offset="1" stopColor="#4298e7"/></linearGradient></defs>
         {[25,65,105].map((y) => <line key={y} x1="20" x2="880" y1={y} y2={y} className="fault-gridline"/>)}
         <path d={trace} className="fault-path"/>
@@ -187,7 +187,7 @@ export function OtdrExplorer({ language, lengthKm }: { language: Language; lengt
   return (
     <section className="visual-panel otdr-panel" aria-labelledby="otdr-title">
       <div className="visual-heading"><div><span className="visual-kicker">05 / MEASUREMENT LAB</span><h2 id="otdr-title">{t.otdr}</h2><p>{t.otdrText}</p></div><span className="visual-chip">SYNTHETIC TRACE</span></div>
-      <svg className="otdr-svg" viewBox="0 0 900 230" role="img" aria-label={t.otdr}>
+      <svg direction="ltr" className="otdr-svg" viewBox="0 0 900 230" role="img" aria-label={t.otdr}>
         <defs><linearGradient id="otdr-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#39d5e8" stopOpacity=".22"/><stop offset="1" stopColor="#39d5e8" stopOpacity="0"/></linearGradient></defs>
         {[35,85,135,185].map((y) => <line key={y} x1="20" x2="880" y1={y} y2={y} className="otdr-gridline"/>)}
         {[20,192,493,880].map((px) => <line key={px} x1={px} x2={px} y1="20" y2="190" className="otdr-event-line"/>)}
@@ -197,7 +197,7 @@ export function OtdrExplorer({ language, lengthKm }: { language: Language; lengt
         <circle cx={x} cy={y} r="7" className="otdr-cursor-dot"/>
         <text x="20" y="224">0 km</text><text x="880" y="224" textAnchor="end">{lengthKm.toFixed(1)} km</text>
       </svg>
-      <div className="otdr-controls"><label htmlFor="otdr-cursor">{t.cursor}</label><input id="otdr-cursor" type="range" min="0" max="100" value={cursor} onChange={(event) => setCursor(Number(event.target.value))}/><strong>{distance.toFixed(2)} km</strong></div>
+      <div className="otdr-controls"><label htmlFor="otdr-cursor">{t.cursor}</label><input id="otdr-cursor" dir="ltr" type="range" min="0" max="100" value={cursor} onChange={(event) => setCursor(Number(event.target.value))}/><strong>{distance.toFixed(2)} km</strong></div>
       <div className="otdr-readout" aria-live="polite"><div><span>{t.event}</span><strong>{nearest.name}</strong></div><div><span>{t.distance}</span><strong>{distance.toFixed(2)} km</strong></div><div><span>{language === 'ar' ? 'خسارة الحدث' : language === 'fr' ? 'Perte événement' : 'Event loss'}</span><strong>{nearest.loss}</strong></div></div>
     </section>
   );

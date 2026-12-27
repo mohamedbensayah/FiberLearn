@@ -578,3 +578,6 @@ textarea:focus-visible,
 .menu-toggle { flex-shrink: 0; }
 @media (max-width: 400px) { .topbar { gap: 8px; } .auth-toggle { max-width: 84px; padding-inline: 8px; font-size: 11px; } }
 @media (max-width: 360px) { .brand { font-size: 16px; gap: 6px; } .topbar { gap: 6px; } .header-actions { gap: 4px; } .header-actions select { padding: 8px 4px; } .menu-toggle { width: 36px; padding: 8px; } }
+
+/* Numbers with Latin units keep their order inside Arabic text. */
+.rtl :is(.result-tile strong, .otdr-controls strong, .otdr-readout strong, .event-row span, .report-lines strong, .report-stat strong, .report-stat small, .loss-row strong, .loss-selected strong, .visual-total, .node-flow span, .topology-node small) { unicode-bidi: plaintext; text-align: right; }
