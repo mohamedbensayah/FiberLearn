@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
 from app.auth import auth_is_configured, require_user
@@ -44,6 +45,16 @@ async def response_headers(request: Request, call_next):
     else:
         response.headers["Cache-Control"] = "no-store"
     return response
+
+
+# Only the desktop shell calls the API from another origin. Added last so that it is the
+# outermost layer: errors raised by inner middleware still carry the CORS headers.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["tauri://localhost", "http://tauri.localhost"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 
 @app.exception_handler(RequestValidationError)

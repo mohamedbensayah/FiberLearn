@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { authClient } from './auth';
 import { ApiError, cloudErrorKind, cloudErrorMessages } from './cloudErrors';
 import { hasDesignShape, type Design } from './optical';
+import { apiUrl } from './apiUrl';
 import './cloud-projects.css';
 
 type Language = 'en' | 'fr' | 'ar';
@@ -51,7 +52,7 @@ async function accessToken(): Promise<string> {
 
 async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await accessToken();
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       'Content-Type': 'application/json',
