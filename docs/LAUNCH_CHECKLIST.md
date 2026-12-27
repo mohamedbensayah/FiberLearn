@@ -6,7 +6,7 @@
 
 ## A. Before announcing
 
-- [ ] Confirm the latest main CI run has completed successfully: [run #52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901).
+- [x] Confirm the latest main CI run completed successfully: [run #52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901) (six jobs).\n- [ ] After this documentation PR is merged, confirm its main push CI is also green.
 - [ ] Open the public site on desktop and mobile; verify no blank screens, broken navigation, missing assets or console-blocking errors.
 - [ ] Verify Arabic RTL, French and English on the homepage, academy, calculator, Optics Lab, linear designer, branched PON designer and project/report flows.
 - [ ] Exercise all three interactive GPON explainers, including keyboard operation and reduced-motion behavior.
