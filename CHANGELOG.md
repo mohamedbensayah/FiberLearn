@@ -1,15 +1,12 @@
 # Changelog
 
-## [Unreleased] — 26 December 2026
+## [Unreleased]
 
-- Hardened frontend and API PON validation with shared contract fixtures and splitter-capacity checks.
-- Classified cloud PON projects by their structured document kind.
-- Required Managed Neon Auth JWT audience matching the configured Auth URL origin.
-- Updated the Starlette TestClient development backend to HTTPX2.
-- Enforced npm dependency auditing in CI and resolved vulnerable frontend test dependencies.
-- Added final engineering audit and release-readiness documentation, including backup, production-acceptance and desktop-distribution limits.
+- PR #48: refreshed the web visual identity and added three interactive GPON explainers in Arabic, French and English, with keyboard/RTL accessibility improvements.
+- PR #49: missing built assets return 404 instead of the SPA shell; index/assets/API cache behavior is explicit; security headers are added; Arabic OTDR slider direction and unit ordering are corrected; Optics Lab explains the dispersion-result limitation.
+- PR #50/#51: synchronized project memory, release and deployment-status documentation. No application code changes in these documentation PRs.
 
-All notable FiberLearn changes are recorded here.
+All notable FiberLearn changes are recorded here. Unreleased items are not a versioned or signed release.
 
 ## [0.1.0] — 2026-12-26
 
@@ -26,13 +23,12 @@ First public **web educational** release.
 - FastAPI service, Neon PostgreSQL persistence, and Render Docker deployment.
 - GitHub Actions checks for web tests/build, API lint/tests on Python 3.12 and 3.14, and Docker build.
 
-### Known limitations
-- This is an educational tool, not a certified engineering, acceptance-testing or field-measurement system.
+### Known limitations at v0.1.0
+- Educational tool only; not certified engineering, acceptance-testing or field-measurement software.
 - OTDR and fault data are synthetic.
-- The network designer models a linear path; multi-branch PON topology and per-ONT budgets are not yet included.
-- Cloud account/project workflows still need a real production sign-up/sign-in and two-account acceptance run.
-- Automated encrypted off-provider backups are not yet configured; a manual Neon snapshot-to-branch restore drill has passed.
-- Password-reset UI is included; email verification during sign-up and real production email delivery still need configuration and mailbox acceptance testing.
-- Desktop packaging, advanced PDF layout, and full accessibility/security reviews remain planned.
+- Branched PON topology and per-ONT budgets were added after the initial v0.1.0 snapshot; they are present in the current application baseline but are not retroactively part of the original v0.1.0 release record.
+- Cloud account/project workflows require real production sign-up/sign-in and two-account acceptance.
+- Automated encrypted off-provider backups require external setup and a restore drill.
+- Desktop installers, advanced PDF layout, and full accessibility/security reviews were not included in v0.1.0.
 
-See [README.md](README.md) and [docs/ROADMAP.md](docs/ROADMAP.md) for the supported scope.
+See [README.md](README.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [FINAL_ACCEPTANCE_REPORT.md](FINAL_ACCEPTANCE_REPORT.md) for current scope and limitations.
