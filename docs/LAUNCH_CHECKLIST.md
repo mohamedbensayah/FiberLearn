@@ -1,7 +1,7 @@
 # FiberLearn — Launch Checklist
 
 **Purpose:** Controlled public launch of the educational web product. This checklist is not a production-engineering certification.
-**Current main at preparation:** `cc33c3f8befab15e699a69b00f8a04aa0abbcc12`.
+**Current main at verification:** `87554c2e42164f5d7aea787a93a3c541c04bebcc`.
 **Application code baseline:** `f86b95ba03d72070bc10a82151af457498bff542`.
 
 ## A. Before announcing
