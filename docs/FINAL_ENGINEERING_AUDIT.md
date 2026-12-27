@@ -12,7 +12,7 @@
 **Educational release: READY WITH DOCUMENTED LIMITATIONS.**  
 **Production acceptance: NOT READY FOR PRODUCTION.**
 
-The application baseline includes PR #48's trilingual interactive visual explainers and PR #49's asset-serving, cache, security-header and Arabic-direction fixes. PRs #50 and #51 are documentation synchronization. Current main CI run #52070416901 was still in progress at this synchronization; the last completed PR #49 CI run #52068924283 passed all six jobs, and Desktop run #52068924296 passed Linux and Windows package builds. PR #51 CI run #52070256285 also passed all six jobs.
+The application baseline includes PR #48's trilingual interactive visual explainers and PR #49's asset-serving, cache, security-header and Arabic-direction fixes. PRs #50 and #51 are documentation synchronization. Current main CI run #52070416901 completed successfully across all six jobs; PR #49 CI run #52068924283 passed all six jobs, Desktop run #52068924296 passed Linux and Windows package builds, and PR #51 CI run #52070256285 passed all six jobs.
 
 The repository records deployments for PR #48 and PR #49, but this audit synchronization did not independently access Render. A deployment status does not establish real-account, recovery, accessibility, desktop lifecycle, field-measurement or production acceptance.
 
