@@ -10,7 +10,7 @@ const words = {
     snell: 'Refraction and total internal reflection', n1: 'Index of incident medium n₁', n2: 'Index of second medium n₂', angle: 'Incidence angle from the normal',
     presetFiber: 'Core → cladding', presetAir: 'Glass → air', critical: 'Critical angle', refracted: 'Refraction angle', state: 'Regime', tir: 'Total internal reflection', passes: 'Refraction', none: 'None (n₁ ≤ n₂)',
     fibre: 'Fibre parameters', core: 'Core index', clad: 'Cladding index', radius: 'Core radius a (µm)', wavelength: 'Wavelength λ (nm)', na: 'Numerical aperture', accept: 'Acceptance half-angle', v: 'V number', cutoff: 'Cutoff wavelength', modes: 'Approx. guided modes', mfd: 'Mode-field diameter (approx.)', single: 'Single-mode', multi: 'Multimode', invalid: 'Enter positive values with core index above cladding index.',
-    dispersion: 'Chromatic dispersion', d: 'D (ps/nm·km)', width: 'Source width Δλ (nm)', length: 'Length (km)', broadening: 'Pulse broadening',
+    dispersion: 'Chromatic dispersion', d: 'D (ps/nm·km)', width: 'Source width Δλ (nm)', length: 'Length (km)', broadening: 'Pulse broadening', badPulse: 'Enter D, and a width and length that are zero or more.',
     note: 'Educational models. Real fibres need manufacturer data and measurement.',
   },
   fr: {
@@ -18,7 +18,7 @@ const words = {
     snell: 'Réfraction et réflexion totale interne', n1: 'Indice du milieu incident n₁', n2: 'Indice du second milieu n₂', angle: 'Angle d’incidence par rapport à la normale',
     presetFiber: 'Cœur → gaine', presetAir: 'Verre → air', critical: 'Angle critique', refracted: 'Angle de réfraction', state: 'Régime', tir: 'Réflexion totale interne', passes: 'Réfraction', none: 'Aucun (n₁ ≤ n₂)',
     fibre: 'Paramètres de la fibre', core: 'Indice du cœur', clad: 'Indice de la gaine', radius: 'Rayon du cœur a (µm)', wavelength: 'Longueur d’onde λ (nm)', na: 'Ouverture numérique', accept: 'Demi-angle d’acceptance', v: 'Fréquence normalisée V', cutoff: 'Longueur d’onde de coupure', modes: 'Modes guidés (approx.)', mfd: 'Diamètre de mode (approx.)', single: 'Monomode', multi: 'Multimode', invalid: 'Saisissez des valeurs positives avec un indice de cœur supérieur à celui de la gaine.',
-    dispersion: 'Dispersion chromatique', d: 'D (ps/nm·km)', width: 'Largeur spectrale Δλ (nm)', length: 'Longueur (km)', broadening: 'Élargissement de l’impulsion',
+    dispersion: 'Dispersion chromatique', d: 'D (ps/nm·km)', width: 'Largeur spectrale Δλ (nm)', length: 'Longueur (km)', broadening: 'Élargissement de l’impulsion', badPulse: 'Saisissez D, puis une largeur et une longueur positives ou nulles.',
     note: 'Modèles pédagogiques. Les fibres réelles exigent les données fabricant et des mesures.',
   },
   ar: {
@@ -26,7 +26,7 @@ const words = {
     snell: 'الانكسار والانعكاس الكلي الداخلي', n1: 'معامل وسط الورود n₁', n2: 'معامل الوسط الثاني n₂', angle: 'زاوية الورود بالنسبة إلى العمود',
     presetFiber: 'القلب ← الكسوة', presetAir: 'الزجاج ← الهواء', critical: 'الزاوية الحرجة', refracted: 'زاوية الانكسار', state: 'النظام', tir: 'انعكاس كلي داخلي', passes: 'انكسار', none: 'لا توجد (n₁ ≤ n₂)',
     fibre: 'معاملات الليف', core: 'معامل القلب', clad: 'معامل الكسوة', radius: 'نصف قطر القلب a (µm)', wavelength: 'الطول الموجي λ (nm)', na: 'الفتحة العددية', accept: 'نصف زاوية القبول', v: 'العدد V', cutoff: 'طول موجة القطع', modes: 'عدد الأنماط التقريبي', mfd: 'قطر مجال النمط (تقريبي)', single: 'أحادي النمط', multi: 'متعدد الأنماط', invalid: 'أدخل قيماً موجبة على أن يكون معامل القلب أكبر من معامل الكسوة.',
-    dispersion: 'التشتت اللوني', d: 'D (ps/nm·km)', width: 'العرض الطيفي Δλ (nm)', length: 'الطول (km)', broadening: 'اتساع النبضة',
+    dispersion: 'التشتت اللوني', d: 'D (ps/nm·km)', width: 'العرض الطيفي Δλ (nm)', length: 'الطول (km)', broadening: 'اتساع النبضة', badPulse: 'أدخل D، وعرضاً وطولاً لا يقلان عن الصفر.',
     note: 'نماذج تعليمية. الألياف الحقيقية تحتاج إلى بيانات الصانع والقياس.',
   },
 };
@@ -122,6 +122,7 @@ export default function OpticsLab({ language }: { language: Language }) {
           <Field label={t.length} step="1" value={pulse.length} onChange={(length) => setPulse({ ...pulse, length })} />
         </div>
         <div className="results-grid"><Tile label={t.broadening} value={spread === null ? '—' : `${spread.toFixed(1)} ps`} /></div>
+        {spread === null && <p className="workspace-warning" role="alert">{t.badPulse}</p>}
       </div>
 
       <p className="workspace-disclaimer">{t.note}</p>

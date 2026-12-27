@@ -21,6 +21,30 @@ app = FastAPI(
 app.include_router(projects_router)
 app.add_middleware(RequestSizeLimit)
 
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Strict-Transport-Security": "max-age=31536000",
+}
+
+
+@app.middleware("http")
+async def response_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    path = request.url.path
+    if path.startswith("/assets/") and response.status_code == 200:
+        # Built files carry a content hash in their name, so they never change.
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif not path.startswith("/api/"):
+        # The page must be revalidated or it keeps pointing at files of an old build.
+        response.headers["Cache-Control"] = "no-cache"
+    else:
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
 
 @app.exception_handler(RequestValidationError)
 def invalid_request(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -93,6 +117,9 @@ def web_assets(asset_path: str) -> FileResponse:
         raise HTTPException(status_code=404, detail="Not Found")
     if candidate.is_file():
         return FileResponse(candidate)
+    if asset_path.startswith("assets/"):
+        # Answering with the page would hand HTML to a script or stylesheet request.
+        raise HTTPException(status_code=404, detail="Not Found")
     index = base / "index.html"
     if index.is_file():
         return FileResponse(index)
