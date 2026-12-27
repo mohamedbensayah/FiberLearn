@@ -1,20 +1,26 @@
 # FiberLearn — Final Engineering Audit
 
-**Audit date:** 26 December 2026  
-**Application-code baseline:** `59a69d43bf6344149b659ac98ad6ffb6009ebc94` (PR #42)  
-**Current main head:** `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46, CI/security-only)  
+**Current status synchronization:** 27 December 2026  
+**Current main head:** `cc33c3f8befab15e699a69b00f8a04aa0abbcc12` (PR #51, documentation-only)  
+**Latest application-code baseline:** `f86b95ba03d72070bc10a82151af457498bff542` (PR #49)  
 **Repository:** `mohamedbensayah/FiberLearn`  
-**Product scope:** educational web application and preview desktop packages.
+**Current authoritative acceptance report:** [`FINAL_ACCEPTANCE_REPORT.md`](../FINAL_ACCEPTANCE_REPORT.md)  
+**Unified project memory:** [`MEMORY.md`](MEMORY.md)
 
-## Executive assessment
+## Current executive assessment
 
-**Educational release status: READY WITH DOCUMENTED LIMITATIONS.**
+**Educational release: READY WITH DOCUMENTED LIMITATIONS.**  
+**Production acceptance: NOT READY FOR PRODUCTION.**
 
-**Production acceptance: NOT READY FOR PRODUCTION** per the root `FINAL_ACCEPTANCE_REPORT.md`.
+The application baseline includes PR #48's trilingual interactive visual explainers and PR #49's asset-serving, cache, security-header and Arabic-direction fixes. PRs #50 and #51 are documentation synchronization. Current main CI run #52070416901 was still in progress at this synchronization; the last completed PR #49 CI run #52068924283 passed all six jobs, and Desktop run #52068924296 passed Linux and Windows package builds. PR #51 CI run #52070256285 also passed all six jobs.
 
-The educational web scope is implemented, its main CI is green, and the application is deployed on Render. The project is **not** accepted as production-grade engineering software, a certified network-planning system, a physical OTDR/measurement solution, or a safety-critical service. The remaining gaps below are release limitations, not tasks that should be hidden behind a general “complete” claim.
+The repository records deployments for PR #48 and PR #49, but this audit synchronization did not independently access Render. A deployment status does not establish real-account, recovery, accessibility, desktop lifecycle, field-measurement or production acceptance.
 
-The audit does not assert that every possible code path, production user journey or real-world engineering input has been exhaustively verified. It distinguishes repository tests, build/deployment evidence and external acceptance that is still missing.
+The detailed sections below are retained as an engineering assessment snapshot from 26 December 2026. Their historical commit IDs and run IDs are not the current repository state. For current acceptance status, use the root report and unified memory.
+
+---
+
+## Historical engineering audit snapshot — 26 December 2026
 
 ## 1. Verified release and CI evidence
 
