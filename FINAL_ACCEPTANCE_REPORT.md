@@ -22,7 +22,7 @@
 - CI لـ PR #49: [run #52068924283](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924283) — الوظائف الست كلها ناجحة.
 - Desktop لـ PR #49: [run #52068924296](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924296) — Linux وWindows ناجحان في البناء والتحقق من الحزم.
 - CI لـ PR #51: [run #52070256285](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070256285) — الوظائف الست ناجحة.
-- CI على رأس main الحالي: [run #52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901) كان **قيد التنفيذ** وقت المراجعة؛ يلزم انتظار النتيجة النهائية قبل إعلان اكتمال التحقق من رأس main الحالي.
+- CI على رأس main الحالي: [run #52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901) اكتمل بنجاح في الوظائف الست.
 
 ## 3. مصفوفة القبول
 
