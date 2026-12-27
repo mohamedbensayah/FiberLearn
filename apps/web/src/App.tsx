@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import AuthPanel from './AuthPanel';
 import Workspace, { type WorkspacePage } from './Workspace';
 import { Link, useLocation } from 'react-router-dom';
+import InteractiveExplainers from './InteractiveExplainers';
 
 const OpticsLab = lazy(() => import('./OpticsLab'));
 
@@ -302,6 +303,8 @@ export default function App() {
           ))}
         </div>
       </section>
+
+      <InteractiveExplainers language={language} />
 
       <section className="status-section" id="status">
         <div>
