@@ -84,7 +84,7 @@ The repository also contains an encrypted external backup workflow and script us
 
 ## 5. Deployment and desktop distribution
 
-- Render web service is configured for Docker deploys from `main`, using `/api/v1/health` as a liveness path. Latest deployment `dep-dcnv50h5efls73e7l4b0` is `live` for `fb089f3` (CI-only); current main head `03705f3` changes CI workflows only, over the same application baseline `59a69d4`.
+- Historical 26 December snapshot only: Render web service was recorded as deploying Docker from `main`, with deployment `dep-dcnv50h5efls73e7l4b0` for `fb089f3`. This is not the current deployment record; see the 27 December synchronization at the top of this document.
 - GET-only production smoke run `51976859190` returned HTTP 200 for `/api/v1/health` and `/api/v1/health/ready`; readiness reported database `ok` and auth `configured`. This does not prove sign-up, real-user project CRUD, email delivery, or backup recovery.
 - CI builds Linux `.deb` and AppImage packages, and Windows NSIS `.exe` and MSI packages. These are unsigned CI artifacts. macOS builds, signing/notarisation, native secure credential storage, local API sidecar lifecycle, auto-update and complete install/upgrade/uninstall acceptance are not verified.
 
@@ -122,12 +122,12 @@ This is a source-level engineering audit plus CI/deployment evidence, not an exh
 
 ## Current verification addendum — PR #42
 
-The current application-code baseline is `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; current main head is `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46, CI/security-only). PR #45 widens Python dependency auditing to development/build requirements and checks backup shell syntax. PR #46 adds full-ref Gitleaks history scanning. PR #42 fixed a browser/API PON graph-validation mismatch: all non-OLT nodes must be reachable from the single OLT, and a detached splitter cycle is now rejected by the browser validator. The regression is represented in the shared contract fixture consumed by both TypeScript and Python tests. Main CI run `51975995996` passed 95 web tests, 100 API tests on each supported Python version, Ruff, Docker build, npm audit and `pip-audit --strict` (no known vulnerabilities reported). This does not close the external production-acceptance gates listed above.
+Historical 26 December application baseline: `59a69d43bf6344149b659ac98ad6ffb6009ebc94`; historical main head: `03705f35d4564f02bd597b14fa79f848e550edc2` (PR #46). PR #45 widened Python dependency auditing; PR #46 added full-ref Gitleaks scanning; PR #42 fixed a browser/API PON graph-validation mismatch. These commits and run IDs describe the historical snapshot only. Current state is summarized at the top of this audit and in the root acceptance report.
 
 
 ## Current deployment evidence — 26 December 2026
 
-Render deployment `dep-dcnv50h5efls73e7l4b0` is live for `fb089f3` (PR #45 CI-only); current main head `03705f3` is PR #46 CI/security-only over the same application baseline `59a69d4`. GET-only smoke run `51979302712` returned HTTP 200 for liveness and readiness; readiness reported database `ok` and auth `configured`. This is an availability/readiness probe, not end-to-end account acceptance.
+Historical deployment and health-check snapshot from 26 December: deployment `dep-dcnv50h5efls73e7l4b0` for `fb089f3`; GET-only smoke run `51979302712` returned HTTP 200 and readiness reported database `ok` and auth `configured`. This does not describe the current deployment and is not end-to-end account acceptance.
 
 
 ## Current main-head verification — PR #43
