@@ -22,7 +22,7 @@ const copy = {
     journey: ['OLT launches the downstream optical signal.', 'The feeder fiber carries the signal to the distribution point.', 'The passive splitter distributes optical power to branches.', 'The selected ONT receives the optical signal.'],
     step: 'Step', previous: 'Previous', next: 'Next', splitterTitle: 'How a 1:8 splitter distributes a signal',
     splitterIntro: 'Choose a branch to inspect the distribution concept. The diagram is illustrative, not a measured power result.',
-    branch: 'Branch', equal: 'Ideal equal division', ideal: 'Ideal division loss', disclaimer: 'Educational diagram only · Not a field measurement or certified network design.'
+    branch: 'Branch', equal: 'Ideal equal division', ideal: 'Ideal division loss', journeyLabels: ['OLT', 'Feeder / ODF', 'Passive splitter', 'ONT'], elementActions: ['TRANSMIT', 'PATCH / DISTRIBUTE', 'PASSIVE 1:N', 'RECEIVE'], elementsCount: '4 ELEMENTS', branchName: 'Branch', disclaimer: 'Educational diagram only · Not a field measurement or certified network design.'
   },
   fr: {
     kicker: 'GUIDE VISUEL', title: 'Comprendre les réseaux fibre',
@@ -40,7 +40,7 @@ const copy = {
     journey: ['L’OLT émet le signal optique descendant.', 'La fibre feeder transporte le signal vers le point de distribution.', 'Le répartiteur passif distribue la puissance optique aux branches.', 'L’ONT sélectionné reçoit le signal optique.'],
     step: 'Étape', previous: 'Précédent', next: 'Suivant', splitterTitle: 'Répartition d’un signal avec un 1:8',
     splitterIntro: 'Choisissez une branche pour examiner le principe. Le schéma est illustratif et ne représente pas une mesure de puissance.',
-    branch: 'Branche', equal: 'Division idéale égale', ideal: 'Perte idéale de division', disclaimer: 'Schéma pédagogique uniquement · Pas une mesure terrain ni une conception certifiée.'
+    branch: 'Branche', equal: 'Division idéale égale', ideal: 'Perte idéale de division', journeyLabels: ['OLT', 'Fibre feeder / ODF', 'Répartiteur passif', 'ONT'], elementActions: ['ÉMISSION', 'RÉPARTITION', 'PASSIF 1:N', 'RÉCEPTION'], elementsCount: '4 ÉLÉMENTS', branchName: 'Branche', disclaimer: 'Schéma pédagogique uniquement · Pas une mesure terrain ni une conception certifiée.'
   },
   ar: {
     kicker: 'دليل بصري تفاعلي', title: 'اكتشف كيف تعمل شبكات الألياف',
@@ -58,7 +58,7 @@ const copy = {
     journey: ['يرسل OLT الإشارة الضوئية الهابطة.', 'ينقل ليف التغذية الإشارة إلى نقطة التوزيع.', 'يوزع المقسم السلبي القدرة الضوئية على الفروع.', 'يستقبل جهاز ONT المحدد الإشارة الضوئية.'],
     step: 'الخطوة', previous: 'السابق', next: 'التالي', splitterTitle: 'كيف يوزع مقسم 1:8 الإشارة؟',
     splitterIntro: 'اختر فرعاً لفهم مبدأ التوزيع. الرسم توضيحي وليس نتيجة قياس للقدرة.',
-    branch: 'الفرع', equal: 'تقسيم مثالي متساوٍ', ideal: 'فقد التقسيم المثالي', disclaimer: 'رسم تعليمي فقط · ليس قياساً ميدانياً ولا تصميماً هندسياً معتمداً.'
+    branch: 'الفرع', equal: 'تقسيم مثالي متساوٍ', ideal: 'فقد التقسيم المثالي', journeyLabels: ['OLT', 'ليف التغذية / ODF', 'المقسم السلبي', 'ONT'], elementActions: ['إرسال', 'توزيع الألياف', 'تقسيم سلبي 1:N', 'استقبال'], elementsCount: '4 عناصر', branchName: 'الفرع', disclaimer: 'رسم تعليمي فقط · ليس قياساً ميدانياً ولا تصميماً هندسياً معتمداً.'
   }
 } as const;
 
@@ -88,15 +88,16 @@ export default function InteractiveExplainers({ language }: { language: Language
 
       <div className="explainer-tabs" role="tablist" aria-label={t.kicker}>
         {(['architecture', 'signal', 'splitter'] as Topic[]).map((item) => (
-          <button key={item} type="button" role="tab" aria-selected={topic === item} className={topic === item ? 'active' : ''} onClick={() => setTopic(item)}>
+          <button key={item} id={`explainer-tab-${item}`} type="button" role="tab" aria-controls="explainer-panel" aria-selected={topic === item} tabIndex={topic === item ? 0 : -1} className={topic === item ? 'active' : ''} onKeyDown={(event) => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); const direction = event.key === 'ArrowRight' ? 1 : -1; const topics: Topic[] = ['architecture', 'signal', 'splitter']; const next = topics[(topics.indexOf(item) + direction + topics.length) % topics.length]; setTopic(next); document.getElementById(`explainer-tab-${next}`)?.focus(); } }} onClick={() => setTopic(item)}>
             {t[item]}
           </button>
         ))}
       </div>
 
+      <div id="explainer-panel" role="tabpanel" aria-labelledby={`explainer-tab-${topic}`} tabIndex={0}>
       {topic === 'architecture' && (
         <div className="explainer-card">
-          <div className="explainer-card-head"><div><span className="explainer-kicker">FTTH / GPON</span><h3>{t.path}</h3></div><span className="explainer-live">4 ELEMENTS</span></div>
+          <div className="explainer-card-head"><div><span className="explainer-kicker">FTTH / GPON</span><h3>{t.path}</h3></div><span className="explainer-live">{t.elementsCount}</span></div>
           <div className="gpon-diagram" role="group" aria-label={t.select}>
             <svg className="gpon-connectors" viewBox="0 0 800 170" preserveAspectRatio="none" aria-hidden="true">
               <path d="M90 82 H710" className="gpon-trunk"/>
@@ -108,7 +109,7 @@ export default function InteractiveExplainers({ language }: { language: Language
               <button type="button" key={id} className={`gpon-node node-${id} ${selected === id ? 'selected' : ''}`} aria-pressed={selected === id} onClick={() => setSelected(id)}>
                 <span className="gpon-node-icon">{['⌁', '▤', '⑂', '◎'][index]}</span>
                 <strong>{labels[language][id]}</strong>
-                <small>{['TRANSMIT', 'PATCH / DISTRIBUTE', 'PASSIVE 1:N', 'RECEIVE'][index]}</small>
+                <small>{t.elementActions[index]}</small>
               </button>
             ))}
           </div>
@@ -123,7 +124,7 @@ export default function InteractiveExplainers({ language }: { language: Language
           <div className="signal-journey">
             <div className={`signal-beam beam-step-${step}`} aria-hidden="true"><span/></div>
             {ids.map((id, index) => <button key={id} type="button" className={`journey-node ${index <= step ? 'reached' : ''} ${index === step ? 'current' : ''}`} aria-current={index === step ? 'step' : undefined} onClick={() => setStep(index)}>
-              <span>{index + 1}</span><strong>{labels[language][id]}</strong>
+              <span>{index + 1}</span><strong>{t.journeyLabels[index]}</strong>
             </button>)}
           </div>
           <div className="explainer-detail" aria-live="polite"><span className="explainer-kicker">{t.step} {step + 1}</span><p>{t.journey[step]}</p></div>
@@ -156,7 +157,7 @@ export default function InteractiveExplainers({ language }: { language: Language
             <div className="splitter-info">
               <span className="explainer-kicker">{t.branch}</span>
               <strong>0{branch}</strong>
-              <div className="branch-picker">{Array.from({ length: 8 }, (_, index) => <button key={index} type="button" aria-pressed={branch === index + 1} className={branch === index + 1 ? 'active' : ''} onClick={() => setBranch(index + 1)}>{index + 1}</button>)}</div>
+              <div className="branch-picker">{Array.from({ length: 8 }, (_, index) => <button key={index} type="button" aria-label={`${t.branchName} ${index + 1}`} aria-pressed={branch === index + 1} className={branch === index + 1 ? 'active' : ''} onClick={() => setBranch(index + 1)}>{index + 1}</button>)}</div>
               <p>{t.equal}: <strong>1/8 = 12.5%</strong></p>
               <p>{t.ideal}: <strong>{idealLoss.toFixed(2)} dB</strong></p>
             </div>
@@ -164,6 +165,7 @@ export default function InteractiveExplainers({ language }: { language: Language
           <p className="explainer-note">{t.disclaimer}</p>
         </div>
       )}
+      </div>
     </section>
   );
 }
