@@ -27,9 +27,15 @@ pg_dump --format=custom --no-owner --no-acl --schema=app --schema=neon_auth \
   --dbname="$DATABASE_URL" --file="$dump"
 age --recipient "$AGE_RECIPIENT" --output "$encrypted" "$dump"
 
-rclone copyto "$encrypted" "$RCLONE_REMOTE/daily/fiberlearn-$stamp.dump.age"
+daily_target="$RCLONE_REMOTE/daily/fiberlearn-$stamp.dump.age"
+rclone copyto "$encrypted" "$daily_target"
+# Verify the remote bytes before retention can remove any older recovery point.
+rclone check "$encrypted" "$daily_target" --download
+
 if [[ "$(date -u +%u)" == "1" ]]; then
-  rclone copyto "$encrypted" "$RCLONE_REMOTE/weekly/fiberlearn-$week.dump.age"
+  weekly_target="$RCLONE_REMOTE/weekly/fiberlearn-$week.dump.age"
+  rclone copyto "$encrypted" "$weekly_target"
+  rclone check "$encrypted" "$weekly_target" --download
 fi
 
 # Retain at least seven daily copies and four weekly copies.
