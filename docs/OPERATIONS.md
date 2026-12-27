@@ -2,7 +2,7 @@
 
 **Operational status synchronized:** 27 December 2026. Review this document and the current acceptance report before any production database or infrastructure change.
 
-The repository's current application-code baseline is PR #49 (`f86b95b`); current main documentation head at this synchronization is `cc33c3f`. CI run #52070416901 subsequently completed successfully across all six jobs. The project remains an educational release; production acceptance is not complete.
+The repository's current application-code baseline is PR #49 (`f86b95b`); current main documentation head at this synchronization is `87554c2`. CI run #52070857930 completed successfully across all six jobs (web build, container build, secret scan, API security audit, and API tests on Python 3.12 and 3.14). The project remains an educational release; production acceptance is not complete.
 
 ## Production topology
 

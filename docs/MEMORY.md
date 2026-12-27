@@ -12,18 +12,18 @@
 
 ### GitHub
 
-- رأس `main` عند بدء هذه المراجعة: `cc33c3f8befab15e699a69b00f8a04aa0abbcc12` (PR #51، توثيق فقط).
+- رأس `main` بعد دمج PR #52 ومزامنة الذاكرة: `87554c2e42164f5d7aea787a93a3c541c04bebcc` (تحديث توثيقي فقط).
 - آخر خط أساس لتغييرات التطبيق: `f86b95ba03d72070bc10a82151af457498bff542` (PR #49).
 - PR #48 دُمج إلى `main` بواسطة Squash merge: `47bed0eb90bf30124464ec95c34bc107866b239e`.
 - PR #49 أضاف إصلاحات تقديم الملفات والتخزين المؤقت وترويسات الأمان واتجاه الأرقام في العربية، ودُمج في main.
 - PR #50 وPR #51 مزامنتا التوثيق وحالة النشر؛ لا تغيّران كود التطبيق.
 - PR #52 (توحيد الذاكرة وتجهيز قائمة الإطلاق) دُمج إلى main بواسطة Squash merge: `5114365547303dd23780524d36533e092c15e447`؛ وهو توثيقي فقط ولا يغير كود التطبيق.
-- CI الخاص بـ PR #52: run [52070739514](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070739514) اكتمل بنجاح في الوظائف الست. بعد الدمج بدأ main push run [52070826276](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070826276)، وكان queued عند تسجيل هذا التحديث.
+- CI الخاص بـ PR #52: run [52070739514](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070739514) اكتمل بنجاح في الوظائف الست. بعد الدمج أُلغي run [52070826276](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070826276) بسبب دفعة الذاكرة اللاحقة. تشغيل `main` النهائي على SHA `87554c2`، رقم [52070857930](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070857930)، اكتمل بنجاح في الوظائف الست.
 - لا توجد طلبات دمج مفتوحة عند آخر فحص للمستودع.
 - CI لتغييرات PR #49: run [52068924283](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924283) نجح في الوظائف الست.
 - Desktop على commit PR #49: run [52068924296](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924296) نجح في Linux وWindows، مع بناء والتحقق من الحزم ورفعها.
 - CI الخاص بـ PR #51: run [52070256285](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070256285) نجح في الوظائف الست.
-- CI على رأس main الحالي: run [52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901) اكتمل بنجاح في الوظائف الست (web، API 3.12، API 3.14، Docker، Python audit، Gitleaks).
+- CI على رأس `main` السابق `cc33c3f`: run [52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901) اكتمل بنجاح في الوظائف الست. CI الأحدث على الرأس الحالي `87554c2` هو run [52070857930](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070857930)، ونجحت وظائفه الست: web build، container build، secret scan، API security audit، واختبارات API على Python 3.12 و3.14.
 - Desktop artifacts هي حزم CI غير موقعة وليست إصدارات رسمية موقعة أو دليلاً على تثبيت/ترقية/إزالة ناجحة على أجهزة نظيفة.
 
 ### النشر والاستضافة
@@ -90,7 +90,7 @@ FiberLearn مساحة تعلم ودعم هندسي أولي للاتصالات �
 
 - PR #49 CI run #52068924283: ست وظائف ناجحة، تشمل web build/tests/npm audit، API tests على Python 3.12 و3.14، Docker، pip-audit/فحص سكربت النسخ، وGitleaks.
 - PR #51 CI run #52070256285: ست وظائف ناجحة على تحديث التوثيق.
-- main run #52070416901 كان جارياً وقت هذه المراجعة؛ يجب فحص حالته قبل اعتماد أي إصدار.
+- main run #52070857930 على الرأس `87554c2` اكتمل بنجاح في الوظائف الست؛ هذا يثبت CI لهذا الـ commit ولا يثبت صحة تشغيل الموقع العام أو الخدمات الخارجية.
 - لا تنقل أعداد اختبارات من run قديم إلى commit أحدث إلا إذا كانت logs للـ run نفسه تثبتها.
 
 ### Desktop
@@ -143,7 +143,7 @@ FiberLearn مساحة تعلم ودعم هندسي أولي للاتصالات �
 ## 8. الخطوة التالية — الإطلاق الفعلي
 
 الخطوة التالية بعد دمج توحيد الوثائق ونجاح CI هي تنفيذ `docs/LAUNCH_CHECKLIST.md`:
-1. التحقق النهائي من main CI بعد هذا التغيير.
+1. تم التحقق من main CI بعد هذا التغيير: run #52070857930 ناجح 6/6 على SHA `87554c2`.
 2. مراجعة نطاق الإعلان: إصدار تعليمي/تجريبي فقط وبحدود واضحة.
 3. اختبار الموقع العام على الهاتف والحاسوب واللغات الثلاث، بما في ذلك الدروس التفاعلية وروابط التنقل والأصول.
 4. إجراء اختبار قبول للحسابات والمشاريع السحابية على حسابات اختبار مخصصة وبموافقة المالك.
