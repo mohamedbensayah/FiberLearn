@@ -6,6 +6,8 @@
 - **Source code:** https://github.com/mohamedbensayah/FiberLearn
 - **Languages:** Arabic, French and English
 - **License:** Apache-2.0
+- **Current acceptance:** educational/early-access scope only; production acceptance remains open. See [Final Acceptance Report](FINAL_ACCEPTANCE_REPORT.md) and [Launch Checklist](docs/LAUNCH_CHECKLIST.md).
+- **Maintainer handoff:** [Unified project memory](docs/MEMORY.md).
 
 ## Public educational release
 
@@ -21,6 +23,7 @@ The current product is an early educational release. It is suitable for learning
 - Cloud project storage for signed-in accounts, with owner-scoped access, revision history, restore and optimistic concurrency.
 - Email one-time-code password recovery through Neon Managed Auth.
 - Educational fault scenarios and illustrative OTDR views using **synthetic data**.
+- Interactive GPON explainers in Arabic, French and English.
 - Project summaries with JSON/CSV export and browser print/save-to-PDF.
 
 ### Desktop package builds
