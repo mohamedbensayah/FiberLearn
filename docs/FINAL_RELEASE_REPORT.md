@@ -30,7 +30,7 @@ This classification permits a clearly disclosed educational release. It does not
 - PR #49 CI [run #52068924283](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924283): all six jobs passed (web build/tests/npm audit, API 3.12, API 3.14, Docker, Python dependency audit/backup syntax, Gitleaks).
 - PR #49 Desktop [run #52068924296](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924296): Linux and Windows package jobs passed and uploaded artifacts.
 - PR #51 documentation CI [run #52070256285](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070256285): all six jobs passed.
-- Main CI [run #52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901) was in progress at the time of this report; do not claim it passed until GitHub reports its completed conclusion.
+- Main CI [run #52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901) completed successfully across all six jobs.
 
 ## Deployment record
 
