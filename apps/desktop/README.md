@@ -8,6 +8,7 @@ FiberLearn Desktop is a Tauri v2 shell around the shared web frontend.
 - The CI validates that both package formats are present and structurally readable before upload.
 - The frontend is bundled from `apps/web/dist`.
 - Core lessons, optical calculations and local browser storage work without a server.
+- In the desktop shell, API calls go to the hosted FiberLearn API, which allows the two Tauri origins. Signing in from the shell is not yet verified: the authentication service must also accept these origins.
 - Cloud accounts and cloud-project API calls require a reachable FiberLearn API and a supported authentication origin. The desktop shell does not yet spawn a local FastAPI process.
 - Linux packages are unsigned CI artifacts, not signed public releases. Windows/macOS installers, signing, auto-update and clean-install tests remain future release work.
 

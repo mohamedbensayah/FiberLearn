@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { authClient } from './auth';
 import { ApiError, cloudErrorKind, cloudErrorMessages } from './cloudErrors';
 import { validatePonDesign, type PonDesign } from './pon';
+import { apiUrl } from './apiUrl';
 import './cloud-projects.css';
 
 type Language = 'en' | 'fr' | 'ar';
@@ -20,7 +21,7 @@ async function token() {
 }
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const bearer = await token();
-  const response = await fetch(path, { ...init, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${bearer}` } });
+  const response = await fetch(apiUrl(path), { ...init, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${bearer}` } });
   if (!response.ok) {
     const payload = await response.json().catch(() => null) as { detail?: { current_revision?: number } } | null;
     throw new ApiError(response.status, payload?.detail?.current_revision);

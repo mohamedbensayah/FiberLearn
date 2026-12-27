@@ -3,6 +3,7 @@ import AuthPanel from './AuthPanel';
 import Workspace, { type WorkspacePage } from './Workspace';
 import { Link, useLocation } from 'react-router-dom';
 import InteractiveExplainers from './InteractiveExplainers';
+import { apiUrl } from './apiUrl';
 
 const OpticsLab = lazy(() => import('./OpticsLab'));
 
@@ -190,7 +191,7 @@ export default function App() {
 
     const checkApi = async () => {
       try {
-        const response = await fetch('/api/v1/health');
+        const response = await fetch(apiUrl('/api/v1/health'));
         if (!response.ok) throw new Error('API unavailable');
         if (active) setApiStatus('connected');
       } catch {
