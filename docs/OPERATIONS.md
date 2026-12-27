@@ -87,4 +87,4 @@ Current automated CI executes web audit/tests/build, API lint/tests on Python 3.
 
 ## Repository maintenance status
 
-As of 26 December 2026, the repository has 47 branch refs including `main`; the `main` branch is not protected. Configure required PR review and all six CI checks as required branch-protection rules in GitHub settings. There are 46 non-main refs. Do not bulk-delete them: squash merges can leave old branch histories appearing divergent, and the incomplete `feature/pon-topology` branch must not be merged. Review each branch/PR patch and delete obsolete refs manually in GitHub after confirming their changes are represented in `main`.
+The 26 December 2026 snapshot recorded 47 branch refs and an unprotected `main`. A fresh GitHub branch-list query on 27 December 2026 returned 53 refs including `main` (52 non-main). Branch protection was not independently rechecked in this review. Do not bulk-delete branches: squash merges can make old histories appear divergent, and `feature/pon-topology` is known to be incomplete. Review each branch and PR patch before any manual cleanup.
