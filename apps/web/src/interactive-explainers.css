@@ -5,7 +5,7 @@
 .explainer-heading p,.explainer-card-head p{color:#9aabc1;max-width:640px;font-size:13px;line-height:1.8;margin:0}
 .explainer-index{color:#68849d;font:700 11px ui-monospace,monospace;white-space:nowrap}
 .explainer-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.explainer-tabs button,.explainer-controls button,.branch-picker button{border:1px solid rgba(143,180,205,.18);background:#102036;color:#b9c9d9;border-radius:9px;padding:10px 14px;font:600 12px inherit;cursor:pointer;transition:.18s}
+.explainer-tabs button,.explainer-controls button,.branch-picker button{border:1px solid rgba(143,180,205,.18);background:#102036;color:#b9c9d9;border-radius:9px;padding:10px 14px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.18s}
 .explainer-tabs button.active,.explainer-tabs button:hover,.explainer-controls button:not(:disabled):hover,.branch-picker button.active{color:#06131e;background:#62dce9;border-color:#62dce9}
 .explainer-card{border:1px solid rgba(143,180,205,.16);border-radius:17px;padding:24px;background:linear-gradient(145deg,rgba(18,36,57,.98),rgba(10,23,39,.98));box-shadow:0 18px 44px rgba(0,0,0,.16)}
 .explainer-card-head{display:flex;justify-content:space-between;align-items:start;gap:20px}
