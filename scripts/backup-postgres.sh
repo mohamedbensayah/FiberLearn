@@ -57,14 +57,8 @@ retain_latest() {
   fi
 }
 
-retain_latest "$RCLONE_REMOTE/daily" '^fiberlearn-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z\.dump\.age
-
-echo "Encrypted FiberLearn backup uploaded: $stamp"
- 7
-retain_latest "$RCLONE_REMOTE/weekly" '^fiberlearn-[0-9]{4}-W[0-9]{2}\.dump\.age
-
-echo "Encrypted FiberLearn backup uploaded: $stamp"
- 4
+retain_latest "$RCLONE_REMOTE/daily" '^fiberlearn-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z\.dump\.age$' 7
+retain_latest "$RCLONE_REMOTE/weekly" '^fiberlearn-[0-9]{4}-W[0-9]{2}\.dump\.age$' 4
 rclone cleanup "$RCLONE_REMOTE" || true
 
 echo "Encrypted FiberLearn backup uploaded: $stamp"
