@@ -21,7 +21,7 @@
 - CI لتغييرات PR #49: run [52068924283](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924283) نجح في الوظائف الست.
 - Desktop على commit PR #49: run [52068924296](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924296) نجح في Linux وWindows، مع بناء والتحقق من الحزم ورفعها.
 - CI الخاص بـ PR #51: run [52070256285](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070256285) نجح في الوظائف الست.
-- CI على رأس main الحالي وقت المراجعة: run [52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901) كان **in progress**؛ لا تسجل نجاحه قبل انتهائه.
+- CI على رأس main الحالي: run [52070416901](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070416901) اكتمل بنجاح في الوظائف الست (web، API 3.12، API 3.14، Docker، Python audit، Gitleaks).
 - Desktop artifacts هي حزم CI غير موقعة وليست إصدارات رسمية موقعة أو دليلاً على تثبيت/ترقية/إزالة ناجحة على أجهزة نظيفة.
 
 ### النشر والاستضافة
