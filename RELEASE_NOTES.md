@@ -1,4 +1,6 @@
-# FiberLearn Web Educational v0.1.0
+# FiberLearn Web Educational v0.1.0 — Historical Release Record
+
+> This is the historical v0.1.0 release record, not a complete inventory of the current application. Later additions are tracked in [CHANGELOG.md](CHANGELOG.md) and [README.md](README.md).
 
 **Release date:** 26 December 2026  
 **Project:** https://github.com/mohamedbensayah/FiberLearn  

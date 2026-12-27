@@ -1,8 +1,11 @@
 # Roadmap and current implementation status
 
-**Status date:** 26 December 2026  
-**Verified main baseline:** `2cc26bc17fed5cd9cd3cfd3177736d3bafbdcd9b`  
-**Current release scope:** public educational web application with desktop preview packages.
+**Status synchronized:** 27 December 2026  
+**Current main head:** `cc33c3f8befab15e699a69b00f8a04aa0abbcc12`  
+**Application-code baseline:** `f86b95ba03d72070bc10a82151af457498bff542`  
+**Current release scope:** educational web platform; desktop preview packages only.
+
+For the current acceptance decision and exact evidence, see [`FINAL_ACCEPTANCE_REPORT.md`](../FINAL_ACCEPTANCE_REPORT.md) and [the unified project memory](MEMORY.md). Historical status snapshots below should not override current GitHub CI or the acceptance report.
 
 Legend: [x] implemented and covered by source/tests or an explicit build check; [~] implemented but acceptance or operational evidence is incomplete; [ ] not implemented.
 
