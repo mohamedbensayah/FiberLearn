@@ -151,3 +151,14 @@ FiberLearn مساحة تعلم ودعم هندسي أولي للاتصالات �
 6. بعد الموافقة، إعداد إصدار GitHub موثق؛ لا تشغّل نشر Render من هذه المهمة.
 
 **قرار الإطلاق الحالي:** لا يوجد ما يمنع عرض FiberLearn كمنصة تعليمية تجريبية مع الإفصاحات، لكن لا يوجد قبول لإطلاقها كمنتج هندسي إنتاجي أو كتطبيق Desktop مدعوم بالكامل.
+
+## إنهاء PR #53 (تحقق 27 ديسمبر 2026) — يحل محل ما سبقه عن رأس `main`
+
+- **الطلب:** [PR #53](https://github.com/mohamedbensayah/FiberLearn/pull/53) — `docs: record final main CI verification`.
+- **commit الدمج (Squash):** `17362cff191f3925a208ab72ad0d4220a7e40f3a`، وكان هو رأس `main` بعد الدمج.
+- **CI قبل الدمج** على `2582410`: ‏6/6 ناجحة. **بعد الدمج** run `52071785479` على `17362cf`: ‏6/6 ناجحة (web-build، container-build، secret-scan، api-security-audit، api-tests على 3.12 و3.14).
+- **Render:** `dep-dcobdd0m7kps7397uprg` بحالة `live` على `17362cf`. لم تُعدَّل أي إعدادات أو متغيرات.
+- **الملفات المتغيرة:** `docs/LAUNCH_CHECKLIST.md`، `docs/MEMORY.md`، `docs/OPERATIONS.md`. لا تغيير في كود التطبيق.
+- **ملاحظة:** هذا القسم أُضيف بـcommit توثيقي لاحق، فرأس `main` الحالي أحدث من `17362cf`؛ تحقق منه بـ`git log origin/main`.
+- **متبقٍ:** لم يُتصفَّح الموقع الحي بعد هذا النشر؛ قبول الحسابات والبريد، والنسخ الاحتياطي الخارجي، وبنود `LAUNCH_CHECKLIST.md` غير مكتملة.
+- **للعلم:** PR #52 حذف `PROJECT_CONTEXT.md` و`PROJECT_HISTORY.md`؛ محتواهما محفوظ في سجل Git (مثلاً `git show cc33c3f:docs/PROJECT_HISTORY.md`).
