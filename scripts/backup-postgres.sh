@@ -27,14 +27,38 @@ pg_dump --format=custom --no-owner --no-acl --schema=app --schema=neon_auth \
   --dbname="$DATABASE_URL" --file="$dump"
 age --recipient "$AGE_RECIPIENT" --output "$encrypted" "$dump"
 
-rclone copyto "$encrypted" "$RCLONE_REMOTE/daily/fiberlearn-$stamp.dump.age"
+daily_target="$RCLONE_REMOTE/daily/fiberlearn-$stamp.dump.age"
+rclone copyto "$encrypted" "$daily_target"
+# Verify the remote bytes before retention can remove any older recovery point.
+rclone check "$encrypted" "$daily_target" --download
+
 if [[ "$(date -u +%u)" == "1" ]]; then
-  rclone copyto "$encrypted" "$RCLONE_REMOTE/weekly/fiberlearn-$week.dump.age"
+  weekly_target="$RCLONE_REMOTE/weekly/fiberlearn-$week.dump.age"
+  rclone copyto "$encrypted" "$weekly_target"
+  rclone check "$encrypted" "$weekly_target" --download
 fi
 
-# Retain at least seven daily copies and four weekly copies.
-rclone delete "$RCLONE_REMOTE/daily" --min-age 7d
-rclone delete "$RCLONE_REMOTE/weekly" --min-age 35d
+# Keep the newest seven daily and four weekly objects by timestamped filename.
+# Count-based retention remains correct even when one or more scheduled runs were missed.
+retain_latest() {
+  local remote_dir="$1"
+  local filename_pattern="$2"
+  local keep_count="$3"
+  local listing="$tmp/$(basename "$remote_dir")-listing.txt"
+  local -a objects=()
+
+  rclone lsf --files-only "$remote_dir" > "$listing"
+  mapfile -t objects < <(grep -E "$filename_pattern" "$listing" | sort -r || true)
+
+  if (( ${#objects[@]} > keep_count )); then
+    for object in "${objects[@]:keep_count}"; do
+      rclone deletefile "$remote_dir/$object"
+    done
+  fi
+}
+
+retain_latest "$RCLONE_REMOTE/daily" '^fiberlearn-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z\.dump\.age$' 7
+retain_latest "$RCLONE_REMOTE/weekly" '^fiberlearn-[0-9]{4}-W[0-9]{2}\.dump\.age$' 4
 rclone cleanup "$RCLONE_REMOTE" || true
 
 echo "Encrypted FiberLearn backup uploaded: $stamp"

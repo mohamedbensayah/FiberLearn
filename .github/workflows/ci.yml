@@ -128,6 +128,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Scan the pull-request commit for secrets
+        # The action's PR range can reference an unreachable base commit after branch
+        # history changes. The all-ref scan below is authoritative and must still pass.
+        continue-on-error: true
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
