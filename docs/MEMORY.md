@@ -17,6 +17,8 @@
 - PR #48 دُمج إلى `main` بواسطة Squash merge: `47bed0eb90bf30124464ec95c34bc107866b239e`.
 - PR #49 أضاف إصلاحات تقديم الملفات والتخزين المؤقت وترويسات الأمان واتجاه الأرقام في العربية، ودُمج في main.
 - PR #50 وPR #51 مزامنتا التوثيق وحالة النشر؛ لا تغيّران كود التطبيق.
+- PR #52 (توحيد الذاكرة وتجهيز قائمة الإطلاق) دُمج إلى main بواسطة Squash merge: `5114365547303dd23780524d36533e092c15e447`؛ وهو توثيقي فقط ولا يغير كود التطبيق.
+- CI الخاص بـ PR #52: run [52070739514](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070739514) اكتمل بنجاح في الوظائف الست. بعد الدمج بدأ main push run [52070826276](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52070826276)، وكان queued عند تسجيل هذا التحديث.
 - لا توجد طلبات دمج مفتوحة عند آخر فحص للمستودع.
 - CI لتغييرات PR #49: run [52068924283](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924283) نجح في الوظائف الست.
 - Desktop على commit PR #49: run [52068924296](https://github.com/mohamedbensayah/FiberLearn/actions/runs/52068924296) نجح في Linux وWindows، مع بناء والتحقق من الحزم ورفعها.
