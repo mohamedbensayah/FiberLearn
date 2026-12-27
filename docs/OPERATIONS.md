@@ -47,7 +47,7 @@ The repository contains `.github/workflows/backup.yml` and `scripts/backup-postg
 - encrypts the dump with `age`;
 - uploads it to an S3-compatible destination with `rclone`;
 - writes daily objects and Monday weekly copies;
-- removes daily objects older than seven days and weekly copies older than 35 days.
+- keeps the newest seven daily objects and newest four weekly objects by timestamped filename; this is count-based retention, so missed scheduled runs do not reduce the retained recovery-point count.
 
 Required GitHub Actions secrets:
 - `FIBERLEARN_DATABASE_URL`: direct Neon PostgreSQL connection string (not a pooled URL).
