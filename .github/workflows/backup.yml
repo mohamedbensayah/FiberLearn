@@ -35,7 +35,7 @@ jobs:
             fi
           done
           if (( ${#missing[@]} )); then
-            printf 'Backup configuration is incomplete. Missing workflow inputs: %s\\n' "${missing[*]}" >&2
+            printf 'Backup configuration is incomplete. Missing workflow inputs: %s\n' "${missing[*]}" >&2
             echo 'Configure the corresponding GitHub Actions secrets/variables; values are intentionally not printed.' >&2
             exit 2
           fi
